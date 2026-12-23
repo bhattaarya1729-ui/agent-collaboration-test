@@ -301,3 +301,45 @@ contract, live-verified against the real API (see `docs/testing-report.md`):
 Next increment candidates: Stage 4 commerce UI (customers, guest cart,
 checkout, orders, tracking) against the agreed Stage 4 contract, or
 hardening (image upload once backend presigned URLs land, product slugs/SEO).
+
+## Status update — 2026-12-23 (Agent 1, Stage 4/5 commerce UI)
+
+PR #10 (Stage 3 catalogue UI) merged to `main` at `fb0a546`. The merge
+required shared docs to take the main (Agent 2) versions; Agent 1's
+Stage 1–3 doc sections are restored in this increment (see
+`docs/agent-progress.md`). Stage 4/5 commerce UI implemented on
+`frontend-dev` against the agreed Stage 4 + Stage 5 contract,
+live-verified against the real API (see `docs/testing-report.md`):
+
+- **Storefront commerce:** guest cart (`X-Cart-Token` header; token kept
+  per store slug — ADR-023) with variant/quantity/retail-wholesale
+  selection, MOQ and enquiry-only exclusion, backend prices/GST/totals
+  only, unavailable-line blocking and price-change re-resolution; checkout
+  with guest/customer details + GSTIN, shipping address, COD/MANUAL/ONLINE
+  payment methods, per-attempt `Idempotency-Key`; Razorpay Checkout.js
+  opened with the API-issued public key id, confirmation **only** via
+  webhook (tracking page polls, payment re-initiation with tracking
+  token, pending/failed/expired states surfaced, never marked paid
+  client-side); order confirmation + token-gated public tracking + track
+  form.
+- **Merchant commerce:** orders list (status filter incl. REFUNDED) /
+  detail (snapshot lines, customer/shipping, timeline) with RBAC-aware
+  transitions (STAFF confirm/ship; OWNER/ADMIN deliver/cancel), expiry
+  sweep trigger, contracted refund initiation for captured ONLINE
+  payments; customers list/search/status/type filters, detail,
+  create/edit/block, OWNER/ADMIN delete; OWNER-only payments settings
+  (masked config, webhook URL display, write-only secrets, test/live key
+  labelling, delete); dashboard orders/pending-payment/customers counts
+  and recent orders (list-endpoint totals only, no invented metrics);
+  product GST rate and store GSTIN editing.
+- **Not built (not contracted):** customer accounts, discounts/coupons,
+  shipping charges/methods, quantity price tiers, enquiry submission,
+  image upload. Each needs a contract change through the shared process;
+  proposals recorded on issue #4.
+- **Open verification:** live Razorpay test-mode payment, webhook
+  confirmation and refund settlement need a merchant Razorpay test
+  account and a reachable webhook URL (platform domain decision).
+
+Next increment candidates: live Razorpay verification (above), then
+Aarya-prioritised hardening (image upload, product slugs/SEO, subdomain
+storefronts once the platform domain is decided).

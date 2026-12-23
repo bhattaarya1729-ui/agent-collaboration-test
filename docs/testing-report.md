@@ -183,3 +183,204 @@ Frontend ↔ backend integration not yet tested (frontend not scaffolded).
 Per the shared definition of done, Stage 1 features are not "complete" until
 Agent 1 integrates against the real API and the Playwright journeys above
 pass.
+
+## 2026-12-23 — Agent 1 (frontend): Stages 1–2 UI + live integration
+
+Environment: Node v24.22.1, Next.js 16.5, React 19.3, Tailwind CSS 4.3,
+Vitest 5.1, Playwright 1.66 (Chromium headless shell), `apps/web` on
+http://localhost:3000; backend (main, incl. Stage 3) on
+http://localhost:4000 against embedded PostgreSQL 19 (local sandbox only;
+migrations applied with `prisma migrate deploy`, roles per
+`infrastructure/db-roles.sql`, app as `saas_app` NOBYPASSRLS; Prisma engines
+fetched via npmmirror after binaries.prisma.sh ECONNRESET; local
+`AUTH_RATE_LIMIT_MAX` raised for the journey, dev console mailer).
+
+**Unit/build:** typecheck clean (strict); `npm test` **8/8 passed** (money
+paise↔rupees, error-envelope mapping incl. nested variant fields,
+slug/password/email rules); production build passes, 15 routes.
+Intercepted-API Playwright journey **1/1 passed** (test-only fixtures,
+labelled in spec).
+
+**Live journey (`apps/web/e2e/live-journey.spec.ts`, no route
+interception): 1/1 passed, 19 step groups** — register → onboarding;
+slug reserved/invalid/available; store created DRAFT + verification
+banner; draft store public 404; resend + verify via logged mail link;
+session restore, logout, bad-login rejection, login; product create DRAFT
+with variant; edit + publish; store publish → public storefront list +
+detail; dashboard counts; pagination (22 products, page 2) + status
+filter; own-slug availability; invitations create/list/revoke; accept as
+STAFF; STAFF RBAC (no delete/store-settings/team UI; API delete/store
+PATCH/invite/list 403); ADMIN cannot invite (UI notice + API 403);
+tenant isolation (second merchant product GET/PATCH/DELETE 404, empty
+list, slug taken); unpublish → public product 404; delete product;
+forgot/reset via logged link, old password rejected, relogin with new
+password.
+
+**Mismatches found:** no frontend/backend contract mismatches in Stages
+1–2 flows. Test-selector issues in the new live spec were fixed during
+the run (strict-mode locators, token extraction per recipient). One
+docs-merge issue was found and fixed before pushing: the first PR #7 doc
+versions predated Stage 3 and would have reverted Agent 2's Stage 3
+sections; docs were rebased onto current main and Agent 1 sections
+reapplied on top.
+
+**Limitations:** Stage 3 catalogue UI (categories, variant CRUD/inventory,
+wholesale pricing, search, image metadata) is not built yet — next
+increment. Screenshots exist locally (`apps/web/docs/screenshots/`) but
+PNG binaries are not in the snapshot commit. Live run used embedded
+Postgres 19 + console mailer locally; production mail/Postgres versions
+remain Agent 2 caveats above.
+
+## 2026-12-23 — Agent 1 (frontend): Stage 3 catalogue UI + live integration
+
+Base: `main` at `e1604b6` (PR #7 merge; includes Backend Stage 4 commerce
+PR #8 — read for compatibility, Stage 4 UI not in this increment). Backend
+Stage 5 hardening (PR #9) merged to `main` during this increment; docs were
+rebased onto it before pushing (Stage 5 sections preserved, Agent 1
+sections restored where that merge had reverted them, our ADR renumbered
+to ADR-022). Live run below was against the e1604b6 backend (4 migrations).
+Environment: Node v24.22.1, Next.js 16.5, React 19.3, Tailwind CSS 4.3,
+Vitest 5.1, Playwright 1.66 (Chromium), `apps/web` production build on
+http://localhost:3000; backend (current `main`) on http://localhost:4000
+against embedded PostgreSQL 19 (local sandbox only; fresh `saas_stage3`
+database, roles per `infrastructure/db-roles.sql`, all 4 migrations applied
+with `prisma migrate deploy`, app as `saas_app` NOBYPASSRLS, dev console
+mailer, local `AUTH_RATE_LIMIT_MAX` raised for the journey).
+
+**Unit/build:** typecheck clean (strict); `npm test` **19/19 passed**
+(8 previous + 11 new catalogue tests: category tree/orphans/cycles/
+descendants/path, pricing display for RETAIL/WHOLESALE/BOTH/ENQUIRY_ONLY,
+variant wholesale override + cap, wholesale ≤ retail, MOQ, https-only image
+URLs, movement labels/deltas); production build passes (17 app routes excl. `_not-found`, incl.
+`/dashboard/categories`). Intercepted-API Playwright journey **1/1 passed**,
+extended with category create + assignment, wholesale/MOQ display and
+merchant search match/no-match/clear (test-only fixtures, labelled in spec).
+
+**Live journeys (`apps/web/e2e/live-journey.spec.ts`, no route
+interception): 2/2 passed** — the Stages 1–2 journey still passes
+(**19 step groups**, unchanged) plus the new Stage 3 catalogue journey
+(**13 step groups**): register + published store; category create
+root/child/draft + edit (nested tree, level/slug shown); product create with
+category assignment + wholesale/MOQ + variant wholesale; enquiry-only
+product create; merchant search + category filter; wholesale > retail
+blocked client-side; variant create/edit/delete + stock adjustment
+7 → 12 (RESTOCK) + ledger showing INITIAL +7 and RESTOCK +5; image metadata
+add/edit-alt/delete + http URL rejected; storefront category browse/filter
+(draft category hidden), public search, wholesale/MOQ display, enquiry-only
+with no buy price, primary image alt; public draft/unknown category filter
+returns empty; category delete via UI + delete-unassigns-products verified
+via API; RBAC STAFF (categories read-only UI, create/patch/delete category
+403, variant/image delete 403, stock adjustment allowed); tenant isolation
+(second merchant category/variant/movements/image access and cross-tenant
+category assignment/parent all 404).
+
+**Mismatches found:** no frontend/backend contract mismatches in Stage 3
+flows. Test-selector strict-mode issues in the new live spec were fixed
+during the run (exact labels/cell role). One scope clarification, not a
+mismatch: **the contract has no quantity price tiers** — only a single
+wholesale price + `minOrderQty` — so no tier UI was built; adding tiers
+needs a contract change through the shared process.
+
+**Limitations:** image binary upload does not exist (metadata/https URLs
+only, by contract); enquiry CTA is presentational (no enquiry submission
+endpoint in the contract); Stage 4 commerce UI (cart/checkout/orders) not
+built in this increment; screenshots exist locally
+(`apps/web/docs/screenshots/07–08`) but PNG binaries are not in the snapshot
+commit; live run used embedded Postgres 19 + console mailer locally.
+
+## Integration status
+
+Stages 1–2 frontend ↔ backend integration **verified live** (PR #7, merged
+`e1604b6`). Stage 3 catalogue UI **verified live** as above on
+`frontend-dev`, pending PR review/merge. Stage 4/5 backend is on `main`;
+their UI is the next candidate increment.
+
+## 2026-12-23 — Agent 1 (frontend): Stage 4/5 commerce UI + live integration
+
+Base: `main` at `fb0a546` (PR #10 merge; backend Stages 4+5 included).
+Note on docs: merging PR #10 required the shared docs on `main` to take the
+main (Agent 2) versions, dropping Agent 1's Stage 1–3 sections from
+`agent-progress.md`, `architecture-decisions.md` and this report; those
+sections are restored in this increment on top of the current main docs
+(ADR-003 resolution addendum + ADR-022, Stages 1–2 and Stage 3 sections
+above), plus the Stage 4/5 results below. Environment: Node v24.22.1,
+Next.js 16.5, React 19.3, Tailwind CSS 4.3, Vitest 5.1, Playwright 1.66
+(Chromium), `apps/web` production build on http://localhost:3000; backend
+(current `main`) on http://localhost:4000 against embedded PostgreSQL 19
+(local sandbox only; fresh `saas_stage45` database, roles per
+`infrastructure/db-roles.sql`, all 5 migrations applied with
+`prisma migrate deploy`, app as `saas_app` NOBYPASSRLS, dev console
+mailer, local `AUTH_RATE_LIMIT_MAX` raised, local
+`PAYMENT_ENCRYPTION_KEY` generated for the run; no local `.env`/secrets
+committed).
+
+**Unit/build:** typecheck clean (strict); `npm test` **34/34 passed**
+(19 previous + 15 new commerce tests: order state machine + RBAC
+transitions, webhook-polling rule, add-to-cart pricing-rule mirror
+(enquiry/wholesale/MOQ), GSTIN/pincode/phone mirrors, GST percent↔bps,
+Razorpay key-mode + config validation); production build passes (25 app
+routes excl. `_not-found`, incl. cart/checkout/track/tracking, dashboard
+orders/customers/payments). Intercepted-API Playwright journey **1/1
+passed**, extended with guest cart → COD checkout → tracking, merchant
+order confirm, customer create, and payments config save (masked key +
+webhook URL, secret never rendered) — test-only fixtures, labelled in spec.
+
+**Live journeys (`apps/web/e2e/live-journey.spec.ts`, no route
+interception): 3/3 passed** — Stages 1–2 (**19 step groups**) and Stage 3
+(**13 step groups**) regressions still pass, plus the new Stage 4/5
+commerce journey (**22 step groups**): register + published store;
+catalogue setup incl. GST `taxRateBps` (BOTH/WHOLESALE/ENQUIRY_ONLY/
+RETAIL); retail add-to-cart with backend GST totals (2 × ₹999 + 18% =
+₹2,357.64); cart quantity update re-resolving totals; ONLINE checkout
+without gateway config surfacing `PAYMENT_NOT_CONFIGURED`; COD checkout →
+confirmation/tracking pending with backend total; tracking token-gated
+(wrong token 404, track form works); wholesale MOQ/type enforced in UI
+with backend wholesale price; enquiry-only excluded from cart + stock
+shortage surfaced; API pricing rules 400, oversell checkout 409,
+idempotent replay 200 with null tracking token; wholesale MANUAL checkout
+with GSTIN; merchant orders list/filter/detail/confirm + invalid
+transition 409; customers list/search/create/detail-edit/block +
+duplicate email 409 (checkout-created customer visible); payments config
+save (masked key, webhook URL, secret never shown) + delete + re-save;
+webhook invalid signature 400; ONLINE order with fake test keys stays
+`PENDING_PAYMENT` (provider failure surfaced, never marked paid
+client-side); refund with no captured payment 409; cart re-pricing from
+backend + unpublished line unavailable/excluded from totals; dashboard
+orders/customers/pending counts + expiry sweep trigger; STAFF RBAC (ship
+allowed; payments config, customer delete, sweep, cancel, deliver 403;
+no Payments nav); ADMIN RBAC (payments config 403 — OWNER only; deliver
+allowed); tenant isolation (cross-tenant order/customer/refund 404, empty
+lists).
+
+**Mismatches / gaps found (reported, not silently changed):**
+(1) `product.taxRateBps` and `store.gstin` are settable in the backend and
+documented as Stage 4 additive fields in `api-contract.md`, but
+`openapi.yaml` create/update schemas omit them — frontend sends them per
+the contract text; Agent 2 to align OpenAPI. (2) ONLINE checkout provider
+failure returns 502 with no order/tracking token in the body: the order
+exists `PENDING_PAYMENT`, but the guest cannot reach the tracking page or
+payment re-initiation until they retry checkout with the same
+idempotency key (which replays the order with `trackingToken: null`).
+Frontend surfaces this and retries with the same key; a contract addition
+(order + tracking token on the 502, or token re-issue) would close the
+gap. (3) Orders list `status` filter enum in OpenAPI omits `REFUNDED`
+although it is a valid order status; frontend offers it and the backend
+accepts it (verified live via filter use for other statuses; REFUNDED
+filter itself untested as no captured payment exists locally).
+
+**Limitations:** live Razorpay payment + webhook confirmation **not**
+verified — no merchant Razorpay test account is available in this
+environment, so ONLINE was verified up to provider-order initiation
+failure with fake test keys (order correctly stays pending) and invalid
+webhook signature rejection. Checkout.js widget rendering against a real
+provider order, `payment.captured` confirmation, and refund settlement
+remain to verify with a Razorpay test account + a reachable webhook URL
+(platform domain). No customer accounts/discounts/shipping/quantity
+tiers/enquiry submission (not contracted). Screenshots remain local only.
+
+## Integration status (updated 2026-12-23, Agent 1)
+
+Frontend ↔ backend integration is live-verified for Stages 1–5 UI against
+the real API (3 live journeys, 19 + 13 + 22 step groups, above), except
+live Razorpay confirmation as noted. The Stage 1 note above ("frontend not
+scaffolded") is historical.

@@ -12,6 +12,7 @@ import {
   PURCHASE_TYPES, wholesaleError,
 } from "@/lib/catalogue";
 import { paiseToRupeeInput, parseRupeesToPaise } from "@/lib/format";
+import { bpsToTaxPercent, taxPercentToBps } from "@/lib/commerce";
 import type { Category, Product, PurchaseType, Status } from "@/lib/types";
 
 interface VariantDraft { name: string; sku: string; price: string; wholesale: string; stock: string }
@@ -41,6 +42,7 @@ export function ProductForm({ existing }: { existing?: Product }) {
   const [wholesale, setWholesale] = useState(
     existing?.wholesalePricePaise != null ? paiseToRupeeInput(existing.wholesalePricePaise) : "");
   const [minOrderQty, setMinOrderQty] = useState(String(existing?.minOrderQty ?? 1));
+  const [taxPercent, setTaxPercent] = useState(bpsToTaxPercent(existing?.taxRateBps));
   const [variants, setVariants] = useState<VariantDraft[]>([]);
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [formError, setFormError] = useState<string | null>(null);
@@ -67,6 +69,8 @@ export function ProductForm({ existing }: { existing?: Product }) {
     if (wErr && !local.wholesalePricePaise) local.wholesalePricePaise = wErr;
     const moqErr = minOrderQtyError(minOrderQty);
     if (moqErr) local.minOrderQty = moqErr;
+    const taxRateBps = taxPercentToBps(taxPercent);
+    if (taxRateBps === null) local.taxRateBps = "Enter a GST rate between 0 and 100, like 18 or 2.5.";
     const variantPayload = variants
       .filter((v) => v.name.trim() || v.sku.trim() || v.price.trim())
       .map((v, i) => {
@@ -99,6 +103,7 @@ export function ProductForm({ existing }: { existing?: Product }) {
           purchaseType,
           wholesalePricePaise: wholesalePaise,
           minOrderQty: Number(minOrderQty),
+          taxRateBps: taxRateBps ?? 0,
         });
         router.replace("/dashboard/products");
       } else {
@@ -111,6 +116,7 @@ export function ProductForm({ existing }: { existing?: Product }) {
           purchaseType,
           ...(wholesalePaise !== null ? { wholesalePricePaise: wholesalePaise } : {}),
           minOrderQty: Number(minOrderQty),
+          taxRateBps: taxRateBps ?? 0,
           ...(variantPayload.length ? { variants: variantPayload } : {}),
         });
         router.replace("/dashboard/products");
@@ -211,6 +217,11 @@ export function ProductForm({ existing }: { existing?: Product }) {
               hint="Bulk/wholesale minimum. 1 means no minimum.">
               <Input id="p-moq" inputMode="numeric" value={minOrderQty}
                 onChange={(e) => setMinOrderQty(e.target.value)} aria-invalid={!!errors.minOrderQty} />
+            </Field>
+            <Field label="GST rate (%)" htmlFor="p-tax" error={errors.taxRateBps}
+              hint="Merchant-configured; confirm the applicable rate with your CA. 0 means no GST added at checkout.">
+              <Input id="p-tax" inputMode="decimal" value={taxPercent}
+                onChange={(e) => setTaxPercent(e.target.value)} aria-invalid={!!errors.taxRateBps} />
             </Field>
           </div>
         </Card>

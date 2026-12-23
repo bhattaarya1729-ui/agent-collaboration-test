@@ -1,6 +1,8 @@
 import type {
-  AuthResponse, Category, InventoryMovement, Invitation, Pagination, Product,
-  ProductImage, ProductList, PublicCategory, Status, Store, Variant,
+  AuthResponse, Cart, Category, CheckoutResult, Customer, CustomerStatus,
+  CustomerType, InventoryMovement, Invitation, Order, OrderStatus, Pagination,
+  PaymentConfig, PaymentInitiation, Product, ProductImage, ProductList,
+  PublicCategory, PublicOrder, Refund, Status, Store, Variant,
 } from "./types";
 
 export const API_BASE =
@@ -94,10 +96,10 @@ export const api = {
     request<{ slug: string; available: boolean; reason?: string }>(
       `/stores/slug-availability?slug=${encodeURIComponent(slug)}`,
     ),
-  createStore: (data: { name: string; slug?: string; description?: string; status?: Status }) =>
+  createStore: (data: { name: string; slug?: string; description?: string; status?: Status; gstin?: string }) =>
     post<{ store: Store }>("/stores", data),
   myStore: () => request<{ store: Store }>("/stores/me"),
-  updateStore: (data: Partial<{ name: string; slug: string; description: string | null; status: Status }>) =>
+  updateStore: (data: Partial<{ name: string; slug: string; description: string | null; status: Status; gstin: string | null }>) =>
     patch<{ store: Store }>("/stores/me", data),
 
   listProducts: (params: {
@@ -176,6 +178,84 @@ export const api = {
     request<{ product: Product }>(
       `/public/stores/${encodeURIComponent(slug)}/products/${productId}`,
     ),
+  // --- Stage 4 customers (all roles write; delete OWNER/ADMIN) ---
+  listCustomers: (params: {
+    page?: number; pageSize?: number; status?: CustomerStatus;
+    customerType?: CustomerType; search?: string;
+  } = {}) => {
+    const q = new URLSearchParams();
+    q.set("page", String(params.page ?? 1));
+    q.set("pageSize", String(params.pageSize ?? 20));
+    if (params.status) q.set("status", params.status);
+    if (params.customerType) q.set("customerType", params.customerType);
+    if (params.search?.trim()) q.set("search", params.search.trim().slice(0, 200));
+    return request<{ customers: Customer[]; pagination: Pagination }>(
+      `/customers?${q.toString()}`);
+  },
+  getCustomer: (id: string) => request<{ customer: Customer }>(`/customers/${id}`),
+  createCustomer: (data: unknown) => post<{ customer: Customer }>("/customers", data),
+  updateCustomer: (id: string, data: unknown) =>
+    patch<{ customer: Customer }>(`/customers/${id}`, data),
+  deleteCustomer: (id: string) =>
+    request<{ ok: true }>(`/customers/${id}`, { method: "DELETE" }),
+
+  // --- Stage 4 merchant orders (STAFF confirm/ship; OWNER/ADMIN deliver/cancel) ---
+  listOrders: (params: { page?: number; pageSize?: number; status?: OrderStatus } = {}) => {
+    const q = new URLSearchParams();
+    q.set("page", String(params.page ?? 1));
+    q.set("pageSize", String(params.pageSize ?? 20));
+    if (params.status) q.set("status", params.status);
+    return request<{ orders: Order[]; pagination: Pagination }>(`/orders?${q.toString()}`);
+  },
+  getOrder: (id: string) => request<{ order: Order }>(`/orders/${id}`),
+  transitionOrder: (id: string, status: OrderStatus) =>
+    patch<{ order: Order }>(`/orders/${id}/status`, { status }),
+  expireReservations: () => post<{ expired: number }>("/orders/expire-reservations"),
+  refundOrder: (id: string, data: { amountPaise?: number; reason?: string }) =>
+    post<{ refund: Refund }>(`/orders/${id}/refund`, data),
+
+  // --- Stage 5 payments config (OWNER only; secrets never returned) ---
+  getPaymentConfig: () => request<{ config: PaymentConfig }>("/payments/config"),
+  putPaymentConfig: (data: { provider: "RAZORPAY"; keyId: string; keySecret: string; webhookSecret: string }) =>
+    request<{ config: PaymentConfig }>("/payments/config", {
+      method: "PUT", body: JSON.stringify(data),
+    }),
+  deletePaymentConfig: () =>
+    request<{ ok: true }>("/payments/config", { method: "DELETE" }),
+
+  // --- Stage 4 guest cart + checkout (X-Cart-Token header; backend totals only) ---
+  createCart: (slug: string, customerType: CustomerType) =>
+    post<{ cart: Cart; cartToken: string }>(
+      `/public/stores/${encodeURIComponent(slug)}/carts`, { customerType }),
+  getCart: (token: string) =>
+    request<{ cart: Cart }>("/public/carts", { headers: { "X-Cart-Token": token } }),
+  addCartItem: (token: string, variantId: string, quantity: number) =>
+    request<{ cart: Cart }>("/public/carts/items", {
+      method: "POST", headers: { "X-Cart-Token": token },
+      body: JSON.stringify({ variantId, quantity }),
+    }),
+  updateCartItem: (token: string, itemId: string, quantity: number) =>
+    request<{ cart: Cart }>(`/public/carts/items/${itemId}`, {
+      method: "PATCH", headers: { "X-Cart-Token": token },
+      body: JSON.stringify({ quantity }),
+    }),
+  removeCartItem: (token: string, itemId: string) =>
+    request<{ cart: Cart }>(`/public/carts/items/${itemId}`, {
+      method: "DELETE", headers: { "X-Cart-Token": token },
+    }),
+  checkout: (token: string, idempotencyKey: string, data: unknown) =>
+    request<CheckoutResult>("/checkout", {
+      method: "POST",
+      headers: { "X-Cart-Token": token, "Idempotency-Key": idempotencyKey },
+      body: JSON.stringify(data),
+    }),
+  trackOrder: (slug: string, orderNumber: string, token: string) =>
+    request<{ order: PublicOrder }>(
+      `/public/stores/${encodeURIComponent(slug)}/orders/${encodeURIComponent(orderNumber)}?token=${encodeURIComponent(token)}`),
+  initiatePublicPayment: (slug: string, orderNumber: string, token: string) =>
+    post<{ payment: PaymentInitiation }>(
+      `/public/stores/${encodeURIComponent(slug)}/orders/${encodeURIComponent(orderNumber)}/payments`,
+      { token }),
 };
 
 export function errorMessage(err: unknown): string {

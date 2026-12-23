@@ -5,6 +5,7 @@ import { SlugField } from "@/components/slug-field";
 import { Alert, Button, Card, Field, Input, LoadingRows, Select, Textarea } from "@/components/ui";
 import { api, ApiError, errorMessage } from "@/lib/api";
 import type { Status } from "@/lib/types";
+import { gstinError } from "@/lib/commerce";
 
 function StoreSettings() {
   const { auth, store, setStore } = useAuth();
@@ -12,6 +13,7 @@ function StoreSettings() {
   const [slug, setSlug] = useState("");
   const [description, setDescription] = useState("");
   const [status, setStatus] = useState<Status>("DRAFT");
+  const [gstin, setGstin] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [msg, setMsg] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -20,7 +22,7 @@ function StoreSettings() {
   useEffect(() => {
     if (store) {
       setName(store.name); setSlug(store.slug);
-      setDescription(store.description ?? ""); setStatus(store.status);
+      setDescription(store.description ?? ""); setStatus(store.status); setGstin(store.gstin ?? "");
     }
   }, [store]);
 
@@ -31,11 +33,14 @@ function StoreSettings() {
 
   const submit = async (e: FormEvent) => {
     e.preventDefault();
+    const gs = gstinError(gstin);
+    if (gs) { setErrors({ gstin: gs }); return; }
     setBusy(true); setError(null); setMsg(null); setErrors({});
     try {
       const { store: updated } = await api.updateStore({
         name: name.trim(), slug: slug.trim(),
         description: description.trim() ? description.trim() : null, status,
+        gstin: gstin.trim() ? gstin.trim().toUpperCase() : null,
       });
       setStore(updated);
       setMsg("Store settings saved.");
@@ -59,6 +64,10 @@ function StoreSettings() {
           <SlugField value={slug} onChange={setSlug} error={errors.slug} currentSlug={store.slug} />
           <Field label="Description" htmlFor="s-desc" error={errors.description}>
             <Textarea id="s-desc" value={description} onChange={(e) => setDescription(e.target.value)} maxLength={2000} />
+          </Field>
+          <Field label="GSTIN (optional)" htmlFor="s-gstin" error={errors.gstin}
+            hint="Shown on your storefront and used for B2B invoicing.">
+            <Input id="s-gstin" value={gstin} maxLength={15} onChange={(e) => setGstin(e.target.value)} />
           </Field>
           <Field label="Visibility" htmlFor="s-status">
             <Select id="s-status" value={status} onChange={(e) => setStatus(e.target.value as Status)}>

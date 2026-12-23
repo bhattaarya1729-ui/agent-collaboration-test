@@ -650,3 +650,354 @@ test("live Stage 3 catalogue journey against real API", async ({ page, browser }
   console.log(`LIVE STAGE 3 JOURNEY PASSED ${steps.length} step groups: ${steps.join(" | ")}`);
   await staffCtx.close(); await secondCtx.close();
 });
+
+test("live Stage 4/5 commerce journey against real API", async ({ page, browser }) => {
+  const steps: string[] = [];
+  const ok = (s: string) => { steps.push(s); console.log(`LIVE S45 OK: ${s}`); };
+  const run45 = `${run}s45`;
+  const owner45 = { name: "Commerce Owner", email: `com-${run45}@example.com`, password: "live-password-45", tenant: `Commerce ${run45}` };
+  const slug45 = `commerce-${run45}`;
+  const staff45Email = `com-staff-${run45}@example.com`;
+  const admin45Email = `com-admin-${run45}@example.com`;
+
+  await page.goto("/register");
+  await page.getByLabel("Your name").fill(owner45.name);
+  await page.getByLabel("Business name").fill(owner45.tenant);
+  await page.getByLabel("Email").fill(owner45.email);
+  await page.getByLabel("Password").fill(owner45.password);
+  await page.getByRole("button", { name: "Create account" }).click();
+  await expect(page.getByRole("heading", { name: "Create your store" })).toBeVisible();
+  await page.getByLabel("Store name").fill(owner45.tenant);
+  await page.getByLabel("Store slug").fill(slug45);
+  await page.getByLabel("Visibility").selectOption("PUBLISHED");
+  await page.getByRole("button", { name: "Create store" }).click();
+  await expect(page.getByRole("heading", { name: owner45.tenant })).toBeVisible();
+  ok("register + published store");
+
+  const cookieHeader = async (ctx: BrowserContext) =>
+    (await ctx.cookies()).map((c) => `${c.name}=${c.value}`).join("; ");
+  const makeApi = (cookies: string) => async (method: string, path: string, body?: unknown, headers: Record<string, string> = {}) => {
+    const res = await fetch(`${API}/api/v1${path}`, {
+      method,
+      headers: { Origin: "http://localhost:3000", "Content-Type": "application/json", Cookie: cookies, ...headers },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+    return { status: res.status, json: await res.json().catch(() => null) as any };
+  };
+  const ownerApi = makeApi(await cookieHeader(page.context()));
+  const guestApi = makeApi("");
+  const mkProduct = async (data: Record<string, unknown>) => {
+    const r = await ownerApi("POST", "/products", data);
+    expect(r.status, JSON.stringify(r.json)).toBe(201);
+    return r.json.product;
+  };
+  const kurta = await mkProduct({ name: "Commerce Kurta", sku: `CK-${run45}`, pricePaise: 99900,
+    status: "PUBLISHED", purchaseType: "BOTH", wholesalePricePaise: 70000, minOrderQty: 10,
+    taxRateBps: 1800, variants: [{ name: "Medium", sku: `CK-${run45}-M`, pricePaise: 99900, stock: 30 }] });
+  const bulk = await mkProduct({ name: "Bulk Shirts", sku: `BS-${run45}`, pricePaise: 50000,
+    status: "PUBLISHED", purchaseType: "WHOLESALE", wholesalePricePaise: 40000, minOrderQty: 5,
+    variants: [{ name: "Pack", sku: `BS-${run45}-P`, pricePaise: 50000, stock: 50 }] });
+  const enquiry = await mkProduct({ name: "Enquiry Saree 45", sku: `ES45-${run45}`, pricePaise: 500000,
+    status: "PUBLISHED", purchaseType: "ENQUIRY_ONLY",
+    variants: [{ name: "Std", sku: `ES45-${run45}-S`, pricePaise: 500000, stock: 5 }] });
+  const low = await mkProduct({ name: "Low Stock Cap", sku: `LC-${run45}`, pricePaise: 10000,
+    status: "PUBLISHED", purchaseType: "RETAIL",
+    variants: [{ name: "Std", sku: `LC-${run45}-S`, pricePaise: 10000, stock: 1 }] });
+  expect(kurta.taxRateBps).toBe(1800);
+  ok("catalogue setup incl GST taxRateBps (BOTH/WHOLESALE/ENQUIRY_ONLY/RETAIL)");
+
+  // --- Retail cart via storefront UI: backend totals incl GST ---
+  await page.goto(`/store/${slug45}/products/${kurta.id}`);
+  await expect(page.getByRole("heading", { name: "Commerce Kurta" })).toBeVisible();
+  await page.getByLabel("Quantity").fill("2");
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await expect(page.getByText(/Added to your cart/)).toBeVisible();
+  await page.getByRole("link", { name: "View cart" }).first().click();
+  await expect(page.getByRole("heading", { name: "Your cart" })).toBeVisible();
+  // 2 x 999 = 1998 + 18% GST 359.64 = 2357.64 (backend-computed)
+  await expect(page.getByText("₹2,357.64").first()).toBeVisible();
+  ok("retail add-to-cart + backend GST totals");
+
+  // Quantity update re-resolves totals; then back to 2.
+  await page.getByLabel(/Quantity for Commerce Kurta/).fill("3");
+  await page.getByRole("button", { name: "Update" }).click();
+  await expect(page.getByText("₹3,536.46").first()).toBeVisible();
+  await page.getByLabel(/Quantity for Commerce Kurta/).fill("2");
+  await page.getByRole("button", { name: "Update" }).click();
+  await expect(page.getByText("₹2,357.64").first()).toBeVisible();
+  ok("cart quantity update re-resolves backend totals");
+
+  // --- ONLINE without config -> contracted 409 message, then COD succeeds ---
+  await page.getByRole("link", { name: "Proceed to checkout" }).click();
+  await expect(page.getByRole("heading", { name: "Checkout" })).toBeVisible();
+  await page.getByLabel("Full name").fill("Guest Buyer");
+  await page.getByLabel("Email (optional)").fill(`guest-${run45}@example.com`);
+  await page.getByLabel("Address line 1").fill("1 MG Road");
+  await page.getByLabel("City").fill("Pune");
+  await page.getByLabel("State").fill("Maharashtra");
+  await page.getByLabel("Pincode").fill("411001");
+  await page.getByLabel(/Online payment/).check();
+  await page.getByRole("button", { name: "Place order & pay online" }).click();
+  await expect(page.getByText(/has not configured online payments/)).toBeVisible();
+  ok("ONLINE checkout without gateway config surfaces PAYMENT_NOT_CONFIGURED");
+  await page.getByLabel(/Cash on delivery/).check();
+  await page.getByRole("button", { name: "Place order", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /Order placed ORD-000001/ })).toBeVisible();
+  await expect(page.getByText("Pending payment").first()).toBeVisible();
+  await expect(page.getByText("₹2,357.64").first()).toBeVisible();
+  const trackingUrl = page.url();
+  ok("COD checkout -> confirmation + tracking (pending, backend total)");
+
+  // Tracking: wrong token reveals nothing; track form works with real token.
+  const token = new URL(trackingUrl).searchParams.get("token")!;
+  await page.goto(`/store/${slug45}/orders/ORD-000001?token=wrong-token`);
+  await expect(page.getByText("Order not found")).toBeVisible();
+  await page.goto(`/store/${slug45}/track`);
+  await page.getByLabel("Order number").fill("ORD-000001");
+  await page.getByLabel("Tracking token").fill(token);
+  await page.getByRole("button", { name: "Track order" }).click();
+  await expect(page.getByRole("heading", { name: /ORD-000001/ })).toBeVisible();
+  ok("public tracking token-gated (wrong token 404, form lookup works)");
+
+  // --- Wholesale MOQ + type rules (UI), enquiry excluded, stock error ---
+  await page.goto(`/store/${slug45}/products/${bulk.id}`);
+  await page.getByLabel("Buying as").selectOption("RETAIL");
+  await page.getByLabel("Quantity").fill("5");
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await expect(page.getByText(/wholesale-only product/)).toBeVisible();
+  await page.getByLabel("Buying as").selectOption("WHOLESALE");
+  await page.getByLabel("Quantity").fill("2");
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await expect(page.getByText(/Minimum order quantity/)).toBeVisible();
+  await page.getByLabel("Quantity").fill("5");
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await expect(page.getByText(/Added to your cart/)).toBeVisible();
+  await page.goto(`/store/${slug45}/cart`);
+  await expect(page.getByText(/Wholesale cart/)).toBeVisible();
+  await expect(page.getByText("₹2,000").first()).toBeVisible();
+  ok("wholesale MOQ/type enforced in UI; wholesale price applied by backend");
+
+  await page.goto(`/store/${slug45}/products/${enquiry.id}`);
+  await expect(page.getByText(/enquiry only/).first()).toBeVisible();
+  await expect(page.getByRole("button", { name: "Add to cart" })).toHaveCount(0);
+  await page.goto(`/store/${slug45}/products/${low.id}`);
+  await page.getByLabel("Quantity").fill("2");
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await expect(page.getByText(/Only 1 in stock/)).toBeVisible();
+  ok("enquiry-only excluded from cart; stock shortage surfaced");
+
+  // API pricing-rule + stock + idempotency checks
+  const cartR = await guestApi("POST", `/public/stores/${slug45}/carts`, { customerType: "RETAIL" });
+  const ct = { "X-Cart-Token": cartR.json.cartToken };
+  expect((await guestApi("POST", "/public/carts/items", { variantId: bulk.variants[0].id, quantity: 5 }, ct)).status).toBe(400);
+  expect((await guestApi("POST", "/public/carts/items", { variantId: enquiry.variants[0].id, quantity: 1 }, ct)).status).toBe(400);
+  expect((await guestApi("POST", "/public/carts/items", { variantId: low.variants[0].id, quantity: 5 }, ct)).status).toBe(201);
+  const over = await guestApi("POST", "/checkout", {
+    customer: { name: "Over Buyer" },
+    shippingAddress: { line1: "1 Road", city: "Pune", state: "MH", pincode: "411001" },
+    paymentMethod: "COD" }, { ...ct, "Idempotency-Key": `over-${run45}` });
+  expect(over.status).toBe(409);
+  const cart2 = await guestApi("POST", `/public/stores/${slug45}/carts`, { customerType: "RETAIL" });
+  const ct2 = { "X-Cart-Token": cart2.json.cartToken };
+  await guestApi("POST", "/public/carts/items", { variantId: low.variants[0].id, quantity: 1 }, ct2);
+  const body2 = { customer: { name: "Idem Buyer" },
+    shippingAddress: { line1: "1 Road", city: "Pune", state: "MH", pincode: "411001" }, paymentMethod: "MANUAL" };
+  const first = await guestApi("POST", "/checkout", body2, { ...ct2, "Idempotency-Key": `idem-${run45}` });
+  expect(first.status).toBe(201);
+  const replay = await guestApi("POST", "/checkout", body2, { ...ct2, "Idempotency-Key": `idem-${run45}` });
+  expect(replay.status).toBe(200);
+  expect(replay.json.trackingToken).toBeNull();
+  expect(replay.json.order.orderNumber).toBe(first.json.order.orderNumber);
+  ok("API pricing rules 400, oversell checkout 409, idempotent replay 200/null token");
+
+  // Wholesale checkout (MANUAL) from the UI cart
+  await page.goto(`/store/${slug45}/checkout`);
+  await page.getByLabel("Full name").fill("Wholesale Buyer");
+  await page.getByLabel("GSTIN (optional, for B2B invoice)").fill("27AAAPL1234C1Z5");
+  await page.getByLabel("Address line 1").fill("2 MIDC");
+  await page.getByLabel("City").fill("Pune");
+  await page.getByLabel("State").fill("Maharashtra");
+  await page.getByLabel("Pincode").fill("411019");
+  await page.getByLabel(/Manual \/ offline/).check();
+  await page.getByRole("button", { name: "Place order", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /Order placed ORD-/ })).toBeVisible();
+  ok("wholesale MANUAL checkout with GSTIN");
+
+  // --- Merchant orders: list/filter/detail/transitions + invalid transition ---
+  await page.goto("/dashboard/orders");
+  await expect(page.getByRole("link", { name: "ORD-000001" })).toBeVisible();
+  await page.getByLabel("Filter by status").selectOption("PENDING_PAYMENT");
+  await expect(page.getByRole("link", { name: "ORD-000001" })).toBeVisible();
+  await page.getByRole("link", { name: "ORD-000001" }).click();
+  await expect(page.getByText("Guest Buyer")).toBeVisible();
+  await page.getByRole("button", { name: "Confirm order" }).click();
+  await expect(page.getByText(/is now confirmed/)).toBeVisible();
+  const ordersRes = await ownerApi("GET", "/orders?pageSize=20");
+  const codOrder = ordersRes.json.orders.find((o: any) => o.orderNumber === "ORD-000001");
+  expect((await ownerApi("PATCH", `/orders/${codOrder.id}/status`, { status: "DELIVERED" })).status).toBe(409);
+  ok("merchant orders list/filter/detail/confirm; invalid transition 409");
+
+  // --- Customers UI + checkout-created record + duplicate email ---
+  await page.goto("/dashboard/customers");
+  await expect(page.getByText("Guest Buyer")).toBeVisible();
+  await page.getByRole("button", { name: "Add customer" }).first().click();
+  await page.getByLabel("Name", { exact: true }).fill("Trade Customer");
+  await page.getByLabel("Email (optional)").fill(`trade-${run45}@example.com`);
+  await page.getByLabel("Customer type").selectOption("WHOLESALE");
+  await page.getByRole("button", { name: "Add customer" }).last().click();
+  await expect(page.getByRole("link", { name: "Trade Customer" })).toBeVisible();
+  expect((await ownerApi("POST", "/customers", { name: "Dup", email: `trade-${run45}@example.com` })).status).toBe(409);
+  await page.getByLabel("Search customers").fill("trade");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.getByRole("link", { name: "Trade Customer" })).toBeVisible();
+  await page.getByRole("link", { name: "Trade Customer" }).click();
+  await page.getByLabel("Status", { exact: true }).selectOption("BLOCKED");
+  await page.getByRole("button", { name: "Save customer" }).click();
+  await expect(page.getByText("Customer saved.")).toBeVisible();
+  const custRes = await ownerApi("GET", `/customers?search=trade-${run45}`);
+  const tradeCustomer = custRes.json.customers[0];
+  expect(tradeCustomer.status).toBe("BLOCKED");
+  ok("customers list/search/create/detail-edit/block; duplicate email 409");
+
+  // --- Payments config UI: save masked + webhook URL, delete, save again ---
+  await page.goto("/dashboard/settings/payments");
+  await expect(page.getByText("Not configured")).toBeVisible();
+  await page.getByLabel("Razorpay key ID").fill("rzp_test_12345678");
+  await expect(page.getByText(/Test-mode key/)).toBeVisible();
+  await page.getByLabel("Razorpay key secret").fill("live-test-secret-45");
+  await page.getByLabel("Webhook secret").fill("live-webhook-secret-45");
+  await page.getByRole("button", { name: "Save payment settings" }).click();
+  await expect(page.getByText(/key ••••5678/)).toBeVisible();
+  await expect(page.getByText(new RegExp(`webhooks/razorpay/${slug45}`))).toBeVisible();
+  await expect(page.getByText("live-test-secret-45")).toHaveCount(0);
+  await page.getByRole("button", { name: "Remove payment configuration" }).click();
+  await page.getByRole("button", { name: "Remove configuration", exact: true }).click();
+  await expect(page.getByText("Not configured")).toBeVisible();
+  await page.getByLabel("Razorpay key ID").fill("rzp_test_12345678");
+  await page.getByLabel("Razorpay key secret").fill("live-test-secret-45");
+  await page.getByLabel("Webhook secret").fill("live-webhook-secret-45");
+  await page.getByRole("button", { name: "Save payment settings" }).click();
+  await expect(page.getByText(/key ••••5678/)).toBeVisible();
+  ok("payments config save (masked, webhook URL, no secret shown) + delete + re-save");
+
+  // Invalid webhook signature rejected
+  const wh = await fetch(`${API}/api/v1/webhooks/razorpay/${slug45}`, {
+    method: "POST", headers: { "Content-Type": "application/json", "X-Razorpay-Signature": "bad" },
+    body: JSON.stringify({ event: "payment.captured" }) });
+  expect(wh.status).toBe(400);
+  ok("webhook invalid signature 400");
+
+  // --- ONLINE checkout with fake test keys: provider fails, order stays pending ---
+  await page.goto(`/store/${slug45}/products/${kurta.id}`);
+  await page.getByLabel("Quantity").fill("1");
+  await page.getByRole("button", { name: "Add to cart", exact: true }).click();
+  await expect(page.getByText(/Added to your cart/)).toBeVisible();
+  await page.goto(`/store/${slug45}/checkout`);
+  await page.getByLabel("Full name").fill("Online Buyer");
+  await page.getByLabel("Address line 1").fill("3 FC Road");
+  await page.getByLabel("City").fill("Pune");
+  await page.getByLabel("State").fill("Maharashtra");
+  await page.getByLabel("Pincode").fill("411005");
+  await page.getByLabel(/Online payment/).check();
+  await page.getByRole("button", { name: "Place order & pay online" }).click();
+  await expect(page.getByText(/payment provider could not start|Awaiting payment|Order placed/)).toBeVisible({ timeout: 30_000 });
+  const afterOnline = await ownerApi("GET", "/orders?status=PENDING_PAYMENT&pageSize=20");
+  const onlineOrder = afterOnline.json.orders.find((o: any) => o.paymentMethod === "ONLINE");
+  expect(onlineOrder, "online order exists pending").toBeTruthy();
+  expect(onlineOrder.status).toBe("PENDING_PAYMENT");
+  ok("ONLINE order stays PENDING_PAYMENT without webhook (fake keys -> provider failure surfaced)");
+
+  // Refund without captured payment -> 409 (API, OWNER)
+  expect((await ownerApi("POST", `/orders/${onlineOrder.id}/refund`, {})).status).toBe(409);
+  expect((await ownerApi("POST", `/orders/${codOrder.id}/refund`, {})).status).toBe(409);
+  ok("refund with no captured payment 409");
+
+  // --- Unavailable line + price change surfaced in cart ---
+  const cart3 = await guestApi("POST", `/public/stores/${slug45}/carts`, { customerType: "RETAIL" });
+  const ct3 = { "X-Cart-Token": cart3.json.cartToken };
+  await guestApi("POST", "/public/carts/items", { variantId: kurta.variants[0].id, quantity: 1 }, ct3);
+  await ownerApi("PATCH", `/products/${kurta.id}/variants/${kurta.variants[0].id}`, { pricePaise: 89900 });
+  const repriced = await guestApi("GET", "/public/carts", undefined, ct3);
+  expect(repriced.json.cart.items[0].unitPricePaise).toBe(89900);
+  await ownerApi("PATCH", `/products/${kurta.id}`, { status: "DRAFT" });
+  const unavail = await guestApi("GET", "/public/carts", undefined, ct3);
+  expect(unavail.json.cart.items[0].available).toBe(false);
+  expect(unavail.json.cart.totalPaise).toBe(0);
+  await ownerApi("PATCH", `/products/${kurta.id}`, { status: "PUBLISHED" });
+  await ownerApi("PATCH", `/products/${kurta.id}/variants/${kurta.variants[0].id}`, { pricePaise: 99900 });
+  ok("cart re-prices from backend; unpublished line unavailable + excluded from totals");
+
+  // --- Dashboard commerce counts + expiry sweep ---
+  await page.goto("/dashboard");
+  await expect(page.getByText("Pending payment")).toBeVisible();
+  await expect(page.getByText("Recent orders")).toBeVisible();
+  await page.goto("/dashboard/orders");
+  await page.getByRole("button", { name: "Release expired reservations" }).click();
+  await expect(page.getByText(/No expired reservations|Released/)).toBeVisible();
+  ok("dashboard orders/customers/pending counts; expiry sweep trigger");
+
+  // --- RBAC: invite STAFF + ADMIN ---
+  expect((await ownerApi("POST", "/invitations", { email: staff45Email, role: "STAFF" })).status).toBe(201);
+  expect((await ownerApi("POST", "/invitations", { email: admin45Email, role: "ADMIN" })).status).toBe(201);
+  const staffCtx = await browser.newContext();
+  const staffPage = await staffCtx.newPage();
+  await staffPage.goto(`/invitations/accept?token=${tokenForEmail("invitations/accept", staff45Email)}`);
+  await staffPage.getByLabel("Your name").fill("Commerce Staff");
+  await staffPage.getByLabel("Password").fill("live-password-staff45");
+  await staffPage.getByRole("button", { name: /accept|join/i }).click();
+  await expect(staffPage.getByRole("heading", { name: owner45.tenant })).toBeVisible({ timeout: 15_000 });
+  await expect(staffPage.getByRole("link", { name: "Payments", exact: true })).toHaveCount(0);
+  const staffApi = makeApi(await cookieHeader(staffCtx));
+  expect((await staffApi("GET", "/payments/config")).status).toBe(403);
+  expect((await staffApi("PUT", "/payments/config", { provider: "RAZORPAY", keyId: "rzp_test_87654321", keySecret: "staff-secret-1", webhookSecret: "staff-hook-1" })).status).toBe(403);
+  expect((await staffApi("DELETE", `/customers/${tradeCustomer.id}`)).status).toBe(403);
+  expect((await staffApi("POST", "/orders/expire-reservations")).status).toBe(403);
+  expect((await staffApi("PATCH", `/orders/${codOrder.id}/status`, { status: "CANCELLED" })).status).toBe(403);
+  // STAFF can ship the confirmed COD order, cannot deliver.
+  await staffPage.goto(`/dashboard/orders/${codOrder.id}`);
+  await staffPage.getByRole("button", { name: "Mark shipped" }).click();
+  await expect(staffPage.getByText(/is now shipped/)).toBeVisible();
+  await expect(staffPage.getByText(/Marking delivered requires/)).toBeVisible();
+  expect((await staffApi("PATCH", `/orders/${codOrder.id}/status`, { status: "DELIVERED" })).status).toBe(403);
+  ok("STAFF RBAC: ship allowed; payments/customer-delete/sweep/cancel/deliver 403, no Payments nav");
+
+  const adminCtx = await browser.newContext();
+  const adminPage = await adminCtx.newPage();
+  await adminPage.goto(`/invitations/accept?token=${tokenForEmail("invitations/accept", admin45Email)}`);
+  await adminPage.getByLabel("Your name").fill("Commerce Admin");
+  await adminPage.getByLabel("Password").fill("live-password-admin45");
+  await adminPage.getByRole("button", { name: /accept|join/i }).click();
+  await expect(adminPage.getByRole("heading", { name: owner45.tenant })).toBeVisible({ timeout: 15_000 });
+  const adminApi = makeApi(await cookieHeader(adminCtx));
+  expect((await adminApi("GET", "/payments/config")).status).toBe(403);
+  // ADMIN delivers the shipped order via UI.
+  await adminPage.goto(`/dashboard/orders/${codOrder.id}`);
+  await adminPage.getByRole("button", { name: "Mark delivered" }).click();
+  await expect(adminPage.getByText(/is now delivered/)).toBeVisible();
+  ok("ADMIN RBAC: payments config 403 (OWNER only); deliver allowed");
+  await staffCtx.close(); await adminCtx.close();
+
+  // --- Tenant isolation ---
+  const secondCtx = await browser.newContext();
+  const secondPage = await secondCtx.newPage();
+  await secondPage.goto("/register");
+  await secondPage.getByLabel("Your name").fill("Second Commerce");
+  await secondPage.getByLabel("Business name").fill(`Second Commerce ${run45}`);
+  await secondPage.getByLabel("Email").fill(`second-com-${run45}@example.com`);
+  await secondPage.getByLabel("Password").fill("live-password-second45");
+  await secondPage.getByRole("button", { name: "Create account" }).click();
+  await expect(secondPage.getByRole("heading", { name: "Create your store" })).toBeVisible();
+  const secondApi = makeApi(await cookieHeader(secondCtx));
+  expect((await secondApi("GET", `/orders/${codOrder.id}`)).status).toBe(404);
+  expect((await secondApi("PATCH", `/orders/${codOrder.id}/status`, { status: "CANCELLED" })).status).toBe(404);
+  expect((await secondApi("POST", `/orders/${codOrder.id}/refund`, {})).status).toBe(404);
+  expect((await secondApi("GET", `/customers/${tradeCustomer.id}`)).status).toBe(404);
+  expect((await secondApi("PATCH", `/customers/${tradeCustomer.id}`, { name: "Hijack" })).status).toBe(404);
+  expect((await secondApi("DELETE", `/customers/${tradeCustomer.id}`)).status).toBe(404);
+  const secondOrders = await secondApi("GET", "/orders");
+  expect(secondOrders.json.orders).toHaveLength(0);
+  await secondCtx.close();
+  ok("tenant isolation: cross-tenant order/customer/refund 404, empty lists");
+
+  console.log(`LIVE STAGE 4/5 JOURNEY PASSED ${steps.length} step groups: ${steps.join(" | ")}`);
+});
