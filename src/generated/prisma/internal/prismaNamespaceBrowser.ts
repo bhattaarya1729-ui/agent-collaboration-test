@@ -59,7 +59,10 @@ export const ModelName = {
   ProductVariant: 'ProductVariant',
   Session: 'Session',
   AuthToken: 'AuthToken',
-  Invitation: 'Invitation'
+  Invitation: 'Invitation',
+  Category: 'Category',
+  ProductImage: 'ProductImage',
+  InventoryMovement: 'InventoryMovement'
 } as const
 
 export type ModelName = (typeof ModelName)[keyof typeof ModelName]
@@ -137,6 +140,10 @@ export const ProductScalarFieldEnum = {
   pricePaise: 'pricePaise',
   compareAtPricePaise: 'compareAtPricePaise',
   status: 'status',
+  categoryId: 'categoryId',
+  purchaseType: 'purchaseType',
+  wholesalePricePaise: 'wholesalePricePaise',
+  minOrderQty: 'minOrderQty',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
 } as const
@@ -151,6 +158,7 @@ export const ProductVariantScalarFieldEnum = {
   name: 'name',
   sku: 'sku',
   pricePaise: 'pricePaise',
+  wholesalePricePaise: 'wholesalePricePaise',
   stock: 'stock',
   createdAt: 'createdAt',
   updatedAt: 'updatedAt'
@@ -200,6 +208,48 @@ export const InvitationScalarFieldEnum = {
 } as const
 
 export type InvitationScalarFieldEnum = (typeof InvitationScalarFieldEnum)[keyof typeof InvitationScalarFieldEnum]
+
+
+export const CategoryScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  name: 'name',
+  slug: 'slug',
+  parentId: 'parentId',
+  sortOrder: 'sortOrder',
+  status: 'status',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type CategoryScalarFieldEnum = (typeof CategoryScalarFieldEnum)[keyof typeof CategoryScalarFieldEnum]
+
+
+export const ProductImageScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  productId: 'productId',
+  url: 'url',
+  altText: 'altText',
+  sortOrder: 'sortOrder',
+  createdAt: 'createdAt',
+  updatedAt: 'updatedAt'
+} as const
+
+export type ProductImageScalarFieldEnum = (typeof ProductImageScalarFieldEnum)[keyof typeof ProductImageScalarFieldEnum]
+
+
+export const InventoryMovementScalarFieldEnum = {
+  id: 'id',
+  tenantId: 'tenantId',
+  variantId: 'variantId',
+  delta: 'delta',
+  reason: 'reason',
+  createdById: 'createdById',
+  createdAt: 'createdAt'
+} as const
+
+export type InventoryMovementScalarFieldEnum = (typeof InventoryMovementScalarFieldEnum)[keyof typeof InventoryMovementScalarFieldEnum]
 
 
 export const SortOrder = {

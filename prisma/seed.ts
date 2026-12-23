@@ -30,14 +30,25 @@ async function main(): Promise<void> {
         status: 'PUBLISHED',
       },
     });
-    await tx.product.create({
+    const category = await tx.category.create({
+      data: { tenantId, name: 'Pooja Essentials', slug: 'pooja-essentials', status: 'PUBLISHED' },
+    });
+    const diya = await tx.product.create({
       data: {
         tenantId, storeId: store.id, name: 'Demo Brass Diya', sku: 'DEMO-DIYA-001',
         description: 'Seeded demo product.', pricePaise: 49900n, compareAtPricePaise: 69900n,
-        status: 'PUBLISHED',
-        variants: { create: [{ name: 'Pack of 2', sku: 'DEMO-DIYA-002', pricePaise: 89900n, stock: 50 }] },
+        status: 'PUBLISHED', categoryId: category.id, purchaseType: 'BOTH',
+        wholesalePricePaise: 39900n, minOrderQty: 10,
+        variants: { create: [{ name: 'Pack of 2', sku: 'DEMO-DIYA-002', pricePaise: 89900n, wholesalePricePaise: 74900n, stock: 50 }] },
+        images: { create: [{ tenantId, url: 'https://example.com/images/demo-diya.jpg', altText: 'Demo brass diya', sortOrder: 0 }] },
       },
+      include: { variants: true },
     });
+    for (const v of diya.variants) {
+      await tx.inventoryMovement.create({
+        data: { tenantId, variantId: v.id, delta: v.stock, reason: 'INITIAL', createdById: userId },
+      });
+    }
     await tx.product.create({
       data: {
         tenantId, storeId: store.id, name: 'Demo Draft Product', sku: 'DEMO-DRAFT-001',

@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: Multi-Tenant E-Commerce SaaS API — Stages 1–2
-  version: 0.2.0
+  title: Multi-Tenant E-Commerce SaaS API — Stages 1–3
+  version: 0.3.0
   description: >
-    Merchant journey slice + Stage 2 identity hardening: auth, email verification, password reset, RBAC, staff invitations, store, slug availability, products, public storefront.
+    Merchant journey + Stage 2 identity hardening + Stage 3 catalogue depth: categories, variant CRUD + inventory movements, retail/wholesale pricing, search, image metadata, public storefront.
     Auth via HttpOnly `session` cookie. Money is integer paise.
     Errors use the envelope { error: { code, message, details }, requestId }.
 servers:
@@ -13,6 +13,7 @@ tags:
   - { name: Auth }
   - { name: Stores }
   - { name: Products }
+  - { name: Categories }
   - { name: Invitations }
   - { name: Public }
   - { name: Health }
@@ -309,6 +310,17 @@ paths:
         - name: status
           in: query
           schema: { $ref: '#/components/schemas/ProductStatus' }
+        - name: search
+          in: query
+          description: Case-insensitive substring over name + SKU
+          schema: { type: string, minLength: 1, maxLength: 200 }
+        - name: categoryId
+          in: query
+          schema: { type: string, format: uuid }
+        - name: category
+          in: query
+          description: Category slug filter (unknown slug returns empty list)
+          schema: { type: string }
       responses:
         '200': { $ref: '#/components/responses/ProductListResponse' }
         '400': { $ref: '#/components/responses/BadRequest' }
@@ -356,6 +368,251 @@ paths:
         '401': { $ref: '#/components/responses/Unauthorized' }
         '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/categories:
+    post:
+      tags: [Categories]
+      summary: Create category (OWNER/ADMIN; slug auto-derived if omitted)
+      operationId: createCategory
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateCategoryRequest' }
+      responses:
+        '201': { $ref: '#/components/responses/CategoryResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Categories]
+      summary: List own categories (flat, sortOrder then name)
+      operationId: listCategories
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: Category list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [categories]
+                properties:
+                  categories:
+                    type: array
+                    items: { $ref: '#/components/schemas/Category' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/categories/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Categories]
+      summary: Get own category (other tenant's id returns 404)
+      operationId: getCategory
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/CategoryResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Categories]
+      summary: Update category (OWNER/ADMIN; cycles and depth > 5 rejected)
+      operationId: updateCategory
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateCategoryRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/CategoryResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Categories]
+      summary: Delete category (OWNER/ADMIN; products unassigned, children become roots)
+      operationId: deleteCategory
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/products/{id}/variants:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [Products]
+      summary: Create variant (writes INITIAL inventory movement)
+      operationId: createVariant
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/VariantInput' }
+      responses:
+        '201': { $ref: '#/components/responses/VariantResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/products/{id}/variants/{variantId}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: variantId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      tags: [Products]
+      summary: Update variant (stock change writes inventory movement)
+      operationId: updateVariant
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateVariantRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/VariantResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Products]
+      summary: Delete variant (OWNER/ADMIN; movements cascade)
+      operationId: deleteVariant
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/products/{id}/variants/{variantId}/movements:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: variantId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Products]
+      summary: Inventory movement ledger for a variant (newest first)
+      operationId: listVariantMovements
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PageSize' }
+      responses:
+        '200':
+          description: Movement list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [movements, pagination]
+                properties:
+                  movements:
+                    type: array
+                    items: { $ref: '#/components/schemas/InventoryMovement' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/products/{id}/images:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    post:
+      tags: [Products]
+      summary: Add product image metadata (https URL only; no binary upload yet)
+      operationId: createProductImage
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ImageInput' }
+      responses:
+        '201': { $ref: '#/components/responses/ImageResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/products/{id}/images/{imageId}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+      - name: imageId
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    patch:
+      tags: [Products]
+      summary: Update product image metadata
+      operationId: updateProductImage
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateImageRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/ImageResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Products]
+      summary: Delete product image metadata (OWNER/ADMIN)
+      operationId: deleteProductImage
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/public/stores/{slug}/categories:
+    get:
+      tags: [Public]
+      summary: Published categories of a published store
+      operationId: publicCategories
+      parameters: [{ $ref: '#/components/parameters/Slug' }]
+      responses:
+        '200':
+          description: Category list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [categories]
+                properties:
+                  categories:
+                    type: array
+                    items: { $ref: '#/components/schemas/PublicCategory' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
   /api/v1/public/stores/{slug}:
     get:
       tags: [Public]
@@ -383,6 +640,14 @@ paths:
         - { $ref: '#/components/parameters/Slug' }
         - { $ref: '#/components/parameters/Page' }
         - { $ref: '#/components/parameters/PageSize' }
+        - name: search
+          in: query
+          description: Case-insensitive substring over name + SKU
+          schema: { type: string, minLength: 1, maxLength: 200 }
+        - name: category
+          in: query
+          description: Published category slug filter (unknown/DRAFT slug returns empty list)
+          schema: { type: string }
       responses:
         '200':
           description: Product list
@@ -475,6 +740,33 @@ components:
             type: object
             required: [product]
             properties: { product: { $ref: '#/components/schemas/Product' } }
+    CategoryResponse:
+      description: Category
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [category]
+            properties:
+              category: { $ref: '#/components/schemas/Category' }
+    VariantResponse:
+      description: Variant
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [variant]
+            properties:
+              variant: { $ref: '#/components/schemas/Variant' }
+    ImageResponse:
+      description: Product image
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [image]
+            properties:
+              image: { $ref: '#/components/schemas/ProductImage' }
     ProductListResponse:
       description: Product list
       content:
@@ -600,6 +892,9 @@ components:
           enum: [OWNER, ADMIN, STAFF]
     StoreStatus: { type: string, enum: [DRAFT, PUBLISHED] }
     ProductStatus: { type: string, enum: [DRAFT, PUBLISHED] }
+    CategoryStatus: { type: string, enum: [DRAFT, PUBLISHED] }
+    PurchaseType: { type: string, enum: [RETAIL, WHOLESALE, BOTH, ENQUIRY_ONLY], default: BOTH }
+    InventoryMovementReason: { type: string, enum: [INITIAL, ADJUSTMENT, RESTOCK, CORRECTION] }
     CreateStoreRequest:
       type: object
       additionalProperties: false
@@ -644,7 +939,95 @@ components:
         name: { type: string, minLength: 1, maxLength: 120 }
         sku: { type: string, minLength: 1, maxLength: 64 }
         pricePaise: { type: integer, minimum: 0 }
+        wholesalePricePaise: { type: integer, minimum: 0, nullable: true, description: Must not exceed pricePaise }
         stock: { type: integer, minimum: 0 }
+    UpdateVariantRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        sku: { type: string, minLength: 1, maxLength: 64 }
+        pricePaise: { type: integer, minimum: 0 }
+        wholesalePricePaise: { type: integer, minimum: 0, nullable: true }
+        stock: { type: integer, minimum: 0, description: New absolute quantity; change writes a movement }
+        stockReason: { $ref: '#/components/schemas/InventoryMovementReason' }
+    CreateCategoryRequest:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        slug: { type: string, description: Auto-derived from name if omitted }
+        parentId: { type: string, format: uuid, nullable: true }
+        sortOrder: { type: integer, minimum: 0 }
+        status: { $ref: '#/components/schemas/CategoryStatus' }
+    UpdateCategoryRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        slug: { type: string }
+        parentId: { type: string, format: uuid, nullable: true }
+        sortOrder: { type: integer, minimum: 0 }
+        status: { $ref: '#/components/schemas/CategoryStatus' }
+    Category:
+      type: object
+      required: [id, tenantId, name, slug, parentId, sortOrder, status, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+        parentId: { type: string, format: uuid, nullable: true }
+        sortOrder: { type: integer }
+        status: { $ref: '#/components/schemas/CategoryStatus' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PublicCategory:
+      type: object
+      required: [id, name, slug, parentId, sortOrder]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+        parentId: { type: string, format: uuid, nullable: true }
+        sortOrder: { type: integer }
+    ImageInput:
+      type: object
+      additionalProperties: false
+      required: [url]
+      properties:
+        url: { type: string, format: uri, maxLength: 2048, description: Must use https }
+        altText: { type: string, maxLength: 300, nullable: true }
+        sortOrder: { type: integer, minimum: 0 }
+    UpdateImageRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        url: { type: string, format: uri, maxLength: 2048 }
+        altText: { type: string, maxLength: 300, nullable: true }
+        sortOrder: { type: integer, minimum: 0 }
+    ProductImage:
+      type: object
+      required: [id, url, altText, sortOrder]
+      properties:
+        id: { type: string, format: uuid }
+        url: { type: string }
+        altText: { type: string, nullable: true }
+        sortOrder: { type: integer }
+    InventoryMovement:
+      type: object
+      required: [id, variantId, delta, reason, createdById, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        variantId: { type: string, format: uuid }
+        delta: { type: integer }
+        reason: { $ref: '#/components/schemas/InventoryMovementReason' }
+        createdById: { type: string, format: uuid, nullable: true }
+        createdAt: { type: string, format: date-time }
     CreateProductRequest:
       type: object
       additionalProperties: false
@@ -656,6 +1039,10 @@ components:
         pricePaise: { type: integer, minimum: 0, description: Integer paise }
         compareAtPricePaise: { type: integer, minimum: 0 }
         status: { $ref: '#/components/schemas/ProductStatus' }
+        categoryId: { type: string, format: uuid, nullable: true }
+        purchaseType: { $ref: '#/components/schemas/PurchaseType' }
+        wholesalePricePaise: { type: integer, minimum: 0, nullable: true, description: Must not exceed pricePaise }
+        minOrderQty: { type: integer, minimum: 1, default: 1 }
         variants:
           type: array
           maxItems: 100
@@ -671,18 +1058,23 @@ components:
         pricePaise: { type: integer, minimum: 0 }
         compareAtPricePaise: { type: integer, minimum: 0, nullable: true }
         status: { $ref: '#/components/schemas/ProductStatus' }
+        categoryId: { type: string, format: uuid, nullable: true }
+        purchaseType: { $ref: '#/components/schemas/PurchaseType' }
+        wholesalePricePaise: { type: integer, minimum: 0, nullable: true }
+        minOrderQty: { type: integer, minimum: 1 }
     Variant:
       type: object
-      required: [id, name, sku, pricePaise, stock]
+      required: [id, name, sku, pricePaise, wholesalePricePaise, stock]
       properties:
         id: { type: string, format: uuid }
         name: { type: string }
         sku: { type: string }
         pricePaise: { type: integer }
+        wholesalePricePaise: { type: integer, nullable: true }
         stock: { type: integer }
     Product:
       type: object
-      required: [id, tenantId, storeId, name, description, sku, pricePaise, compareAtPricePaise, status, variants, createdAt, updatedAt]
+      required: [id, tenantId, storeId, name, description, sku, pricePaise, compareAtPricePaise, status, categoryId, category, purchaseType, wholesalePricePaise, minOrderQty, variants, images, createdAt, updatedAt]
       properties:
         id: { type: string, format: uuid }
         tenantId: { type: string, format: uuid }
@@ -693,9 +1085,24 @@ components:
         pricePaise: { type: integer }
         compareAtPricePaise: { type: integer, nullable: true }
         status: { $ref: '#/components/schemas/ProductStatus' }
+        categoryId: { type: string, format: uuid, nullable: true }
+        category:
+          nullable: true
+          type: object
+          required: [id, name, slug]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+            slug: { type: string }
+        purchaseType: { $ref: '#/components/schemas/PurchaseType' }
+        wholesalePricePaise: { type: integer, nullable: true }
+        minOrderQty: { type: integer }
         variants:
           type: array
           items: { $ref: '#/components/schemas/Variant' }
+        images:
+          type: array
+          items: { $ref: '#/components/schemas/ProductImage' }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
     PublicProduct:
@@ -705,6 +1112,7 @@ components:
           properties:
             tenantId: { not: {} }
             storeId: { not: {} }
+            categoryId: { not: {} }
     TokenRequest:
       type: object
       additionalProperties: false

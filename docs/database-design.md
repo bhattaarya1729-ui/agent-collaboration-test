@@ -1,4 +1,4 @@
-# Database Design — Stages 1–2
+# Database Design — Stages 1–3
 
 PostgreSQL (16 verified locally; 18 in Docker/production), Prisma 7.10.1 schema in
 `prisma/schema.prisma`, migrations `20261223000000_init/` (Stage 1) and
@@ -14,16 +14,33 @@ migration SQL.
 | `tenants` | `id` UUID PK, `name` | RLS: visible only in own tenant context |
 | `tenant_memberships` | `tenant_id`, `user_id`, `role` enum `OWNER/ADMIN/STAFF`, unique `(tenant_id, user_id)`, index `user_id` | RLS + own-user SELECT (session→tenant resolution) |
 | `stores` | `tenant_id` **unique** (one store/tenant, stage 1), `name`, `slug` globally unique + indexed, `description`, `status` `DRAFT/PUBLISHED`, unique `(tenant_id, id)` | RLS + published SELECT |
-| `products` | `tenant_id`, `store_id`, `name`, `sku`, `price_paise` BIGINT, `compare_at_price_paise` BIGINT null, `status`, unique `(tenant_id, sku)`, unique `(tenant_id, id)`, index `(tenant_id, status)` | Composite FK `(tenant_id, store_id) → stores(tenant_id, id)` |
-| `product_variants` | `tenant_id`, `product_id`, `name`, `sku`, `price_paise` BIGINT, `stock` INT, unique `(tenant_id, sku)` | Composite FK `(tenant_id, product_id) → products(tenant_id, id)` |
+| `products` | `tenant_id`, `store_id`, `name`, `sku`, `price_paise` BIGINT, `compare_at_price_paise` BIGINT null, `status`, `category_id` null (Stage 3), `purchase_type` enum default `BOTH`, `wholesale_price_paise` BIGINT null, `min_order_qty` INT default 1, unique `(tenant_id, sku)`, unique `(tenant_id, id)` | Composite FKs to stores + categories; CHECK wholesale ≤ retail, min_order_qty ≥ 1; pg_trgm GIN indexes on name/sku |
+| `product_variants` | `tenant_id`, `product_id`, `name`, `sku`, `price_paise` BIGINT, `wholesale_price_paise` BIGINT null (Stage 3), `stock` INT, unique `(tenant_id, sku)`, unique `(tenant_id, id)` | Composite FK to products; CHECK stock ≥ 0, wholesale ≤ retail |
+| `categories` (Stage 3) | `tenant_id`, `name`, `slug`, `parent_id` null, `sort_order`, `status` `DRAFT/PUBLISHED` default PUBLISHED, unique `(tenant_id, slug)`, unique `(tenant_id, id)` | Composite self-FK `(tenant_id, parent_id)` ON DELETE SET NULL (`parent_id`); app rejects cycles, max depth 5; RLS + published-of-published-store SELECT |
+| `product_images` (Stage 3) | `tenant_id`, `product_id`, `url` (https, app-validated), `alt_text` null, `sort_order` | Metadata only — no binary upload/object storage yet; composite FK to products; RLS + published-product SELECT |
+| `inventory_movements` (Stage 3) | `tenant_id`, `variant_id`, `delta` INT (signed), `reason` enum `INITIAL/ADJUSTMENT/RESTOCK/CORRECTION`, `created_by_id` FK SET NULL | Append-only ledger, written in same tx as every stock change; composite FK to variants; RLS tenant-only (no public policy) |
 | `sessions` | `user_id`, `token_hash` unique (SHA-256 hex), `expires_at`, `revoked_at`, `rotated_from_id` self-FK | Identity realm, no RLS |
 | `auth_tokens` (Stage 2) | `user_id`, `purpose` enum `EMAIL_VERIFICATION`/`PASSWORD_RESET`, `token_hash` unique, `expires_at` (24h/1h), `used_at` (consume or supersede) | Identity realm, no RLS; single-use hashed tokens |
 | `invitations` (Stage 2) | `tenant_id`, `email` lowercase, `role` enum (CHECK `<> 'OWNER'`), `token_hash` unique, `expires_at` (7d), `accepted_at`, `revoked_at`, `invited_by_user_id` FK SET NULL, partial unique `(tenant_id, email)` WHERE pending | Tenant-owned, RLS fail-closed; token is `<tenantId>.<secret>` so accept sets RLS context from the server-issued token |
 
 All tables: UUID PKs, `created_at`/`updated_at` (sessions: `created_at` only).
 Money is integer paise with `CHECK >= 0`; `stock >= 0` checked too.
-Cascades: tenant delete cascades memberships/store/products/variants; product
-delete cascades variants; user delete cascades memberships/sessions.
+Cascades: tenant delete cascades memberships/store/products/variants;
+product delete cascades variants/images/movements; category delete SET NULLs
+`products.category_id` and child `categories.parent_id` only (column-list
+SET NULL, PG15+ — plain SET NULL on a composite FK would also null
+`tenant_id`); user delete cascades memberships/sessions.
+
+**SKU uniqueness across products + variants** (per tenant) cannot be a single
+unique index; it is enforced in-transaction by checking both tables under a
+`pg_advisory_xact_lock(hashtext(tenant_id || ':' || sku))`, closing the
+concurrent-insert race. Per-table unique indexes remain as backstop.
+(Stage 3 found and fixed a gap: previously only per-table uniqueness held.)
+
+**Search:** substring `ILIKE` over product name + SKU, accelerated by
+`pg_trgm` GIN indexes (extension verified available, 1.6, in test DB;
+migration `CREATE EXTENSION IF NOT EXISTS pg_trgm`). If a managed provider
+forbids extension creation, search still works unindexed.
 
 **Composite tenant-aware FKs** make cross-tenant relationships structurally
 impossible: a product cannot reference another tenant's store even if app code

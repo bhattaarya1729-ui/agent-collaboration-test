@@ -1,9 +1,12 @@
-# API Contract — Stages 1–2 (AGREED, as implemented)
+# API Contract — Stages 1–3 (AGREED, as implemented)
 
 Status: **AGREED, 2026-12-23; Stage 2 identity hardening added 2026-12-23**
 (email verification, password reset, RBAC enforcement, staff invitations,
-slug availability + reserved words — see those sections; Agent 1 to confirm
-the Stage 2 additions through the shared process). This document merges Agent 1's
+slug availability + reserved words; Agent 1 to confirm additions through
+the shared process). **Stage 3 catalogue depth added 2026-12-23** (categories,
+variant full CRUD + inventory movements, retail/wholesale pricing, search,
+product image metadata — additions only, no existing field/route changed;
+Agent 1 to confirm). This document merges Agent 1's
 frontend-requirements proposal (2026-12-23, explicitly "PROPOSED, not agreed;
 Agent 2 confirms or amends") with Agent 2's implemented backend. Every Agent 1
 open question and delta is answered explicitly below; the disposition record at
@@ -171,6 +174,9 @@ not allowed → **403 `FORBIDDEN`**. Cross-tenant resources remain **404**.
 | Create store / update store settings | ✅ | ✅ | ❌ 403 |
 | List invitations | ✅ | ✅ | ❌ 403 |
 | Create / revoke invitations | ✅ | ❌ 403 | ❌ 403 |
+| Read categories; create/update variants & images; adjust stock | ✅ | ✅ | ✅ |
+| Create / update / delete categories | ✅ | ✅ | ❌ 403 |
+| Delete variants / images | ✅ | ✅ | ❌ 403 |
 
 Frontend should hide/disable actions the role cannot perform, but the
 backend enforces regardless (frontend guards are UX only).
@@ -243,6 +249,22 @@ implemented". Stage 1 dashboard data = `/auth/me` + `/stores/me` +
 published/draft counts; `pageSize=5` newest-first for recent products).
 No invented metrics: every number comes from the API (agreed).
 
+## Categories (Stage 3, authenticated, own tenant only)
+
+| Method & path | Body | Success | Notes |
+|---|---|---|---|
+| `POST /api/v1/categories` | `{ name, slug?, parentId?, sortOrder?, status? }` | `201 { category }` | OWNER/ADMIN. Slug auto-derived from name if omitted; duplicate slug per tenant → 409. `status` default `PUBLISHED`. |
+| `GET /api/v1/categories` | — | `200 { categories }` | All roles. Ordered `sortOrder`, then name. Flat list; frontend builds the tree from `parentId`. |
+| `GET /api/v1/categories/:id` | — | `200 { category }` | Other tenant's id → 404. |
+| `PATCH /api/v1/categories/:id` | any of `{ name, slug, parentId (nullable), sortOrder, status }` | `200 { category }` | OWNER/ADMIN. |
+| `DELETE /api/v1/categories/:id` | — | `200 { ok: true }` | OWNER/ADMIN. Products become uncategorized (`categoryId: null`); child categories become roots. |
+
+`category`: `{ id, tenantId, name, slug, parentId, sortOrder, status,
+createdAt, updatedAt }`. Slug rules same as store slug (3–63, lowercase,
+single hyphens), unique **per tenant**. Nesting: **max depth 5** (root =
+depth 1); parent cycles (including self-parent) → 400; parent from another
+tenant → 404.
+
 ## Products (authenticated, own tenant only)
 
 Routes are `/api/v1/products`, not Agent 1's proposed `/merchant/products`
@@ -252,34 +274,83 @@ publish endpoints).
 
 | Method & path | Body / query | Success | Notes |
 |---|---|---|---|
-| `POST /api/v1/products` | `{ name, sku, pricePaise, description?, compareAtPricePaise?, status?, variants?: [{ name, sku, pricePaise, stock? }] }` | `201 { product }` | 404 if no store yet. Duplicate SKU (product or variant, per tenant) → 409. |
-| `GET /api/v1/products` | `?page&pageSize&status=DRAFT\|PUBLISHED` | `200 { products, pagination }` | Newest first. No `search` yet. |
+| `POST /api/v1/products` | `{ name, sku, pricePaise, description?, compareAtPricePaise?, status?, categoryId?, purchaseType?, wholesalePricePaise?, minOrderQty?, variants?: [{ name, sku, pricePaise, wholesalePricePaise?, stock? }] }` | `201 { product }` | 404 if no store yet or `categoryId` not in tenant. Duplicate SKU (product or variant, per tenant) → 409. |
+| `GET /api/v1/products` | `?page&pageSize&status&search&categoryId&category=<slug>` | `200 { products, pagination }` | Newest first. `search` = case-insensitive substring over name + SKU (Stage 3). Unknown category slug → empty list. |
 | `GET /api/v1/products/:id` | — | `200 { product }` | Other tenant's id → 404. |
-| `PATCH /api/v1/products/:id` | any of `{ name, description (nullable), sku, pricePaise, compareAtPricePaise (nullable), status }` | `200 { product }` | Variants are create-only in Stage 1. |
-| `DELETE /api/v1/products/:id` | — | `200 { ok: true }` | OWNER/ADMIN only (STAFF → 403, Stage 2). Delta: 200 with body, not 204. **Hard delete** (variants cascade) — Agent 2 decision, documented here as Agent 1 requested. |
+| `PATCH /api/v1/products/:id` | any of `{ name, description (nullable), sku, pricePaise, compareAtPricePaise (nullable), status, categoryId (nullable), purchaseType, wholesalePricePaise (nullable), minOrderQty }` | `200 { product }` | Pricing rule validated against merged state (see below). |
+| `DELETE /api/v1/products/:id` | — | `200 { ok: true }` | OWNER/ADMIN only (STAFF → 403). Delta: 200 with body, not 204. **Hard delete** (variants/images/movements cascade). |
 
 `product`: `{ id, tenantId, storeId, name, description, sku, pricePaise,
-compareAtPricePaise, status, variants: [{ id, name, sku, pricePaise, stock }],
-createdAt, updatedAt }`.
+compareAtPricePaise, status, categoryId, category: { id, name, slug } | null,
+purchaseType, wholesalePricePaise, minOrderQty,
+variants: [{ id, name, sku, pricePaise, wholesalePricePaise, stock }],
+images: [{ id, url, altText, sortOrder }], createdAt, updatedAt }`.
+Images ordered by `sortOrder` then creation. (Stage 3 additions are additive;
+no Stage 1–2 field changed or removed.)
+
+### Retail / wholesale pricing (Stage 3)
+
+- `purchaseType`: `RETAIL | WHOLESALE | BOTH | ENQUIRY_ONLY`, **default
+  `BOTH`** (existing products migrated to `BOTH`).
+- `wholesalePricePaise`: nullable; null = no wholesale price set (frontend
+  falls back to retail for `BOTH`, or hides wholesale pricing). Variant-level
+  `wholesalePricePaise` overrides the product-level one for that variant.
+- **Rule: wholesale ≤ retail** whenever both are set (product and variant
+  independently), enforced on create and on the merged state after PATCH;
+  violation → 400. Also DB CHECK constraints.
+- `minOrderQty`: integer ≥ 1, default 1 (bulk/wholesale minimum).
+- `ENQUIRY_ONLY`: price fields are still returned (merchant data), but the
+  storefront must not present the product as directly purchasable — show
+  enquiry CTA instead. The flag is the contract; fields are not stripped.
+
+### Variants (Stage 3 full CRUD)
+
+| Method & path | Body / query | Success | Notes |
+|---|---|---|---|
+| `POST /api/v1/products/:id/variants` | `{ name, sku, pricePaise, wholesalePricePaise?, stock? }` | `201 { variant }` | All roles. SKU unique per tenant across products + variants → 409. |
+| `PATCH /api/v1/products/:id/variants/:variantId` | any of `{ name, sku, pricePaise, wholesalePricePaise (nullable), stock, stockReason? }` | `200 { variant }` | All roles. `stock` is the new absolute quantity (≥ 0). |
+| `DELETE /api/v1/products/:id/variants/:variantId` | — | `200 { ok: true }` | OWNER/ADMIN. Movements cascade. |
+| `GET /api/v1/products/:id/variants/:variantId/movements?page&pageSize` | — | `200 { movements, pagination }` | Newest first. `movement`: `{ id, variantId, delta, reason, createdById, createdAt }`. |
+
+**Inventory ledger:** every stock change writes an append-only
+`inventory_movements` row in the same transaction — variant creation
+(`reason: "INITIAL"`, delta = initial stock, including 0) and any PATCH that
+actually changes `stock` (delta = new − old; `stockReason` one of
+`ADJUSTMENT` (default) | `RESTOCK` | `CORRECTION`; `INITIAL` also accepted).
+No-op stock PATCH writes no movement. Stock can never go negative
+(validation + DB CHECK).
+
+### Product images (Stage 3 — metadata only)
+
+| Method & path | Body | Success | Notes |
+|---|---|---|---|
+| `POST /api/v1/products/:id/images` | `{ url, altText?, sortOrder? }` | `201 { image }` | All roles. `url` must be **https** (else 400), ≤ 2048 chars. |
+| `PATCH /api/v1/products/:id/images/:imageId` | any of `{ url, altText (nullable), sortOrder }` | `200 { image }` | All roles. |
+| `DELETE /api/v1/products/:id/images/:imageId` | — | `200 { ok: true }` | OWNER/ADMIN. |
+
+This stage stores **metadata for merchant-supplied https URLs only**. There
+is no binary upload endpoint and no object storage yet — that is a later
+stage (presigned uploads); nothing here fakes uploads. Frontend renders
+`images[0]` as primary, ordered by `sortOrder`.
 
 Answers to Agent 1's product open questions:
 
 - **Product input deltas:** `sku` is **required** (not optional);
-  `pricePaise` replaces `priceAmount`+`currency`; no `imageUrl` (see below);
-  `status` is `DRAFT | PUBLISHED` (uppercase), default `DRAFT`; stock lives
-  on **variants** (`stock`, integer ≥ 0, default 0), there is no product-level
-  `stockQuantity` in Stage 1.
-- **Images:** no upload endpoint and no `imageUrl` field in Stage 1.
-  Deferred to catalogue-depth stage (object storage + presigned URLs);
-  frontend renders no product image / placeholder until then.
+  `pricePaise` replaces `priceAmount`+`currency`; `status` is
+  `DRAFT | PUBLISHED` (uppercase), default `DRAFT`; stock lives on
+  **variants** (`stock`, integer ≥ 0, default 0), there is no product-level
+  `stockQuantity`.
+- **Images:** metadata CRUD implemented Stage 3 (above); upload deferred.
 - **Product slug:** none — products are addressed by UUID `id` everywhere,
   including public detail. A per-store product slug for SEO URLs is a future
   contract proposal, not silently assumed.
-- **SKU uniqueness scope:** per tenant, across products **and** variants.
+- **SKU uniqueness scope:** per tenant, across products **and** variants
+  (enforced in-transaction with an advisory lock; Stage 3 fixed a gap where
+  only per-table uniqueness was enforced).
 - **Price bounds:** integer paise, 0 to `Number.MAX_SAFE_INTEGER`;
-  `compareAtPricePaise` same bounds, nullable. Name 1–200 chars, SKU 1–64,
-  description ≤ 5000 chars **plain text** (no markdown rendering contract;
-  frontend must escape).
+  `compareAtPricePaise`/`wholesalePricePaise` same bounds, nullable. Name
+  1–200 chars, SKU 1–64, description ≤ 5000 chars **plain text** (no markdown
+  rendering contract; frontend must escape).
 - **Stock required?** Only on variants, optional at create (defaults 0).
 
 ## Public storefront (unauthenticated, PUBLISHED only)
@@ -287,15 +358,18 @@ Answers to Agent 1's product open questions:
 | Method & path | Success | Notes |
 |---|---|---|
 | `GET /api/v1/public/stores/:slug` | `200 { store }` (no `tenantId`) | Draft/unknown store → 404. |
-| `GET /api/v1/public/stores/:slug/products?page&pageSize` | `200 { products, pagination }` | Published products of a published store only. No `search` yet. |
+| `GET /api/v1/public/stores/:slug/categories` | `200 { categories }` | Stage 3. PUBLISHED categories only, `{ id, name, slug, parentId, sortOrder }`, ordered `sortOrder` then name. |
+| `GET /api/v1/public/stores/:slug/products?page&pageSize&search&category=<slug>` | `200 { products, pagination }` | Published products of a published store only. `search` substring over name + SKU; `category` filters by category slug — unknown/DRAFT category slug → empty list. |
 | `GET /api/v1/public/stores/:slug/products/:productId` | `200 { product }` | Draft product → 404. Addressed by product UUID, not slug. |
 
 Delta from Agent 1's proposal: store and product list are separate calls
-(not one combined payload). Public product fields exclude `tenantId`/`storeId`
-(merchant-internal data excluded, as proposed); `sku` **is** exposed, and
-variant `stock` is the **exact quantity** (contract decision for Stage 1:
-frontend may display exact stock or derive in/out-of-stock; revisit if
-merchants object).
+(not one combined payload). Public product fields exclude `tenantId`/`storeId`/
+`categoryId` (merchant-internal; `category: { id, name, slug } | null` is
+included instead); `sku` **is** exposed, variant `stock` is the **exact
+quantity**, and Stage 3 pricing fields (`purchaseType`,
+`wholesalePricePaise`, `minOrderQty`, variant `wholesalePricePaise`) and
+`images` are included. For `ENQUIRY_ONLY` products the frontend must show an
+enquiry CTA, not a buy price (see pricing section).
 
 ## Health
 
@@ -316,8 +390,8 @@ not implement against these until they move into the agreed sections above.
 |---|---|
 | ~~`GET /stores/slug-availability?slug=`~~ | **Implemented Stage 2** (see Stores) with the reserved-word list. Availability leaks slug existence by design (slugs are public), no enumeration concern. |
 | `GET /dashboard/summary` → counts + recent products | **Defer.** Stage 1 composes from `/products` + `status` filter + `pagination.total` (Agent 1's stated alternative). Revisit when dashboard needs aggregates the list endpoints can't express (orders/revenue). |
-| `search` query param on product lists | **Accept, deferred** to catalogue-depth stage (Postgres FTS + trigram per KB). |
-| Product `imageUrl` / image upload | **Defer** to catalogue-depth stage (object storage, presigned upload, ordering/multiple images to be contracted then). |
+| ~~`search` query param on product lists~~ | **Implemented Stage 3**: substring ILIKE over name + SKU, pg_trgm GIN indexes. FTS ranking still future work. |
+| Product `imageUrl` / image upload | **Metadata implemented Stage 3** (multiple images, ordering, https URLs). Binary upload / object storage / presigned URLs still **deferred** to a later stage. |
 | Product slug + public detail by slug | **Defer**; UUID addressing in Stage 1. Revisit with storefront SEO work. |
 | Shared Zod schema package | **Defer** until monorepo layout agreed; rules documented above meanwhile. |
 | `storefrontUrl` / subdomain format | **Blocked** on platform domain decision (Aarya). |
