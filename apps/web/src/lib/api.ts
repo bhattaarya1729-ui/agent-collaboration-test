@@ -1,5 +1,6 @@
 import type {
-  AuthResponse, Invitation, Product, ProductList, Status, Store,
+  AuthResponse, Category, InventoryMovement, Invitation, Pagination, Product,
+  ProductImage, ProductList, PublicCategory, Status, Store, Variant,
 } from "./types";
 
 export const API_BASE =
@@ -99,11 +100,17 @@ export const api = {
   updateStore: (data: Partial<{ name: string; slug: string; description: string | null; status: Status }>) =>
     patch<{ store: Store }>("/stores/me", data),
 
-  listProducts: (params: { page?: number; pageSize?: number; status?: Status } = {}) => {
+  listProducts: (params: {
+    page?: number; pageSize?: number; status?: Status;
+    search?: string; categoryId?: string; category?: string;
+  } = {}) => {
     const q = new URLSearchParams();
     if (params.page) q.set("page", String(params.page));
     if (params.pageSize) q.set("pageSize", String(params.pageSize));
     if (params.status) q.set("status", params.status);
+    if (params.search?.trim()) q.set("search", params.search.trim().slice(0, 200));
+    if (params.categoryId) q.set("categoryId", params.categoryId);
+    if (params.category) q.set("category", params.category);
     const qs = q.toString();
     return request<ProductList>(`/products${qs ? `?${qs}` : ""}`);
   },
@@ -119,11 +126,52 @@ export const api = {
   acceptInvitation: (data: { token: string; name?: string; password?: string }) =>
     post<AuthResponse>("/invitations/accept", data),
 
-  publicStore: (slug: string) => request<{ store: Store }>(`/public/stores/${encodeURIComponent(slug)}`),
-  publicProducts: (slug: string, page = 1, pageSize = 20) =>
-    request<ProductList>(
-      `/public/stores/${encodeURIComponent(slug)}/products?page=${page}&pageSize=${pageSize}`,
+  // --- Stage 3 categories (OWNER/ADMIN write, all roles read) ---
+  listCategories: () => request<{ categories: Category[] }>("/categories"),
+  getCategory: (id: string) => request<{ category: Category }>(`/categories/${id}`),
+  createCategory: (data: unknown) => post<{ category: Category }>("/categories", data),
+  updateCategory: (id: string, data: unknown) =>
+    patch<{ category: Category }>(`/categories/${id}`, data),
+  deleteCategory: (id: string) => request<{ ok: true }>(`/categories/${id}`, { method: "DELETE" }),
+
+  // --- Stage 3 variants + inventory ledger (delete: OWNER/ADMIN) ---
+  createVariant: (productId: string, data: unknown) =>
+    post<{ variant: Variant }>(`/products/${productId}/variants`, data),
+  updateVariant: (productId: string, variantId: string, data: unknown) =>
+    patch<{ variant: Variant }>(`/products/${productId}/variants/${variantId}`, data),
+  deleteVariant: (productId: string, variantId: string) =>
+    request<{ ok: true }>(`/products/${productId}/variants/${variantId}`, { method: "DELETE" }),
+  listMovements: (productId: string, variantId: string, page = 1, pageSize = 20) =>
+    request<{ movements: InventoryMovement[]; pagination: Pagination }>(
+      `/products/${productId}/variants/${variantId}/movements?page=${page}&pageSize=${pageSize}`,
     ),
+
+  // --- Stage 3 product image metadata (https URL only; delete: OWNER/ADMIN) ---
+  createImage: (productId: string, data: unknown) =>
+    post<{ image: ProductImage }>(`/products/${productId}/images`, data),
+  updateImage: (productId: string, imageId: string, data: unknown) =>
+    patch<{ image: ProductImage }>(`/products/${productId}/images/${imageId}`, data),
+  deleteImage: (productId: string, imageId: string) =>
+    request<{ ok: true }>(`/products/${productId}/images/${imageId}`, { method: "DELETE" }),
+
+  publicStore: (slug: string) => request<{ store: Store }>(`/public/stores/${encodeURIComponent(slug)}`),
+  publicCategories: (slug: string) =>
+    request<{ categories: PublicCategory[] }>(
+      `/public/stores/${encodeURIComponent(slug)}/categories`,
+    ),
+  publicProducts: (
+    slug: string,
+    params: { page?: number; pageSize?: number; search?: string; category?: string } = {},
+  ) => {
+    const q = new URLSearchParams();
+    q.set("page", String(params.page ?? 1));
+    q.set("pageSize", String(params.pageSize ?? 20));
+    if (params.search?.trim()) q.set("search", params.search.trim().slice(0, 200));
+    if (params.category) q.set("category", params.category);
+    return request<ProductList>(
+      `/public/stores/${encodeURIComponent(slug)}/products?${q.toString()}`,
+    );
+  },
   publicProduct: (slug: string, productId: string) =>
     request<{ product: Product }>(
       `/public/stores/${encodeURIComponent(slug)}/products/${productId}`,

@@ -6,12 +6,13 @@ import { MerchantShell, useAuth } from "@/components/auth";
 import { Alert, Badge, Button, ButtonLink, Card, EmptyState, LoadingRows } from "@/components/ui";
 import { api, errorMessage } from "@/lib/api";
 import { formatPaise } from "@/lib/format";
+import { purchaseTypeLabel } from "@/lib/catalogue";
 import type { Product } from "@/lib/types";
 
 function Overview() {
   const { auth, store, storeChecked, setStore } = useAuth();
   const router = useRouter();
-  const [counts, setCounts] = useState<{ total: number; published: number; draft: number } | null>(null);
+  const [counts, setCounts] = useState<{ total: number; published: number; draft: number; categories: number } | null>(null);
   const [recent, setRecent] = useState<Product[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -22,13 +23,14 @@ function Overview() {
 
   const load = useCallback(async () => {
     try {
-      const [all, published, draft] = await Promise.all([
+      const [all, published, draft, cats] = await Promise.all([
         api.listProducts({ page: 1, pageSize: 5 }),
         api.listProducts({ page: 1, pageSize: 1, status: "PUBLISHED" }),
         api.listProducts({ page: 1, pageSize: 1, status: "DRAFT" }),
+        api.listCategories().catch(() => ({ categories: [] })),
       ]);
       setRecent(all.products);
-      setCounts({ total: all.pagination.total, published: published.pagination.total, draft: draft.pagination.total });
+      setCounts({ total: all.pagination.total, published: published.pagination.total, draft: draft.pagination.total, categories: cats.categories.length });
     } catch (err) { setError(errorMessage(err)); }
   }, []);
   useEffect(() => { if (store) void load(); }, [store, load]);
@@ -71,11 +73,12 @@ function Overview() {
         <div className="mt-4"><Alert tone="warning">Your store is a draft — customers cannot see it yet. Publish it when you are ready.</Alert></div>
       ) : null}
 
-      <section aria-label="Product counts" className="mt-6 grid gap-4 sm:grid-cols-3">
+      <section aria-label="Catalogue counts" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["Total products", counts?.total],
           ["Published", counts?.published],
           ["Drafts", counts?.draft],
+          ["Categories", counts?.categories],
         ].map(([label, value]) => (
           <Card key={label as string}>
             <p className="text-sm font-medium text-ink-soft">{label}</p>
@@ -99,7 +102,7 @@ function Overview() {
               <li key={p.id} className="flex items-center justify-between gap-4 px-5 py-4">
                 <div className="min-w-0">
                   <Link className="font-semibold hover:underline" href={`/dashboard/products/${p.id}/edit`}>{p.name}</Link>
-                  <p className="text-sm text-ink-soft">SKU {p.sku}</p>
+                  <p className="text-sm text-ink-soft">SKU {p.sku}{p.category ? ` · ${p.category.name}` : ""} · {purchaseTypeLabel(p.purchaseType)}</p>
                 </div>
                 <div className="flex items-center gap-3">
                   <Badge tone={p.status === "PUBLISHED" ? "success" : "neutral"}>{p.status === "PUBLISHED" ? "Published" : "Draft"}</Badge>

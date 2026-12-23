@@ -10,9 +10,10 @@ const user = { id: "u1", email: "asha@example.com", name: "Asha", emailVerified:
 const tenant = { id: "t1", name: "Acme Traders" };
 let store: Record<string, unknown> | null = null;
 let products: Record<string, unknown>[] = [];
+let categories: Record<string, unknown>[] = [];
 
 async function mockApi(page: Page) {
-  store = null; products = [];
+  store = null; products = []; categories = [];
   await page.route("**/api/v1/**", async (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -41,21 +42,50 @@ async function mockApi(page: Page) {
       store = { ...(store as object), ...req.postDataJSON() };
       return json(200, { store });
     }
+    if (path === "/categories" && method === "GET") return json(200, { categories });
+    if (path === "/categories" && method === "POST") {
+      const body = req.postDataJSON();
+      const category = { id: `c${categories.length + 1}`, tenantId: "t1", parentId: null,
+        sortOrder: 0, status: "PUBLISHED", ...body,
+        slug: body.slug ?? String(body.name).toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+        createdAt: user.createdAt, updatedAt: user.createdAt };
+      categories = [...categories, category];
+      return json(201, { category });
+    }
     if (path === "/products" && method === "GET") {
       const status = url.searchParams.get("status");
-      const items = status ? products.filter((p) => p.status === status) : products;
+      const search = url.searchParams.get("search")?.toLowerCase();
+      const categoryId = url.searchParams.get("categoryId");
+      let items = products;
+      if (status) items = items.filter((p) => p.status === status);
+      if (categoryId) items = items.filter((p) => p.categoryId === categoryId);
+      if (search) items = items.filter((p) =>
+        String(p.name).toLowerCase().includes(search) || String(p.sku).toLowerCase().includes(search));
       return json(200, { products: items, pagination: { page: 1, pageSize: 20, total: items.length, totalPages: 1 } });
     }
     if (path === "/products" && method === "POST") {
       const body = req.postDataJSON();
+      const cat = categories.find((c) => c.id === body.categoryId);
       const product = { id: `p${products.length + 1}`, tenantId: "t1", storeId: "s1",
-        description: null, compareAtPricePaise: null, variants: [], ...body,
+        description: null, compareAtPricePaise: null, images: [],
+        categoryId: null, category: cat ? { id: cat.id, name: cat.name, slug: cat.slug } : null,
+        purchaseType: "BOTH", wholesalePricePaise: null, minOrderQty: 1, ...body,
+        variants: (body.variants ?? []).map((v: Record<string, unknown>, i: number) => ({
+          id: `v${i + 1}`, wholesalePricePaise: null, ...v })),
         createdAt: user.createdAt, updatedAt: user.createdAt };
       products = [product, ...products];
       return json(201, { product });
     }
+    if (path.startsWith("/public/stores/") && path.endsWith("/categories")) {
+      return json(200, { categories: categories.filter((c) => c.status === "PUBLISHED")
+        .map(({ tenantId, status, createdAt, updatedAt, ...c }) => c) });
+    }
     if (path.startsWith("/public/stores/") && path.endsWith("/products")) {
-      const items = products.filter((p) => p.status === "PUBLISHED");
+      const search = url.searchParams.get("search")?.toLowerCase();
+      const category = url.searchParams.get("category");
+      let items = products.filter((p) => p.status === "PUBLISHED");
+      if (category) items = items.filter((p) => (p.category as { slug?: string } | null)?.slug === category);
+      if (search) items = items.filter((p) => String(p.name).toLowerCase().includes(search));
       return json(200, { products: items, pagination: { page: 1, pageSize: 20, total: items.length, totalPages: 1 } });
     }
     if (path.startsWith("/public/stores/")) {
@@ -83,16 +113,37 @@ test("merchant journey: register → store → product → publish → storefron
   await page.getByRole("button", { name: "Create store" }).click();
 
   await expect(page.getByRole("heading", { name: "Acme Traders" })).toBeVisible();
-  await page.getByRole("link", { name: "Add your first product" }).click();
+  // Stage 3: create a category, then assign it while creating the product.
+  await page.getByRole("link", { name: "Categories", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Categories", exact: true })).toBeVisible();
+  await page.getByLabel("Category name").fill("Clothing");
+  await expect(page.getByLabel("Category slug")).toHaveValue("clothing");
+  await page.getByRole("button", { name: "Create category" }).click();
+  await expect(page.getByText("Category “Clothing” created.")).toBeVisible();
+  await page.getByRole("link", { name: "Products", exact: true }).click();
+  await page.getByRole("link", { name: "Add product" }).first().click();
   await page.getByLabel("Product name").fill("Cotton Kurta");
   await page.getByLabel("SKU", { exact: true }).fill("KURTA-1");
   await page.getByLabel("Price (₹)").fill("999");
   await page.getByLabel("Status").selectOption("PUBLISHED");
+  await page.getByLabel("Category", { exact: true }).selectOption({ label: "Clothing" });
+  await page.getByLabel("Wholesale price (₹, optional)").fill("700");
+  await page.getByLabel("Minimum order quantity").fill("10");
   await page.getByRole("button", { name: "Create product" }).click();
 
   await expect(page.getByRole("heading", { name: "Products" })).toBeVisible();
   await expect(page.getByText("Cotton Kurta")).toBeVisible();
   await expect(page.getByText("₹999")).toBeVisible();
+  await expect(page.getByText(/Wholesale ₹700 · min 10/)).toBeVisible();
+  // Stage 3 merchant search: match, then no-match empty state, then clear.
+  await page.getByLabel("Search products").fill("kurta");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.getByText("Cotton Kurta")).toBeVisible();
+  await page.getByLabel("Search products").fill("nonexistent-xyz");
+  await page.getByRole("button", { name: "Search", exact: true }).click();
+  await expect(page.getByText("No products match")).toBeVisible();
+  await page.getByRole("button", { name: "Clear filters" }).first().click();
+  await expect(page.getByText("Cotton Kurta")).toBeVisible();
 
   // Public storefront is server-rendered against the real API base URL, so it
   // cannot be route-intercepted here; covered by live-backend integration.
