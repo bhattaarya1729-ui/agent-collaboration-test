@@ -182,6 +182,17 @@ export type TenantWhereInput = {
   categories?: Prisma.CategoryListRelationFilter
   images?: Prisma.ProductImageListRelationFilter
   movements?: Prisma.InventoryMovementListRelationFilter
+  customers?: Prisma.CustomerListRelationFilter
+  carts?: Prisma.CartListRelationFilter
+  cartItems?: Prisma.CartItemListRelationFilter
+  orders?: Prisma.OrderListRelationFilter
+  orderItems?: Prisma.OrderItemListRelationFilter
+  reservations?: Prisma.InventoryReservationListRelationFilter
+  orderCounter?: Prisma.XOR<Prisma.OrderCounterNullableScalarRelationFilter, Prisma.OrderCounterWhereInput> | null
+  paymentConfig?: Prisma.XOR<Prisma.MerchantPaymentConfigNullableScalarRelationFilter, Prisma.MerchantPaymentConfigWhereInput> | null
+  payments?: Prisma.PaymentListRelationFilter
+  refunds?: Prisma.RefundListRelationFilter
+  webhookEvents?: Prisma.PaymentWebhookEventListRelationFilter
 }
 
 export type TenantOrderByWithRelationInput = {
@@ -197,6 +208,17 @@ export type TenantOrderByWithRelationInput = {
   categories?: Prisma.CategoryOrderByRelationAggregateInput
   images?: Prisma.ProductImageOrderByRelationAggregateInput
   movements?: Prisma.InventoryMovementOrderByRelationAggregateInput
+  customers?: Prisma.CustomerOrderByRelationAggregateInput
+  carts?: Prisma.CartOrderByRelationAggregateInput
+  cartItems?: Prisma.CartItemOrderByRelationAggregateInput
+  orders?: Prisma.OrderOrderByRelationAggregateInput
+  orderItems?: Prisma.OrderItemOrderByRelationAggregateInput
+  reservations?: Prisma.InventoryReservationOrderByRelationAggregateInput
+  orderCounter?: Prisma.OrderCounterOrderByWithRelationInput
+  paymentConfig?: Prisma.MerchantPaymentConfigOrderByWithRelationInput
+  payments?: Prisma.PaymentOrderByRelationAggregateInput
+  refunds?: Prisma.RefundOrderByRelationAggregateInput
+  webhookEvents?: Prisma.PaymentWebhookEventOrderByRelationAggregateInput
 }
 
 export type TenantWhereUniqueInput = Prisma.AtLeast<{
@@ -215,6 +237,17 @@ export type TenantWhereUniqueInput = Prisma.AtLeast<{
   categories?: Prisma.CategoryListRelationFilter
   images?: Prisma.ProductImageListRelationFilter
   movements?: Prisma.InventoryMovementListRelationFilter
+  customers?: Prisma.CustomerListRelationFilter
+  carts?: Prisma.CartListRelationFilter
+  cartItems?: Prisma.CartItemListRelationFilter
+  orders?: Prisma.OrderListRelationFilter
+  orderItems?: Prisma.OrderItemListRelationFilter
+  reservations?: Prisma.InventoryReservationListRelationFilter
+  orderCounter?: Prisma.XOR<Prisma.OrderCounterNullableScalarRelationFilter, Prisma.OrderCounterWhereInput> | null
+  paymentConfig?: Prisma.XOR<Prisma.MerchantPaymentConfigNullableScalarRelationFilter, Prisma.MerchantPaymentConfigWhereInput> | null
+  payments?: Prisma.PaymentListRelationFilter
+  refunds?: Prisma.RefundListRelationFilter
+  webhookEvents?: Prisma.PaymentWebhookEventListRelationFilter
 }, "id">
 
 export type TenantOrderByWithAggregationInput = {
@@ -250,6 +283,17 @@ export type TenantCreateInput = {
   categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
   images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateInput = {
@@ -265,6 +309,17 @@ export type TenantUncheckedCreateInput = {
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
   images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUpdateInput = {
@@ -280,6 +335,17 @@ export type TenantUpdateInput = {
   categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
   images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
   movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateInput = {
@@ -295,6 +361,17 @@ export type TenantUncheckedUpdateInput = {
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
   images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateManyInput = {
@@ -456,6 +533,160 @@ export type TenantUpdateOneRequiredWithoutMovementsNestedInput = {
   update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutMovementsInput, Prisma.TenantUpdateWithoutMovementsInput>, Prisma.TenantUncheckedUpdateWithoutMovementsInput>
 }
 
+export type TenantCreateNestedOneWithoutCustomersInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCustomersInput, Prisma.TenantUncheckedCreateWithoutCustomersInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCustomersInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutCustomersNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCustomersInput, Prisma.TenantUncheckedCreateWithoutCustomersInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCustomersInput
+  upsert?: Prisma.TenantUpsertWithoutCustomersInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutCustomersInput, Prisma.TenantUpdateWithoutCustomersInput>, Prisma.TenantUncheckedUpdateWithoutCustomersInput>
+}
+
+export type TenantCreateNestedOneWithoutCartsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCartsInput, Prisma.TenantUncheckedCreateWithoutCartsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCartsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutCartsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCartsInput, Prisma.TenantUncheckedCreateWithoutCartsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCartsInput
+  upsert?: Prisma.TenantUpsertWithoutCartsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutCartsInput, Prisma.TenantUpdateWithoutCartsInput>, Prisma.TenantUncheckedUpdateWithoutCartsInput>
+}
+
+export type TenantCreateNestedOneWithoutCartItemsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCartItemsInput, Prisma.TenantUncheckedCreateWithoutCartItemsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCartItemsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutCartItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutCartItemsInput, Prisma.TenantUncheckedCreateWithoutCartItemsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutCartItemsInput
+  upsert?: Prisma.TenantUpsertWithoutCartItemsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutCartItemsInput, Prisma.TenantUpdateWithoutCartItemsInput>, Prisma.TenantUncheckedUpdateWithoutCartItemsInput>
+}
+
+export type TenantCreateNestedOneWithoutOrderCounterInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutOrderCounterInput, Prisma.TenantUncheckedCreateWithoutOrderCounterInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutOrderCounterInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutOrderCounterNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutOrderCounterInput, Prisma.TenantUncheckedCreateWithoutOrderCounterInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutOrderCounterInput
+  upsert?: Prisma.TenantUpsertWithoutOrderCounterInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutOrderCounterInput, Prisma.TenantUpdateWithoutOrderCounterInput>, Prisma.TenantUncheckedUpdateWithoutOrderCounterInput>
+}
+
+export type TenantCreateNestedOneWithoutOrdersInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutOrdersInput, Prisma.TenantUncheckedCreateWithoutOrdersInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutOrdersInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutOrdersNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutOrdersInput, Prisma.TenantUncheckedCreateWithoutOrdersInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutOrdersInput
+  upsert?: Prisma.TenantUpsertWithoutOrdersInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutOrdersInput, Prisma.TenantUpdateWithoutOrdersInput>, Prisma.TenantUncheckedUpdateWithoutOrdersInput>
+}
+
+export type TenantCreateNestedOneWithoutOrderItemsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutOrderItemsInput, Prisma.TenantUncheckedCreateWithoutOrderItemsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutOrderItemsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutOrderItemsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutOrderItemsInput, Prisma.TenantUncheckedCreateWithoutOrderItemsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutOrderItemsInput
+  upsert?: Prisma.TenantUpsertWithoutOrderItemsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutOrderItemsInput, Prisma.TenantUpdateWithoutOrderItemsInput>, Prisma.TenantUncheckedUpdateWithoutOrderItemsInput>
+}
+
+export type TenantCreateNestedOneWithoutReservationsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutReservationsInput, Prisma.TenantUncheckedCreateWithoutReservationsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutReservationsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutReservationsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutReservationsInput, Prisma.TenantUncheckedCreateWithoutReservationsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutReservationsInput
+  upsert?: Prisma.TenantUpsertWithoutReservationsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutReservationsInput, Prisma.TenantUpdateWithoutReservationsInput>, Prisma.TenantUncheckedUpdateWithoutReservationsInput>
+}
+
+export type TenantCreateNestedOneWithoutPaymentConfigInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutPaymentConfigInput, Prisma.TenantUncheckedCreateWithoutPaymentConfigInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutPaymentConfigInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutPaymentConfigNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutPaymentConfigInput, Prisma.TenantUncheckedCreateWithoutPaymentConfigInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutPaymentConfigInput
+  upsert?: Prisma.TenantUpsertWithoutPaymentConfigInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutPaymentConfigInput, Prisma.TenantUpdateWithoutPaymentConfigInput>, Prisma.TenantUncheckedUpdateWithoutPaymentConfigInput>
+}
+
+export type TenantCreateNestedOneWithoutPaymentsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutPaymentsInput, Prisma.TenantUncheckedCreateWithoutPaymentsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutPaymentsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutPaymentsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutPaymentsInput, Prisma.TenantUncheckedCreateWithoutPaymentsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutPaymentsInput
+  upsert?: Prisma.TenantUpsertWithoutPaymentsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutPaymentsInput, Prisma.TenantUpdateWithoutPaymentsInput>, Prisma.TenantUncheckedUpdateWithoutPaymentsInput>
+}
+
+export type TenantCreateNestedOneWithoutRefundsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutRefundsInput, Prisma.TenantUncheckedCreateWithoutRefundsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutRefundsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutRefundsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutRefundsInput, Prisma.TenantUncheckedCreateWithoutRefundsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutRefundsInput
+  upsert?: Prisma.TenantUpsertWithoutRefundsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutRefundsInput, Prisma.TenantUpdateWithoutRefundsInput>, Prisma.TenantUncheckedUpdateWithoutRefundsInput>
+}
+
+export type TenantCreateNestedOneWithoutWebhookEventsInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutWebhookEventsInput, Prisma.TenantUncheckedCreateWithoutWebhookEventsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutWebhookEventsInput
+  connect?: Prisma.TenantWhereUniqueInput
+}
+
+export type TenantUpdateOneRequiredWithoutWebhookEventsNestedInput = {
+  create?: Prisma.XOR<Prisma.TenantCreateWithoutWebhookEventsInput, Prisma.TenantUncheckedCreateWithoutWebhookEventsInput>
+  connectOrCreate?: Prisma.TenantCreateOrConnectWithoutWebhookEventsInput
+  upsert?: Prisma.TenantUpsertWithoutWebhookEventsInput
+  connect?: Prisma.TenantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.TenantUpdateToOneWithWhereWithoutWebhookEventsInput, Prisma.TenantUpdateWithoutWebhookEventsInput>, Prisma.TenantUncheckedUpdateWithoutWebhookEventsInput>
+}
+
 export type TenantCreateWithoutMembershipsInput = {
   id?: string
   name: string
@@ -468,6 +699,17 @@ export type TenantCreateWithoutMembershipsInput = {
   categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
   images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutMembershipsInput = {
@@ -482,6 +724,17 @@ export type TenantUncheckedCreateWithoutMembershipsInput = {
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
   images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutMembershipsInput = {
@@ -512,6 +765,17 @@ export type TenantUpdateWithoutMembershipsInput = {
   categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
   images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
   movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutMembershipsInput = {
@@ -526,6 +790,17 @@ export type TenantUncheckedUpdateWithoutMembershipsInput = {
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
   images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutStoreInput = {
@@ -540,6 +815,17 @@ export type TenantCreateWithoutStoreInput = {
   categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
   images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutStoreInput = {
@@ -554,6 +840,17 @@ export type TenantUncheckedCreateWithoutStoreInput = {
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
   images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutStoreInput = {
@@ -584,6 +881,17 @@ export type TenantUpdateWithoutStoreInput = {
   categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
   images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
   movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutStoreInput = {
@@ -598,6 +906,17 @@ export type TenantUncheckedUpdateWithoutStoreInput = {
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
   images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutProductsInput = {
@@ -612,6 +931,17 @@ export type TenantCreateWithoutProductsInput = {
   categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
   images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutProductsInput = {
@@ -626,6 +956,17 @@ export type TenantUncheckedCreateWithoutProductsInput = {
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
   images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutProductsInput = {
@@ -656,6 +997,17 @@ export type TenantUpdateWithoutProductsInput = {
   categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
   images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
   movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutProductsInput = {
@@ -670,6 +1022,17 @@ export type TenantUncheckedUpdateWithoutProductsInput = {
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
   images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutVariantsInput = {
@@ -684,6 +1047,17 @@ export type TenantCreateWithoutVariantsInput = {
   categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
   images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutVariantsInput = {
@@ -698,6 +1072,17 @@ export type TenantUncheckedCreateWithoutVariantsInput = {
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
   images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutVariantsInput = {
@@ -728,6 +1113,17 @@ export type TenantUpdateWithoutVariantsInput = {
   categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
   images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
   movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutVariantsInput = {
@@ -742,6 +1138,17 @@ export type TenantUncheckedUpdateWithoutVariantsInput = {
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
   images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutInvitationsInput = {
@@ -756,6 +1163,17 @@ export type TenantCreateWithoutInvitationsInput = {
   categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
   images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutInvitationsInput = {
@@ -770,6 +1188,17 @@ export type TenantUncheckedCreateWithoutInvitationsInput = {
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
   images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutInvitationsInput = {
@@ -800,6 +1229,17 @@ export type TenantUpdateWithoutInvitationsInput = {
   categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
   images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
   movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutInvitationsInput = {
@@ -814,6 +1254,17 @@ export type TenantUncheckedUpdateWithoutInvitationsInput = {
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
   images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutCategoriesInput = {
@@ -828,6 +1279,17 @@ export type TenantCreateWithoutCategoriesInput = {
   invitations?: Prisma.InvitationCreateNestedManyWithoutTenantInput
   images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutCategoriesInput = {
@@ -842,6 +1304,17 @@ export type TenantUncheckedCreateWithoutCategoriesInput = {
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutTenantInput
   images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutCategoriesInput = {
@@ -872,6 +1345,17 @@ export type TenantUpdateWithoutCategoriesInput = {
   invitations?: Prisma.InvitationUpdateManyWithoutTenantNestedInput
   images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
   movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutCategoriesInput = {
@@ -886,6 +1370,17 @@ export type TenantUncheckedUpdateWithoutCategoriesInput = {
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutTenantNestedInput
   images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutImagesInput = {
@@ -900,6 +1395,17 @@ export type TenantCreateWithoutImagesInput = {
   invitations?: Prisma.InvitationCreateNestedManyWithoutTenantInput
   categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
   movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutImagesInput = {
@@ -914,6 +1420,17 @@ export type TenantUncheckedCreateWithoutImagesInput = {
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutTenantInput
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
   movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutImagesInput = {
@@ -944,6 +1461,17 @@ export type TenantUpdateWithoutImagesInput = {
   invitations?: Prisma.InvitationUpdateManyWithoutTenantNestedInput
   categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
   movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutImagesInput = {
@@ -958,6 +1486,17 @@ export type TenantUncheckedUpdateWithoutImagesInput = {
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutTenantNestedInput
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
   movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantCreateWithoutMovementsInput = {
@@ -972,6 +1511,17 @@ export type TenantCreateWithoutMovementsInput = {
   invitations?: Prisma.InvitationCreateNestedManyWithoutTenantInput
   categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
   images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
 }
 
 export type TenantUncheckedCreateWithoutMovementsInput = {
@@ -986,6 +1536,17 @@ export type TenantUncheckedCreateWithoutMovementsInput = {
   invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutTenantInput
   categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
   images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
 }
 
 export type TenantCreateOrConnectWithoutMovementsInput = {
@@ -1016,6 +1577,17 @@ export type TenantUpdateWithoutMovementsInput = {
   invitations?: Prisma.InvitationUpdateManyWithoutTenantNestedInput
   categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
   images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
 }
 
 export type TenantUncheckedUpdateWithoutMovementsInput = {
@@ -1030,6 +1602,1293 @@ export type TenantUncheckedUpdateWithoutMovementsInput = {
   invitations?: Prisma.InvitationUncheckedUpdateManyWithoutTenantNestedInput
   categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
   images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutCustomersInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutCustomersInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipUncheckedCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreUncheckedCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutCustomersInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutCustomersInput, Prisma.TenantUncheckedCreateWithoutCustomersInput>
+}
+
+export type TenantUpsertWithoutCustomersInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutCustomersInput, Prisma.TenantUncheckedUpdateWithoutCustomersInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutCustomersInput, Prisma.TenantUncheckedCreateWithoutCustomersInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutCustomersInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutCustomersInput, Prisma.TenantUncheckedUpdateWithoutCustomersInput>
+}
+
+export type TenantUpdateWithoutCustomersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutCustomersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUncheckedUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUncheckedUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutCartsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutCartsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipUncheckedCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreUncheckedCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutCartsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutCartsInput, Prisma.TenantUncheckedCreateWithoutCartsInput>
+}
+
+export type TenantUpsertWithoutCartsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutCartsInput, Prisma.TenantUncheckedUpdateWithoutCartsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutCartsInput, Prisma.TenantUncheckedCreateWithoutCartsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutCartsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutCartsInput, Prisma.TenantUncheckedUpdateWithoutCartsInput>
+}
+
+export type TenantUpdateWithoutCartsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutCartsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUncheckedUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUncheckedUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutCartItemsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutCartItemsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipUncheckedCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreUncheckedCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutCartItemsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutCartItemsInput, Prisma.TenantUncheckedCreateWithoutCartItemsInput>
+}
+
+export type TenantUpsertWithoutCartItemsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutCartItemsInput, Prisma.TenantUncheckedUpdateWithoutCartItemsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutCartItemsInput, Prisma.TenantUncheckedCreateWithoutCartItemsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutCartItemsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutCartItemsInput, Prisma.TenantUncheckedUpdateWithoutCartItemsInput>
+}
+
+export type TenantUpdateWithoutCartItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutCartItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUncheckedUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUncheckedUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutOrderCounterInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutOrderCounterInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipUncheckedCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreUncheckedCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutOrderCounterInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutOrderCounterInput, Prisma.TenantUncheckedCreateWithoutOrderCounterInput>
+}
+
+export type TenantUpsertWithoutOrderCounterInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutOrderCounterInput, Prisma.TenantUncheckedUpdateWithoutOrderCounterInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutOrderCounterInput, Prisma.TenantUncheckedCreateWithoutOrderCounterInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutOrderCounterInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutOrderCounterInput, Prisma.TenantUncheckedUpdateWithoutOrderCounterInput>
+}
+
+export type TenantUpdateWithoutOrderCounterInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutOrderCounterInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUncheckedUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUncheckedUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutOrdersInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutOrdersInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipUncheckedCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreUncheckedCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutOrdersInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutOrdersInput, Prisma.TenantUncheckedCreateWithoutOrdersInput>
+}
+
+export type TenantUpsertWithoutOrdersInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutOrdersInput, Prisma.TenantUncheckedUpdateWithoutOrdersInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutOrdersInput, Prisma.TenantUncheckedCreateWithoutOrdersInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutOrdersInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutOrdersInput, Prisma.TenantUncheckedUpdateWithoutOrdersInput>
+}
+
+export type TenantUpdateWithoutOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutOrdersInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUncheckedUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUncheckedUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutOrderItemsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutOrderItemsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipUncheckedCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreUncheckedCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutOrderItemsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutOrderItemsInput, Prisma.TenantUncheckedCreateWithoutOrderItemsInput>
+}
+
+export type TenantUpsertWithoutOrderItemsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutOrderItemsInput, Prisma.TenantUncheckedUpdateWithoutOrderItemsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutOrderItemsInput, Prisma.TenantUncheckedCreateWithoutOrderItemsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutOrderItemsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutOrderItemsInput, Prisma.TenantUncheckedUpdateWithoutOrderItemsInput>
+}
+
+export type TenantUpdateWithoutOrderItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutOrderItemsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUncheckedUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUncheckedUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutReservationsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutReservationsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipUncheckedCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreUncheckedCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutReservationsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutReservationsInput, Prisma.TenantUncheckedCreateWithoutReservationsInput>
+}
+
+export type TenantUpsertWithoutReservationsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutReservationsInput, Prisma.TenantUncheckedUpdateWithoutReservationsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutReservationsInput, Prisma.TenantUncheckedCreateWithoutReservationsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutReservationsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutReservationsInput, Prisma.TenantUncheckedUpdateWithoutReservationsInput>
+}
+
+export type TenantUpdateWithoutReservationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutReservationsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUncheckedUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUncheckedUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutPaymentConfigInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutPaymentConfigInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipUncheckedCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreUncheckedCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutPaymentConfigInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutPaymentConfigInput, Prisma.TenantUncheckedCreateWithoutPaymentConfigInput>
+}
+
+export type TenantUpsertWithoutPaymentConfigInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutPaymentConfigInput, Prisma.TenantUncheckedUpdateWithoutPaymentConfigInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutPaymentConfigInput, Prisma.TenantUncheckedCreateWithoutPaymentConfigInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutPaymentConfigInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutPaymentConfigInput, Prisma.TenantUncheckedUpdateWithoutPaymentConfigInput>
+}
+
+export type TenantUpdateWithoutPaymentConfigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutPaymentConfigInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUncheckedUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUncheckedUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutPaymentsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutPaymentsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipUncheckedCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreUncheckedCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutPaymentsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutPaymentsInput, Prisma.TenantUncheckedCreateWithoutPaymentsInput>
+}
+
+export type TenantUpsertWithoutPaymentsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutPaymentsInput, Prisma.TenantUncheckedUpdateWithoutPaymentsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutPaymentsInput, Prisma.TenantUncheckedCreateWithoutPaymentsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutPaymentsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutPaymentsInput, Prisma.TenantUncheckedUpdateWithoutPaymentsInput>
+}
+
+export type TenantUpdateWithoutPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutPaymentsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUncheckedUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUncheckedUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutRefundsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutRefundsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipUncheckedCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreUncheckedCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutRefundsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutRefundsInput, Prisma.TenantUncheckedCreateWithoutRefundsInput>
+}
+
+export type TenantUpsertWithoutRefundsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutRefundsInput, Prisma.TenantUncheckedUpdateWithoutRefundsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutRefundsInput, Prisma.TenantUncheckedCreateWithoutRefundsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutRefundsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutRefundsInput, Prisma.TenantUncheckedUpdateWithoutRefundsInput>
+}
+
+export type TenantUpdateWithoutRefundsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutRefundsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUncheckedUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUncheckedUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  webhookEvents?: Prisma.PaymentWebhookEventUncheckedUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantCreateWithoutWebhookEventsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundCreateNestedManyWithoutTenantInput
+}
+
+export type TenantUncheckedCreateWithoutWebhookEventsInput = {
+  id?: string
+  name: string
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  memberships?: Prisma.TenantMembershipUncheckedCreateNestedManyWithoutTenantInput
+  store?: Prisma.StoreUncheckedCreateNestedOneWithoutTenantInput
+  products?: Prisma.ProductUncheckedCreateNestedManyWithoutTenantInput
+  variants?: Prisma.ProductVariantUncheckedCreateNestedManyWithoutTenantInput
+  invitations?: Prisma.InvitationUncheckedCreateNestedManyWithoutTenantInput
+  categories?: Prisma.CategoryUncheckedCreateNestedManyWithoutTenantInput
+  images?: Prisma.ProductImageUncheckedCreateNestedManyWithoutTenantInput
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutTenantInput
+  customers?: Prisma.CustomerUncheckedCreateNestedManyWithoutTenantInput
+  carts?: Prisma.CartUncheckedCreateNestedManyWithoutTenantInput
+  cartItems?: Prisma.CartItemUncheckedCreateNestedManyWithoutTenantInput
+  orders?: Prisma.OrderUncheckedCreateNestedManyWithoutTenantInput
+  orderItems?: Prisma.OrderItemUncheckedCreateNestedManyWithoutTenantInput
+  reservations?: Prisma.InventoryReservationUncheckedCreateNestedManyWithoutTenantInput
+  orderCounter?: Prisma.OrderCounterUncheckedCreateNestedOneWithoutTenantInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedCreateNestedOneWithoutTenantInput
+  payments?: Prisma.PaymentUncheckedCreateNestedManyWithoutTenantInput
+  refunds?: Prisma.RefundUncheckedCreateNestedManyWithoutTenantInput
+}
+
+export type TenantCreateOrConnectWithoutWebhookEventsInput = {
+  where: Prisma.TenantWhereUniqueInput
+  create: Prisma.XOR<Prisma.TenantCreateWithoutWebhookEventsInput, Prisma.TenantUncheckedCreateWithoutWebhookEventsInput>
+}
+
+export type TenantUpsertWithoutWebhookEventsInput = {
+  update: Prisma.XOR<Prisma.TenantUpdateWithoutWebhookEventsInput, Prisma.TenantUncheckedUpdateWithoutWebhookEventsInput>
+  create: Prisma.XOR<Prisma.TenantCreateWithoutWebhookEventsInput, Prisma.TenantUncheckedCreateWithoutWebhookEventsInput>
+  where?: Prisma.TenantWhereInput
+}
+
+export type TenantUpdateToOneWithWhereWithoutWebhookEventsInput = {
+  where?: Prisma.TenantWhereInput
+  data: Prisma.XOR<Prisma.TenantUpdateWithoutWebhookEventsInput, Prisma.TenantUncheckedUpdateWithoutWebhookEventsInput>
+}
+
+export type TenantUpdateWithoutWebhookEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUpdateManyWithoutTenantNestedInput
+}
+
+export type TenantUncheckedUpdateWithoutWebhookEventsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  memberships?: Prisma.TenantMembershipUncheckedUpdateManyWithoutTenantNestedInput
+  store?: Prisma.StoreUncheckedUpdateOneWithoutTenantNestedInput
+  products?: Prisma.ProductUncheckedUpdateManyWithoutTenantNestedInput
+  variants?: Prisma.ProductVariantUncheckedUpdateManyWithoutTenantNestedInput
+  invitations?: Prisma.InvitationUncheckedUpdateManyWithoutTenantNestedInput
+  categories?: Prisma.CategoryUncheckedUpdateManyWithoutTenantNestedInput
+  images?: Prisma.ProductImageUncheckedUpdateManyWithoutTenantNestedInput
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutTenantNestedInput
+  customers?: Prisma.CustomerUncheckedUpdateManyWithoutTenantNestedInput
+  carts?: Prisma.CartUncheckedUpdateManyWithoutTenantNestedInput
+  cartItems?: Prisma.CartItemUncheckedUpdateManyWithoutTenantNestedInput
+  orders?: Prisma.OrderUncheckedUpdateManyWithoutTenantNestedInput
+  orderItems?: Prisma.OrderItemUncheckedUpdateManyWithoutTenantNestedInput
+  reservations?: Prisma.InventoryReservationUncheckedUpdateManyWithoutTenantNestedInput
+  orderCounter?: Prisma.OrderCounterUncheckedUpdateOneWithoutTenantNestedInput
+  paymentConfig?: Prisma.MerchantPaymentConfigUncheckedUpdateOneWithoutTenantNestedInput
+  payments?: Prisma.PaymentUncheckedUpdateManyWithoutTenantNestedInput
+  refunds?: Prisma.RefundUncheckedUpdateManyWithoutTenantNestedInput
 }
 
 
@@ -1045,6 +2904,15 @@ export type TenantCountOutputType = {
   categories: number
   images: number
   movements: number
+  customers: number
+  carts: number
+  cartItems: number
+  orders: number
+  orderItems: number
+  reservations: number
+  payments: number
+  refunds: number
+  webhookEvents: number
 }
 
 export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
@@ -1055,6 +2923,15 @@ export type TenantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions
   categories?: boolean | TenantCountOutputTypeCountCategoriesArgs
   images?: boolean | TenantCountOutputTypeCountImagesArgs
   movements?: boolean | TenantCountOutputTypeCountMovementsArgs
+  customers?: boolean | TenantCountOutputTypeCountCustomersArgs
+  carts?: boolean | TenantCountOutputTypeCountCartsArgs
+  cartItems?: boolean | TenantCountOutputTypeCountCartItemsArgs
+  orders?: boolean | TenantCountOutputTypeCountOrdersArgs
+  orderItems?: boolean | TenantCountOutputTypeCountOrderItemsArgs
+  reservations?: boolean | TenantCountOutputTypeCountReservationsArgs
+  payments?: boolean | TenantCountOutputTypeCountPaymentsArgs
+  refunds?: boolean | TenantCountOutputTypeCountRefundsArgs
+  webhookEvents?: boolean | TenantCountOutputTypeCountWebhookEventsArgs
 }
 
 /**
@@ -1116,6 +2993,69 @@ export type TenantCountOutputTypeCountMovementsArgs<ExtArgs extends runtime.Type
   where?: Prisma.InventoryMovementWhereInput
 }
 
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountCustomersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CustomerWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountCartsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CartWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountCartItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.CartItemWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountOrdersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrderWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountOrderItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.OrderItemWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountReservationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InventoryReservationWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountPaymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountRefundsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.RefundWhereInput
+}
+
+/**
+ * TenantCountOutputType without action
+ */
+export type TenantCountOutputTypeCountWebhookEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.PaymentWebhookEventWhereInput
+}
+
 
 export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
   id?: boolean
@@ -1130,6 +3070,17 @@ export type TenantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs =
   categories?: boolean | Prisma.Tenant$categoriesArgs<ExtArgs>
   images?: boolean | Prisma.Tenant$imagesArgs<ExtArgs>
   movements?: boolean | Prisma.Tenant$movementsArgs<ExtArgs>
+  customers?: boolean | Prisma.Tenant$customersArgs<ExtArgs>
+  carts?: boolean | Prisma.Tenant$cartsArgs<ExtArgs>
+  cartItems?: boolean | Prisma.Tenant$cartItemsArgs<ExtArgs>
+  orders?: boolean | Prisma.Tenant$ordersArgs<ExtArgs>
+  orderItems?: boolean | Prisma.Tenant$orderItemsArgs<ExtArgs>
+  reservations?: boolean | Prisma.Tenant$reservationsArgs<ExtArgs>
+  orderCounter?: boolean | Prisma.Tenant$orderCounterArgs<ExtArgs>
+  paymentConfig?: boolean | Prisma.Tenant$paymentConfigArgs<ExtArgs>
+  payments?: boolean | Prisma.Tenant$paymentsArgs<ExtArgs>
+  refunds?: boolean | Prisma.Tenant$refundsArgs<ExtArgs>
+  webhookEvents?: boolean | Prisma.Tenant$webhookEventsArgs<ExtArgs>
   _count?: boolean | Prisma.TenantCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["tenant"]>
 
@@ -1164,6 +3115,17 @@ export type TenantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs 
   categories?: boolean | Prisma.Tenant$categoriesArgs<ExtArgs>
   images?: boolean | Prisma.Tenant$imagesArgs<ExtArgs>
   movements?: boolean | Prisma.Tenant$movementsArgs<ExtArgs>
+  customers?: boolean | Prisma.Tenant$customersArgs<ExtArgs>
+  carts?: boolean | Prisma.Tenant$cartsArgs<ExtArgs>
+  cartItems?: boolean | Prisma.Tenant$cartItemsArgs<ExtArgs>
+  orders?: boolean | Prisma.Tenant$ordersArgs<ExtArgs>
+  orderItems?: boolean | Prisma.Tenant$orderItemsArgs<ExtArgs>
+  reservations?: boolean | Prisma.Tenant$reservationsArgs<ExtArgs>
+  orderCounter?: boolean | Prisma.Tenant$orderCounterArgs<ExtArgs>
+  paymentConfig?: boolean | Prisma.Tenant$paymentConfigArgs<ExtArgs>
+  payments?: boolean | Prisma.Tenant$paymentsArgs<ExtArgs>
+  refunds?: boolean | Prisma.Tenant$refundsArgs<ExtArgs>
+  webhookEvents?: boolean | Prisma.Tenant$webhookEventsArgs<ExtArgs>
   _count?: boolean | Prisma.TenantCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type TenantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {}
@@ -1180,6 +3142,17 @@ export type $TenantPayload<ExtArgs extends runtime.Types.Extensions.InternalArgs
     categories: Prisma.$CategoryPayload<ExtArgs>[]
     images: Prisma.$ProductImagePayload<ExtArgs>[]
     movements: Prisma.$InventoryMovementPayload<ExtArgs>[]
+    customers: Prisma.$CustomerPayload<ExtArgs>[]
+    carts: Prisma.$CartPayload<ExtArgs>[]
+    cartItems: Prisma.$CartItemPayload<ExtArgs>[]
+    orders: Prisma.$OrderPayload<ExtArgs>[]
+    orderItems: Prisma.$OrderItemPayload<ExtArgs>[]
+    reservations: Prisma.$InventoryReservationPayload<ExtArgs>[]
+    orderCounter: Prisma.$OrderCounterPayload<ExtArgs> | null
+    paymentConfig: Prisma.$MerchantPaymentConfigPayload<ExtArgs> | null
+    payments: Prisma.$PaymentPayload<ExtArgs>[]
+    refunds: Prisma.$RefundPayload<ExtArgs>[]
+    webhookEvents: Prisma.$PaymentWebhookEventPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -1588,6 +3561,17 @@ export interface Prisma__TenantClient<T, Null = never, ExtArgs extends runtime.T
   categories<T extends Prisma.Tenant$categoriesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$categoriesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CategoryPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   images<T extends Prisma.Tenant$imagesArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$imagesArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$ProductImagePayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   movements<T extends Prisma.Tenant$movementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$movementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  customers<T extends Prisma.Tenant$customersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$customersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CustomerPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  carts<T extends Prisma.Tenant$cartsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$cartsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CartPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  cartItems<T extends Prisma.Tenant$cartItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$cartItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$CartItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  orders<T extends Prisma.Tenant$ordersArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$ordersArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  orderItems<T extends Prisma.Tenant$orderItemsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$orderItemsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$OrderItemPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  reservations<T extends Prisma.Tenant$reservationsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$reservationsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryReservationPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  orderCounter<T extends Prisma.Tenant$orderCounterArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$orderCounterArgs<ExtArgs>>): Prisma.Prisma__OrderCounterClient<runtime.Types.Result.GetResult<Prisma.$OrderCounterPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  paymentConfig<T extends Prisma.Tenant$paymentConfigArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$paymentConfigArgs<ExtArgs>>): Prisma.Prisma__MerchantPaymentConfigClient<runtime.Types.Result.GetResult<Prisma.$MerchantPaymentConfigPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | null, null, ExtArgs, GlobalOmitOptions>
+  payments<T extends Prisma.Tenant$paymentsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$paymentsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  refunds<T extends Prisma.Tenant$refundsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$refundsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$RefundPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
+  webhookEvents<T extends Prisma.Tenant$webhookEventsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.Tenant$webhookEventsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$PaymentWebhookEventPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -2198,6 +4182,260 @@ export type Tenant$movementsArgs<ExtArgs extends runtime.Types.Extensions.Intern
   take?: number
   skip?: number
   distinct?: Prisma.InventoryMovementScalarFieldEnum | Prisma.InventoryMovementScalarFieldEnum[]
+}
+
+/**
+ * Tenant.customers
+ */
+export type Tenant$customersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Customer
+   */
+  select?: Prisma.CustomerSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Customer
+   */
+  omit?: Prisma.CustomerOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CustomerInclude<ExtArgs> | null
+  where?: Prisma.CustomerWhereInput
+  orderBy?: Prisma.CustomerOrderByWithRelationInput | Prisma.CustomerOrderByWithRelationInput[]
+  cursor?: Prisma.CustomerWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CustomerScalarFieldEnum | Prisma.CustomerScalarFieldEnum[]
+}
+
+/**
+ * Tenant.carts
+ */
+export type Tenant$cartsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Cart
+   */
+  select?: Prisma.CartSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Cart
+   */
+  omit?: Prisma.CartOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CartInclude<ExtArgs> | null
+  where?: Prisma.CartWhereInput
+  orderBy?: Prisma.CartOrderByWithRelationInput | Prisma.CartOrderByWithRelationInput[]
+  cursor?: Prisma.CartWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CartScalarFieldEnum | Prisma.CartScalarFieldEnum[]
+}
+
+/**
+ * Tenant.cartItems
+ */
+export type Tenant$cartItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the CartItem
+   */
+  select?: Prisma.CartItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the CartItem
+   */
+  omit?: Prisma.CartItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.CartItemInclude<ExtArgs> | null
+  where?: Prisma.CartItemWhereInput
+  orderBy?: Prisma.CartItemOrderByWithRelationInput | Prisma.CartItemOrderByWithRelationInput[]
+  cursor?: Prisma.CartItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.CartItemScalarFieldEnum | Prisma.CartItemScalarFieldEnum[]
+}
+
+/**
+ * Tenant.orders
+ */
+export type Tenant$ordersArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Order
+   */
+  select?: Prisma.OrderSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Order
+   */
+  omit?: Prisma.OrderOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderInclude<ExtArgs> | null
+  where?: Prisma.OrderWhereInput
+  orderBy?: Prisma.OrderOrderByWithRelationInput | Prisma.OrderOrderByWithRelationInput[]
+  cursor?: Prisma.OrderWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrderScalarFieldEnum | Prisma.OrderScalarFieldEnum[]
+}
+
+/**
+ * Tenant.orderItems
+ */
+export type Tenant$orderItemsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrderItem
+   */
+  select?: Prisma.OrderItemSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrderItem
+   */
+  omit?: Prisma.OrderItemOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderItemInclude<ExtArgs> | null
+  where?: Prisma.OrderItemWhereInput
+  orderBy?: Prisma.OrderItemOrderByWithRelationInput | Prisma.OrderItemOrderByWithRelationInput[]
+  cursor?: Prisma.OrderItemWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.OrderItemScalarFieldEnum | Prisma.OrderItemScalarFieldEnum[]
+}
+
+/**
+ * Tenant.reservations
+ */
+export type Tenant$reservationsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryReservation
+   */
+  select?: Prisma.InventoryReservationSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryReservation
+   */
+  omit?: Prisma.InventoryReservationOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryReservationInclude<ExtArgs> | null
+  where?: Prisma.InventoryReservationWhereInput
+  orderBy?: Prisma.InventoryReservationOrderByWithRelationInput | Prisma.InventoryReservationOrderByWithRelationInput[]
+  cursor?: Prisma.InventoryReservationWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InventoryReservationScalarFieldEnum | Prisma.InventoryReservationScalarFieldEnum[]
+}
+
+/**
+ * Tenant.orderCounter
+ */
+export type Tenant$orderCounterArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the OrderCounter
+   */
+  select?: Prisma.OrderCounterSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the OrderCounter
+   */
+  omit?: Prisma.OrderCounterOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.OrderCounterInclude<ExtArgs> | null
+  where?: Prisma.OrderCounterWhereInput
+}
+
+/**
+ * Tenant.paymentConfig
+ */
+export type Tenant$paymentConfigArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the MerchantPaymentConfig
+   */
+  select?: Prisma.MerchantPaymentConfigSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the MerchantPaymentConfig
+   */
+  omit?: Prisma.MerchantPaymentConfigOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.MerchantPaymentConfigInclude<ExtArgs> | null
+  where?: Prisma.MerchantPaymentConfigWhereInput
+}
+
+/**
+ * Tenant.payments
+ */
+export type Tenant$paymentsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Payment
+   */
+  select?: Prisma.PaymentSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Payment
+   */
+  omit?: Prisma.PaymentOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentInclude<ExtArgs> | null
+  where?: Prisma.PaymentWhereInput
+  orderBy?: Prisma.PaymentOrderByWithRelationInput | Prisma.PaymentOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PaymentScalarFieldEnum | Prisma.PaymentScalarFieldEnum[]
+}
+
+/**
+ * Tenant.refunds
+ */
+export type Tenant$refundsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the Refund
+   */
+  select?: Prisma.RefundSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the Refund
+   */
+  omit?: Prisma.RefundOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.RefundInclude<ExtArgs> | null
+  where?: Prisma.RefundWhereInput
+  orderBy?: Prisma.RefundOrderByWithRelationInput | Prisma.RefundOrderByWithRelationInput[]
+  cursor?: Prisma.RefundWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.RefundScalarFieldEnum | Prisma.RefundScalarFieldEnum[]
+}
+
+/**
+ * Tenant.webhookEvents
+ */
+export type Tenant$webhookEventsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the PaymentWebhookEvent
+   */
+  select?: Prisma.PaymentWebhookEventSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the PaymentWebhookEvent
+   */
+  omit?: Prisma.PaymentWebhookEventOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.PaymentWebhookEventInclude<ExtArgs> | null
+  where?: Prisma.PaymentWebhookEventWhereInput
+  orderBy?: Prisma.PaymentWebhookEventOrderByWithRelationInput | Prisma.PaymentWebhookEventOrderByWithRelationInput[]
+  cursor?: Prisma.PaymentWebhookEventWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.PaymentWebhookEventScalarFieldEnum | Prisma.PaymentWebhookEventScalarFieldEnum[]
 }
 
 /**

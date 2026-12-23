@@ -7,11 +7,19 @@ import { requireAuth } from '../auth/middleware.js';
 import { requireRole } from '../auth/rbac.js';
 import { prisma } from '../../lib/db.js';
 import { isReservedSlug } from './reserved-slugs.js';
+import { GSTIN_REGEX, normalizeGstin } from '../commerce/pricing.js';
+
+const gstinSchema = z
+  .string()
+  .trim()
+  .transform(normalizeGstin)
+  .refine((v) => GSTIN_REGEX.test(v), { message: 'Invalid GSTIN format.' });
 
 const createStoreSchema = z.strictObject({
   name: z.string().trim().min(1).max(120),
   slug: slugSchema.optional(),
   description: z.string().trim().max(2000).optional(),
+  gstin: gstinSchema.nullable().optional(),
   status: z.enum(['DRAFT', 'PUBLISHED']).optional(),
 });
 
@@ -20,13 +28,14 @@ const updateStoreSchema = z
     name: z.string().trim().min(1).max(120).optional(),
     slug: slugSchema.optional(),
     description: z.string().trim().max(2000).nullable().optional(),
+    gstin: gstinSchema.nullable().optional(),
     status: z.enum(['DRAFT', 'PUBLISHED']).optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: 'At least one field is required.' });
 
 type StoreRow = {
   id: string; tenantId: string; name: string; slug: string;
-  description: string | null; status: string; createdAt: Date; updatedAt: Date;
+  description: string | null; gstin: string | null; status: string; createdAt: Date; updatedAt: Date;
 };
 
 export const serializeStore = (s: StoreRow) => ({
@@ -35,6 +44,7 @@ export const serializeStore = (s: StoreRow) => ({
   name: s.name,
   slug: s.slug,
   description: s.description,
+  gstin: s.gstin,
   status: s.status,
   createdAt: s.createdAt.toISOString(),
   updatedAt: s.updatedAt.toISOString(),
@@ -102,6 +112,7 @@ storesRouter.post(
             name: input.name,
             slug,
             description: input.description ?? null,
+            gstin: input.gstin ?? null,
             status: input.status ?? 'DRAFT',
           },
         });
@@ -143,6 +154,7 @@ storesRouter.patch(
             ...(input.name !== undefined ? { name: input.name } : {}),
             ...(input.slug !== undefined ? { slug: input.slug } : {}),
             ...(input.description !== undefined ? { description: input.description } : {}),
+            ...(input.gstin !== undefined ? { gstin: input.gstin } : {}),
             ...(input.status !== undefined ? { status: input.status } : {}),
           },
         });

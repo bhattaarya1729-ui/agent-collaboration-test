@@ -99,3 +99,42 @@ Future schema changes: edit `schema.prisma`, generate migration SQL with
 `prisma migrate diff --from-migrations prisma/migrations --to-schema prisma/schema.prisma --script`,
 review by hand (especially RLS for any new tenant-owned table — a new table
 without policies is a release blocker), commit, deploy.
+
+## Stage 4 commerce tables (2026-12-23)
+
+Migration `20261223210000_stage4_commerce`. All tenant-owned, composite
+tenant-aware FKs, fail-closed RLS with **no public SELECT policy** — guest
+cart/checkout/tracking resolve the tenant server-side (store slug or
+`"<tenantId>.<secret>"` token prefix) and run inside `withTenantTx`.
+
+| Table | Notes |
+|---|---|
+| `customers` | Merchant record, no auth. Email unique per tenant when present (multiple NULLs allowed). `customer_type` RETAIL/WHOLESALE, `status` ACTIVE/BLOCKED, GSTIN format-checked in app. |
+| `carts` / `cart_items` | Guest cart, token hash unique, 7-day expiry, status ACTIVE/CONVERTED/EXPIRED. Items reference variants; unique (cart, variant); quantity ≥ 1 CHECK. |
+| `order_counters` | Per-tenant sequence for `ORD-000001`…, incremented atomically in the checkout transaction (upsert … RETURNING). |
+| `orders` | Status/payment enums, customer + address snapshots (JSONB address), paise totals with CHECK `total = subtotal + tax`, tracking-token hash unique, unique (tenant, order_number), unique (tenant, idempotency_key). |
+| `order_items` | Frozen snapshots (name/SKU/unit price/applied purchase type/tax). Product/variant FKs `ON DELETE SET NULL (col)` so snapshots survive catalogue deletion. CHECK line total = subtotal + tax. |
+| `inventory_reservations` | ACTIVE/CONSUMED/RELEASED/EXPIRED, 30-min expiry. `product_variants.stock` is **available** stock: checkout conditional-decrements it, confirm consumes, cancel/expiry releases. Movement reasons extended: `RESERVATION` (−qty), `SALE` (0, conversion audit), `RESERVATION_RELEASE`/`RESTOCK` (+qty). |
+
+GST: `stores.gstin` + `products.tax_rate_bps` (0–10000, default 0,
+merchant-configured; per-line round-half-up). No hardcoded legal rates —
+CA confirmation required before launch (rates, place of supply, invoicing).
+
+`expired_reservation_orders()` SECURITY DEFINER function returns only
+(tenant_id, order_id) pairs with expired ACTIVE reservations so the
+cron-ready sweep (`releaseExpiredReservations()`) can process each order
+inside its own tenant transaction under RLS. PUBLIC revoked; EXECUTE to
+`saas_app` only. BullMQ worker scheduling is a later stage (no Redis yet).
+
+## Stage 5 payment tables (2026-12-23)
+
+Migration `20261223230000_stage5_payments`. `PaymentMethod` gains `ONLINE`;
+`OrderStatus` gains terminal `REFUNDED`. All tables tenant-owned,
+composite tenant-aware FKs, fail-closed RLS, no public SELECT.
+
+| Table | Notes |
+|---|---|
+| `merchant_payment_configs` | One per tenant. `key_id` plaintext (public identifier); `key_secret_encrypted` / `webhook_secret_encrypted` AES-256-GCM envelope `v1:iv:tag:ciphertext`, master key `PAYMENT_ENCRYPTION_KEY` (base64 32 bytes, boot-validated). Secrets never selected into API responses. |
+| `payments` | Provider order/payment ids unique, `amount_paise > 0` + `currency = 'INR'` CHECKs, status CREATED/CAPTURED/FAILED/PARTIALLY_REFUNDED/REFUNDED, `failure_reason` (e.g. `AMOUNT_MISMATCH`, `PAYMENT_FAILED`). |
+| `refunds` | Provider refund id unique, amount > 0 CHECK, PENDING/PROCESSED/FAILED. Remaining-refundable computed from PENDING+PROCESSED sum inside the refund transaction. |
+| `payment_webhook_events` | Idempotent inbox: unique (tenant, provider, provider_event_id); raw payload JSONB stored **only after** signature verification; status RECEIVED/PROCESSED/IGNORED/FLAGGED + processing note. |

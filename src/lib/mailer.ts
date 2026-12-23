@@ -1,15 +1,15 @@
+import nodemailer, { type Transporter } from 'nodemailer';
 import { config } from './config.js';
 
 /**
  * Transactional mail abstraction.
  *
- * ⚠️ The only transport today is the DEV-ONLY console transport: it logs the
- * message (including action links) to stdout and keeps it in memory. It does
- * NOT deliver email. A real provider (SMTP / Resend / SES / …) must be
- * implemented behind this interface and selected via MAIL_TRANSPORT before
- * production launch; config.ts refuses to boot in production on the console
- * transport unless ALLOW_CONSOLE_MAILER=true is set explicitly. Nothing in
- * the codebase pretends mail was delivered when it was only logged.
+ * Transports (Stage 5): `smtp` (nodemailer, MAIL_TRANSPORT=smtp +
+ * SMTP_HOST/PORT/SECURE/USER/PASS) delivers real email; `console` is
+ * DEV-ONLY — it logs the message (including action links) and keeps it
+ * in memory, delivering nothing. config.ts refuses to boot in
+ * production on the console transport unless ALLOW_CONSOLE_MAILER=true
+ * is set explicitly. Nothing pretends mail was delivered when logged.
  */
 export interface MailMessage {
   to: string;
@@ -34,7 +34,36 @@ class ConsoleMailer implements Mailer {
   }
 }
 
-export const mailer: Mailer = new ConsoleMailer();
+/** SMTP transport via nodemailer. Transporter injectable for tests
+ * (e.g. nodemailer jsonTransport — no live mail in tests). */
+export class SmtpMailer implements Mailer {
+  constructor(private readonly transporter: Transporter) {}
+
+  async send(message: MailMessage): Promise<void> {
+    await this.transporter.sendMail({
+      from: config.MAIL_FROM,
+      to: message.to,
+      subject: message.subject,
+      text: message.text,
+    });
+  }
+}
+
+export function createSmtpMailer(): SmtpMailer {
+  return new SmtpMailer(
+    nodemailer.createTransport({
+      host: config.SMTP_HOST,
+      port: config.SMTP_PORT,
+      secure: config.SMTP_SECURE,
+      ...(config.SMTP_USER
+        ? { auth: { user: config.SMTP_USER, pass: config.SMTP_PASS ?? '' } }
+        : {}),
+    }),
+  );
+}
+
+export const mailer: Mailer =
+  config.MAIL_TRANSPORT === 'smtp' ? createSmtpMailer() : new ConsoleMailer();
 
 /** Fire-and-forget send: mail failure must not fail the API request. */
 export async function sendMail(message: MailMessage): Promise<void> {
