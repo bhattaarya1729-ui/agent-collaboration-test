@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PricingBlock, ProductImageView, PurchaseTypeBadge } from "@/components/catalogue-display";
-import { Badge, Logo } from "@/components/ui";
+import { Badge } from "@/components/ui";
+import { AddToCart, StorefrontHeader } from "@/components/cart";
 import { api, ApiError } from "@/lib/api";
 import { pricingDisplay } from "@/lib/catalogue";
 import { formatPaise } from "@/lib/format";
@@ -25,12 +26,7 @@ export default async function ProductDetailPage({
   const enquiry = product.purchaseType === "ENQUIRY_ONLY";
   return (
     <div id="main" className="min-h-screen">
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <Logo />
-          <Link className="text-sm font-semibold text-accent underline" href={`/store/${slug}`}>← {store.name}</Link>
-        </div>
-      </header>
+      <StorefrontHeader slug={slug} storeName={store.name} />
       <main className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2">
         <div>
           <ProductImageView product={product} className="min-h-72 text-7xl" />
@@ -94,12 +90,14 @@ export default async function ProductDetailPage({
               </ul>
             </section>
           ) : null}
-          <p className="mt-8 rounded-lg bg-accent-soft px-4 py-3 text-sm text-ink-soft">
-            {enquiry
-              ? <>This product is available on enquiry only. Contact {store.name} for pricing, minimum quantities and availability.</>
-              : <>Online checkout is coming soon. Contact {store.name} to place an order
-                  {product.minOrderQty > 1 ? <> — wholesale minimum order is {product.minOrderQty} units</> : null}.</>}
-          </p>
+          {enquiry ? (
+            <p className="mt-8 rounded-lg bg-accent-soft px-4 py-3 text-sm text-ink-soft">
+              This product is available on enquiry only. Contact {store.name} for pricing,
+              minimum quantities and availability.
+            </p>
+          ) : (
+            <AddToCart slug={slug} product={product} />
+          )}
         </div>
       </main>
     </div>

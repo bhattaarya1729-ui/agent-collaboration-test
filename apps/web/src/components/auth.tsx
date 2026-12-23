@@ -78,6 +78,9 @@ export function MerchantShell({ children }: { children: ReactNode }) {
     { href: "/dashboard", label: "Dashboard" },
     { href: "/dashboard/products", label: "Products" },
     { href: "/dashboard/categories", label: "Categories" },
+    { href: "/dashboard/orders", label: "Orders" },
+    { href: "/dashboard/customers", label: "Customers" },
+    ...(role === "OWNER" ? [{ href: "/dashboard/settings/payments", label: "Payments" }] : []),
     ...(role !== "STAFF" ? [{ href: "/dashboard/settings/store", label: "Store settings" }] : []),
     ...(role !== "STAFF" ? [{ href: "/dashboard/settings/team", label: "Team" }] : []),
   ];

@@ -11,9 +11,15 @@ const tenant = { id: "t1", name: "Acme Traders" };
 let store: Record<string, unknown> | null = null;
 let products: Record<string, unknown>[] = [];
 let categories: Record<string, unknown>[] = [];
+// Stage 4/5 fixtures (test-only, contract shapes)
+let customers: Record<string, unknown>[] = [];
+let orders: Record<string, unknown>[] = [];
+let paymentConfig: Record<string, unknown> = { configured: false };
+let cart: Record<string, unknown> | null = null;
+const pagination = (items: unknown[]) => ({ page: 1, pageSize: 20, total: items.length, totalPages: 1 });
 
 async function mockApi(page: Page) {
-  store = null; products = []; categories = [];
+  store = null; products = []; categories = []; customers = []; orders = []; paymentConfig = { configured: false }; cart = null;
   await page.route("**/api/v1/**", async (route) => {
     const req = route.request();
     const url = new URL(req.url());
@@ -75,6 +81,78 @@ async function mockApi(page: Page) {
         createdAt: user.createdAt, updatedAt: user.createdAt };
       products = [product, ...products];
       return json(201, { product });
+    }
+
+    // --- Stage 4/5 commerce fixtures ---
+    if (path === "/customers" && method === "GET")
+      return json(200, { customers, pagination: pagination(customers) });
+    if (path === "/customers" && method === "POST") {
+      const body = req.postDataJSON();
+      const customer = { id: `cu${customers.length + 1}`, tenantId: "t1", email: null, phone: null,
+        gstin: null, customerType: "RETAIL", status: "ACTIVE", ...body,
+        createdAt: user.createdAt, updatedAt: user.createdAt };
+      customers = [...customers, customer];
+      return json(201, { customer });
+    }
+    if (path === "/orders" && method === "GET") {
+      const status = url.searchParams.get("status");
+      const items = status ? orders.filter((o) => o.status === status) : orders;
+      return json(200, { orders: items, pagination: pagination(items) });
+    }
+    const orderMatch = path.match(/^\/orders\/([^/]+)(\/status)?$/);
+    if (orderMatch && method === "GET") {
+      const order = orders.find((o) => o.id === orderMatch[1]);
+      return order ? json(200, { order }) : err(404, "NOT_FOUND", "Order not found.");
+    }
+    if (orderMatch && method === "PATCH") {
+      const order = orders.find((o) => o.id === orderMatch[1]);
+      if (!order) return err(404, "NOT_FOUND", "Order not found.");
+      order.status = req.postDataJSON().status;
+      if (order.status === "CONFIRMED") order.confirmedAt = user.createdAt;
+      return json(200, { order });
+    }
+    if (path === "/payments/config" && method === "GET") return json(200, { config: paymentConfig });
+    if (path === "/payments/config" && method === "PUT") {
+      const body = req.postDataJSON();
+      paymentConfig = { configured: true, provider: "RAZORPAY",
+        keyIdMasked: `••••${String(body.keyId).slice(-4)}`,
+        webhookPath: "/api/v1/webhooks/razorpay/acme-traders", updatedAt: user.createdAt };
+      return json(200, { config: paymentConfig });
+    }
+    if (path === "/payments/config" && method === "DELETE") {
+      paymentConfig = { configured: false };
+      return json(200, { ok: true });
+    }
+    if (path === "/public/carts" && method === "GET")
+      return cart ? json(200, { cart }) : err(404, "NOT_FOUND", "Cart not found.");
+    if (path === "/checkout" && method === "POST") {
+      const body = req.postDataJSON();
+      const order = { id: "o1", tenantId: "t1", storeId: "s1", customerId: "cu1",
+        orderNumber: "ORD-000001", status: "PENDING_PAYMENT", paymentMethod: body.paymentMethod,
+        customer: { name: body.customer.name, email: body.customer.email ?? null,
+          phone: body.customer.phone ?? null, gstin: null },
+        shippingAddress: body.shippingAddress,
+        items: [{ id: "oi1", productId: "p1", variantId: "v1", productName: "Cotton Kurta",
+          variantName: "M", sku: "KURTA-1-M", unitPricePaise: 99900, quantity: 1,
+          purchaseTypeApplied: "RETAIL", taxRateBps: 0, lineSubtotalPaise: 99900,
+          taxPaise: 0, lineTotalPaise: 99900 }],
+        subtotalPaise: 99900, taxPaise: 0, totalPaise: 99900,
+        reservationExpiresAt: user.createdAt, confirmedAt: null, shippedAt: null,
+        deliveredAt: null, cancelledAt: null, createdAt: user.createdAt, updatedAt: user.createdAt };
+      orders = [order];
+      cart = null;
+      return json(201, { order, trackingToken: "test-tracking-token" });
+    }
+    const trackMatch = path.match(/^\/public\/stores\/[^/]+\/orders\/(ORD-\d+)$/);
+    if (trackMatch && method === "GET") {
+      if (url.searchParams.get("token") !== "test-tracking-token")
+        return err(404, "NOT_FOUND", "Order not found.");
+      const o = orders[0] as Record<string, unknown>;
+      return json(200, { order: { orderNumber: o.orderNumber, status: o.status,
+        paymentMethod: o.paymentMethod, store: { name: "Acme Traders", slug: "acme-traders" },
+        items: o.items, subtotalPaise: o.subtotalPaise, taxPaise: 0, totalPaise: o.totalPaise,
+        createdAt: o.createdAt, confirmedAt: o.confirmedAt, shippedAt: null,
+        deliveredAt: null, cancelledAt: null } });
     }
     if (path.startsWith("/public/stores/") && path.endsWith("/categories")) {
       return json(200, { categories: categories.filter((c) => c.status === "PUBLISHED")
@@ -144,6 +222,61 @@ test("merchant journey: register → store → product → publish → storefron
   await expect(page.getByText("No products match")).toBeVisible();
   await page.getByRole("button", { name: "Clear filters" }).first().click();
   await expect(page.getByText("Cotton Kurta")).toBeVisible();
+
+  // --- Stage 4/5: guest cart -> COD checkout -> tracking (client pages) ---
+  cart = { id: "cart1", storeId: "s1", customerId: null, customerType: "RETAIL",
+    status: "ACTIVE", expiresAt: user.createdAt,
+    items: [{ itemId: "ci1", variantId: "v1", productId: "p1", productName: "Cotton Kurta",
+      variantName: "M", sku: "KURTA-1-M", quantity: 1, available: true, unitPricePaise: 99900,
+      purchaseTypeApplied: "RETAIL", taxRateBps: 0, lineSubtotalPaise: 99900,
+      taxPaise: 0, lineTotalPaise: 99900 }],
+    subtotalPaise: 99900, taxPaise: 0, totalPaise: 99900, createdAt: user.createdAt };
+  await page.evaluate(() =>
+    window.localStorage.setItem("shopfront.cart.acme-traders",
+      JSON.stringify({ token: "test-cart-token", customerType: "RETAIL" })));
+  await page.goto("/store/acme-traders/cart");
+  await expect(page.getByRole("heading", { name: "Your cart" })).toBeVisible();
+  await expect(page.getByText("₹999").first()).toBeVisible();
+  await page.getByRole("link", { name: "Proceed to checkout" }).click();
+  await expect(page.getByRole("heading", { name: "Checkout" })).toBeVisible();
+  await page.getByLabel("Full name").fill("Guest Buyer");
+  await page.getByLabel("Address line 1").fill("1 MG Road");
+  await page.getByLabel("City").fill("Pune");
+  await page.getByLabel("State").fill("Maharashtra");
+  await page.getByLabel("Pincode").fill("411001");
+  await page.getByRole("button", { name: "Place order", exact: true }).click();
+  await expect(page.getByRole("heading", { name: /Order placed ORD-000001/ })).toBeVisible();
+  await expect(page.getByText("Pending payment").first()).toBeVisible();
+
+  // Merchant: order appears, confirm it.
+  await page.goto("/dashboard/orders");
+  await expect(page.getByRole("link", { name: "ORD-000001" })).toBeVisible();
+  await page.getByRole("link", { name: "ORD-000001" }).click();
+  await expect(page.getByRole("heading", { name: /ORD-000001/ })).toBeVisible();
+  await page.getByRole("button", { name: "Confirm order" }).click();
+  await expect(page.getByText(/is now confirmed/)).toBeVisible();
+
+  // Merchant: customers create + list.
+  await page.getByRole("link", { name: "Customers", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Customers", exact: true })).toBeVisible();
+  await page.getByRole("button", { name: "Add customer" }).first().click();
+  await page.getByLabel("Name", { exact: true }).fill("Wholesale Buyer");
+  await page.getByLabel("Customer type").selectOption("WHOLESALE");
+  await page.getByRole("button", { name: "Add customer" }).last().click();
+  await expect(page.getByRole("link", { name: "Wholesale Buyer" })).toBeVisible();
+
+  // Merchant: payments config save shows masked key + webhook URL, no secret.
+  await page.getByRole("link", { name: "Payments", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "Payments", exact: true })).toBeVisible();
+  await expect(page.getByText("Not configured")).toBeVisible();
+  await page.getByLabel("Razorpay key ID").fill("rzp_test_12345678");
+  await expect(page.getByText(/Test-mode key/)).toBeVisible();
+  await page.getByLabel("Razorpay key secret").fill("test-secret-value");
+  await page.getByLabel("Webhook secret").fill("test-webhook-secret");
+  await page.getByRole("button", { name: "Save payment settings" }).click();
+  await expect(page.getByText(/key ••••5678/)).toBeVisible();
+  await expect(page.getByText(/webhooks\/razorpay\/acme-traders/)).toBeVisible();
+  await expect(page.getByText("test-secret-value")).toHaveCount(0);
 
   // Public storefront is server-rendered against the real API base URL, so it
   // cannot be route-intercepted here; covered by live-backend integration.

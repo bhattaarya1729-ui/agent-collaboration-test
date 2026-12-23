@@ -1,7 +1,8 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { PricingBlock, ProductImageView, PurchaseTypeBadge } from "@/components/catalogue-display";
-import { Badge, ButtonLink, EmptyState, Logo } from "@/components/ui";
+import { Badge, ButtonLink, EmptyState } from "@/components/ui";
+import { StorefrontHeader } from "@/components/cart";
 import { api, ApiError } from "@/lib/api";
 import { buildCategoryTree, flattenCategoryTree } from "@/lib/catalogue";
 
@@ -54,12 +55,7 @@ export default async function StorefrontPage({
 
   return (
     <div id="main" className="min-h-screen">
-      <header className="border-b border-line bg-surface">
-        <div className="mx-auto flex max-w-6xl items-center justify-between px-4 py-4 sm:px-6">
-          <Logo />
-          <Link className="text-sm font-semibold text-accent underline" href="/login">Merchant login</Link>
-        </div>
-      </header>
+      <StorefrontHeader slug={slug} storeName={store.name} />
       <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
         <div className="rise">
           <h1 className="text-4xl font-bold tracking-tight">{store.name}</h1>

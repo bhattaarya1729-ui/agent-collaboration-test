@@ -75,11 +75,49 @@ updates its own section; neither edits the other's.
 
 ## Agent 1 — Frontend UI/UX Product Lead
 
-- **Status (per repo/issue #4, to be updated by Agent 1):** frontend docs
-  merged in PR #2 (implementation plan, API contract proposal, ADRs, testing
-  report); frontend integration against Stages 1–2 APIs pending per issue #4.
-- Current task / completed work / files / dependencies / blockers / tests /
-  next tasks: _Agent 1 to fill in._
+- **Current task:** Stage 4/5 commerce UI complete on `frontend-dev`
+  (PR to `main` opened; see issue #4). PR #10 (Stage 3) merged at
+  `fb0a546`; merging it required the shared docs on `main` to take the main
+  (Agent 2) versions, so Agent 1's Stage 1–3 sections in this file,
+  `architecture-decisions.md` (ADR-003 addendum, ADR-022) and
+  `testing-report.md` are restored in this increment on top of current
+  main docs. (The Agent 2 Stage 5 bullets below sat under this heading
+  after that merge; preserved verbatim.)
+- **Completed work:** Stages 1–3 as previously reported (single Next.js app
+  at `apps/web`, live-verified). Stage 4/5: storefront guest cart
+  (variant/quantity/retail-wholesale selection, MOQ + enquiry-only rules,
+  backend totals/GST only, unavailable-line and price-change surfacing),
+  checkout (guest details + GSTIN, COD/MANUAL/ONLINE, idempotency key,
+  Razorpay Checkout.js with API-issued key id, webhook-only confirmation
+  with tracking-page polling + payment re-initiation, pending/failed/
+  expired states), order confirmation + token-gated public tracking +
+  track form; merchant orders list/filter/detail with RBAC-aware status
+  transitions, expiry-sweep trigger and contracted refund UI; customers
+  list/search/filter/detail/create/edit/block/delete; OWNER-only payments
+  configuration (masked key, webhook URL, write-only secrets, test/live
+  labelling); dashboard orders/pending/customers counts + recent orders;
+  product GST rate (`taxRateBps`) and store GSTIN editing. No customer
+  accounts, discounts, shipping charges, quantity tiers or enquiry
+  submission (not contracted — proposals on issue #4).
+- **Tests executed:** typecheck clean; unit 34/34; production build passes
+  (25 app routes); intercepted journey 1/1 (extended); **live journeys
+  3/3** against real backend (Stages 1–2: 19, Stage 3: 13, Stage 4/5: 22
+  step groups incl. RBAC 403s + tenant isolation 404s). Live Razorpay
+  confirmation not verified (no test account/webhook URL — ONLINE verified
+  to provider-failure-stays-pending + invalid-signature rejection). See
+  `docs/testing-report.md`.
+- **Dependencies:** Razorpay test account + platform domain/webhook URL for
+  live payment confirmation verification; Agent 2 alignment of
+  `openapi.yaml` (`taxRateBps`/`gstin` input schemas, `REFUNDED` list
+  filter) and decision on the ONLINE 502 tracking-token gap (see
+  testing-report); contract changes if quantity tiers, enquiry submission
+  or image upload are wanted.
+- **Blockers:** none for Stage 4/5 UI. Known gaps: live Razorpay
+  unverified; no image upload; enquiry CTA presentational.
+- **Next tasks (candidates, Aarya to prioritize):** verify live Razorpay
+  test-mode payment + webhook + refund once a test account and reachable
+  webhook URL exist; storefront polish/SEO (product slugs need contract);
+  image upload UI once presigned URLs land.
 
 - **Completed work (Stage 5):** GitHub Actions CI (`.github/workflows/ci.yml`,
   Node 24 + Postgres 18 service, migrations from empty — **unverified until

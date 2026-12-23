@@ -7,12 +7,14 @@ import { Alert, Badge, Button, ButtonLink, Card, EmptyState, LoadingRows } from 
 import { api, errorMessage } from "@/lib/api";
 import { formatPaise } from "@/lib/format";
 import { purchaseTypeLabel } from "@/lib/catalogue";
-import type { Product } from "@/lib/types";
+import type { Order, Product } from "@/lib/types";
+import { OrderStatusBadge } from "@/components/commerce-display";
 
 function Overview() {
   const { auth, store, storeChecked, setStore } = useAuth();
   const router = useRouter();
-  const [counts, setCounts] = useState<{ total: number; published: number; draft: number; categories: number } | null>(null);
+  const [counts, setCounts] = useState<{ total: number; published: number; draft: number; categories: number; orders: number; pendingOrders: number; customers: number } | null>(null);
+  const [recentOrders, setRecentOrders] = useState<Order[]>([]);
   const [recent, setRecent] = useState<Product[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -23,14 +25,18 @@ function Overview() {
 
   const load = useCallback(async () => {
     try {
-      const [all, published, draft, cats] = await Promise.all([
+      const [all, published, draft, cats, orders, pending, customers] = await Promise.all([
         api.listProducts({ page: 1, pageSize: 5 }),
         api.listProducts({ page: 1, pageSize: 1, status: "PUBLISHED" }),
         api.listProducts({ page: 1, pageSize: 1, status: "DRAFT" }),
         api.listCategories().catch(() => ({ categories: [] })),
+        api.listOrders({ page: 1, pageSize: 5 }).catch(() => null),
+        api.listOrders({ page: 1, pageSize: 1, status: "PENDING_PAYMENT" }).catch(() => null),
+        api.listCustomers({ page: 1, pageSize: 1 }).catch(() => null),
       ]);
       setRecent(all.products);
-      setCounts({ total: all.pagination.total, published: published.pagination.total, draft: draft.pagination.total, categories: cats.categories.length });
+      setRecentOrders(orders?.orders ?? []);
+      setCounts({ total: all.pagination.total, published: published.pagination.total, draft: draft.pagination.total, categories: cats.categories.length, orders: orders?.pagination.total ?? 0, pendingOrders: pending?.pagination.total ?? 0, customers: customers?.pagination.total ?? 0 });
     } catch (err) { setError(errorMessage(err)); }
   }, []);
   useEffect(() => { if (store) void load(); }, [store, load]);
@@ -73,18 +79,46 @@ function Overview() {
         <div className="mt-4"><Alert tone="warning">Your store is a draft — customers cannot see it yet. Publish it when you are ready.</Alert></div>
       ) : null}
 
-      <section aria-label="Catalogue counts" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+      <section aria-label="Store counts" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
           ["Total products", counts?.total],
           ["Published", counts?.published],
           ["Drafts", counts?.draft],
           ["Categories", counts?.categories],
+          ["Orders", counts?.orders],
+          ["Pending payment", counts?.pendingOrders],
+          ["Customers", counts?.customers],
         ].map(([label, value]) => (
           <Card key={label as string}>
             <p className="text-sm font-medium text-ink-soft">{label}</p>
             <p className="mt-1 text-3xl font-bold">{value ?? "—"}</p>
           </Card>
         ))}
+      </section>
+
+      <section aria-labelledby="recent-orders" className="mt-8">
+        <div className="mb-3 flex items-center justify-between">
+          <h2 id="recent-orders" className="text-lg font-semibold">Recent orders</h2>
+          <Link className="text-sm font-semibold text-accent underline" href="/dashboard/orders">View all</Link>
+        </div>
+        {counts !== null && recentOrders.length === 0 ? (
+          <EmptyState title="No orders yet" body="When customers check out on your storefront, their orders will appear here." />
+        ) : (
+          <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line bg-surface">
+            {recentOrders.map((o) => (
+              <li key={o.id} className="flex items-center justify-between gap-4 px-5 py-4">
+                <div className="min-w-0">
+                  <Link className="font-semibold hover:underline" href={`/dashboard/orders/${o.id}`}>{o.orderNumber}</Link>
+                  <p className="text-sm text-ink-soft">{o.customer.name}</p>
+                </div>
+                <div className="flex items-center gap-3">
+                  <OrderStatusBadge status={o.status} />
+                  <span className="font-semibold">{formatPaise(o.totalPaise)}</span>
+                </div>
+              </li>
+            ))}
+          </ul>
+        )}
       </section>
 
       <section aria-labelledby="recent" className="mt-8">
