@@ -258,3 +258,46 @@ allow http://localhost:3000. Next increment: Stage 3 catalogue UI
 (categories, variant CRUD + inventory movements, retail/wholesale
 pricing + MOQ/enquiry-only, search, image metadata) against the agreed
 Stage 3 contract; backend may resume in parallel.
+
+## Status update — 2026-12-23 (Agent 1, Stage 3 catalogue UI)
+
+PR #7 (Stages 1–2 frontend) merged to `main` at `e1604b6`; Backend Stage 4
+commerce (PR #8, `9471f37`) was already on `main` before that merge — noticed
+and read for compatibility (additive `store.gstin` / `product.taxRateBps`,
+cart price-resolution algorithm); **Stage 4 UI is not in this increment**. Backend Stage 5 hardening
+(PR #9) merged during this increment; docs rebased onto it, Stage 5 UI
+(payments config/checkout) likewise not in this increment.
+
+Stage 3 catalogue UI implemented on `frontend-dev` against the agreed Stage 3
+contract, live-verified against the real API (see `docs/testing-report.md`):
+
+- **Categories:** `/dashboard/categories` tree (flat API list rendered nested,
+  max depth 5 backend-enforced), create/edit/delete with parent picker
+  (descendants excluded), slug auto-derive, sort order, draft/published;
+  OWNER/ADMIN write, STAFF read-only. Product form assigns/unassigns a
+  category; storefront category nav + `?category=<slug>` filter; merchant
+  product list category filter.
+- **Variants + inventory:** full variant CRUD on product edit (all roles
+  create/update, OWNER/ADMIN delete), absolute-stock adjustment with reason
+  (ADJUSTMENT/RESTOCK/CORRECTION), append-only movement ledger display with
+  pagination (Stage 4 reasons such as RESERVATION also labelled).
+- **Pricing:** purchase type RETAIL/WHOLESALE/BOTH/ENQUIRY_ONLY, product +
+  variant wholesale price (variant overrides; wholesale ≤ retail mirrored
+  client-side, backend enforces), minOrderQty. Storefront shows wholesale
+  prices publicly (contract: they are public catalogue fields) with the
+  minimum order quantity; ENQUIRY_ONLY shows an enquiry CTA and no buy price.
+  **No quantity price tiers exist in the contract** (single wholesale price +
+  MOQ only), so none are implemented or displayed — tiers would need a
+  contract change through the shared process.
+- **Search:** merchant product search (name + SKU) with status/category
+  filters and clear-filters empty state; public storefront search form
+  (`?search=`) combined with category filter and pagination.
+- **Images:** metadata management on product edit (https URL + alt text +
+  sort order; add/edit all roles, delete OWNER/ADMIN), primary image +
+  gallery on storefront/detail. No upload control is faked — binary upload
+  remains a later stage.
+- Dashboard gains a categories count; navigation gains Categories (all roles).
+
+Next increment candidates: Stage 4 commerce UI (customers, guest cart,
+checkout, orders, tracking) against the agreed Stage 4 contract, or
+hardening (image upload once backend presigned URLs land, product slugs/SEO).

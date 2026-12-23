@@ -117,11 +117,65 @@ dropped/recreated + all three migrations applied from scratch).
 | Images: https-only 400, ordering by sortOrder, patch, cross-tenant delete 404 | stage3-catalogue.test.ts | ✅ |
 | Public: published categories only, category filter, draft category/product hidden incl. via search, ENQUIRY_ONLY + wholesale fields exposed, tenantId/categoryId excluded | stage3-catalogue.test.ts | ✅ |
 
+## Stage 4 commerce (2026-12-23)
+
+Real PostgreSQL 16.16, schema dropped/recreated, all 4 migrations applied
+from scratch, app as `saas_app` (NOBYPASSRLS). **66/66 tests passed, 10/10
+files** (53 previous + 13 new in `tests/stage4-commerce.test.ts`),
+`tsc --noEmit` clean.
+
+| Requirement | Result |
+|---|---|
+| Customers CRUD, GSTIN normalize/400, duplicate email 409, multiple null emails, cross-tenant 404, STAFF create ✅ delete 403 | ✅ |
+| Cart pricing: retail vs wholesale (min-qty boundary), variant wholesale override, product fallback, ENQUIRY_ONLY 400, WHOLESALE-only retail 400 + below-min 400, server totals + 18% tax | ✅ |
+| Client-sent price rejected 400; bogus/expired cart token 404; item remove | ✅ |
+| Checkout snapshots + totals + ORD-000001 + reservation movement + stock drop; snapshot survives rename/reprice; tracking token ok/wrong 404; converted cart reuse 404 | ✅ |
+| Idempotency replay: same order, 200, trackingToken null, stock deducted once | ✅ |
+| Oversell concurrency: 3 parallel checkouts for last unit → exactly one 201, two 409, stock 0, one order | ✅ |
+| State machine invalid transitions 409; confirm SALE movement; cancel-from-CONFIRMED restock; happy path to DELIVERED; order numbers increment | ✅ |
+| Cancel-from-PENDING release; expiry sweep releases + auto-cancels, idempotent second run; merchant expire endpoint; cross-tenant order 404/list empty | ✅ |
+| Order RBAC: STAFF confirm/ship ✅, cancel/deliver 403 | ✅ |
+| Tax round-half-up per line (999 paise @ 5% → 50); store GSTIN set/400; product taxRateBps | ✅ |
+
 Not covered / honest caveats: Postgres 18 still untested (16.16; composite
 FK column-list SET NULL needs PG15+, satisfied by both); pg_trgm extension
 creation on managed providers unverified (search degrades to unindexed
 ILIKE); image binary upload does not exist yet (metadata only, by design);
 frontend integration pending (Agent 1, parallel workstream).
+
+## Stage 5 hardening (2026-12-23)
+
+Real PostgreSQL 16.16, schema dropped/recreated, all 5 migrations applied
+from scratch, app as `saas_app` (NOBYPASSRLS). **81/81 tests passed, 11/11
+files** (66 previous + 15 new in `tests/stage5-hardening.test.ts`),
+`tsc --noEmit` clean. Payments tests inject a **fake provider adapter** —
+no live Razorpay calls.
+
+| Requirement | Result |
+|---|---|
+| Config OWNER save; secrets encrypted at rest (verified in DB + decrypt), never in responses, masked keyId; delete | ✅ |
+| Cross-tenant config isolation (other merchant unconfigured; foreign delete no-op) | ✅ |
+| Crypto roundtrip + GCM tamper detection | ✅ |
+| ONLINE checkout without config → 409, no order | ✅ |
+| Captured webhook → order CONFIRMED + reservation CONSUMED; duplicate event idempotent (1 inbox row) | ✅ |
+| Invalid signature → 400, payload not stored, order unconfirmed | ✅ |
+| Amount mismatch → FLAGGED + AMOUNT_MISMATCH, order NOT confirmed | ✅ |
+| payment.failed → payment FAILED, order PENDING_PAYMENT; guest re-initiation creates new provider order | ✅ |
+| Provider order failure → 502, payment FAILED, order pending | ✅ |
+| Full refund → payment + order REFUNDED; second refund 409 | ✅ |
+| Partial refund PENDING → refund.processed webhook → PARTIALLY_REFUNDED; over-refund 400 | ✅ |
+| Cross-tenant refund → 404 | ✅ |
+| Reservation-expiry job expires + cancels, idempotent; token cleanup deletes dead sessions | ✅ |
+| In-process scheduler runNow + interval start/stop | ✅ |
+| SMTP mailer via nodemailer jsonTransport (no live mail) | ✅ |
+
+Not covered / honest caveats: **CI workflow unrun** (no GitHub Actions in
+this environment; YAML syntax validated locally, steps mirror local
+commands); **Razorpay live/test account untested** (adapter implements real
+HTTPS calls; only the fake adapter is exercised); **Redis/BullMQ absent**
+(in-process scheduler single-instance only); Postgres 18 still untested
+locally (16.16 — CI service container is the first PG18 run); SMTP against
+a real server untested.
 
 ## 2026-12-23 — Agent 1 (frontend): Stages 1–2 UI + live integration
 
@@ -170,8 +224,66 @@ PNG binaries are not in the snapshot commit. Live run used embedded
 Postgres 19 + console mailer locally; production mail/Postgres versions
 remain Agent 2 caveats above.
 
+## 2026-12-23 — Agent 1 (frontend): Stage 3 catalogue UI + live integration
+
+Base: `main` at `e1604b6` (PR #7 merge; includes Backend Stage 4 commerce
+PR #8 — read for compatibility, Stage 4 UI not in this increment). Backend
+Stage 5 hardening (PR #9) merged to `main` during this increment; docs were
+rebased onto it before pushing (Stage 5 sections preserved, Agent 1
+sections restored where that merge had reverted them, our ADR renumbered
+to ADR-022). Live run below was against the e1604b6 backend (4 migrations).
+Environment: Node v24.22.1, Next.js 16.5, React 19.3, Tailwind CSS 4.3,
+Vitest 5.1, Playwright 1.66 (Chromium), `apps/web` production build on
+http://localhost:3000; backend (current `main`) on http://localhost:4000
+against embedded PostgreSQL 19 (local sandbox only; fresh `saas_stage3`
+database, roles per `infrastructure/db-roles.sql`, all 4 migrations applied
+with `prisma migrate deploy`, app as `saas_app` NOBYPASSRLS, dev console
+mailer, local `AUTH_RATE_LIMIT_MAX` raised for the journey).
+
+**Unit/build:** typecheck clean (strict); `npm test` **19/19 passed**
+(8 previous + 11 new catalogue tests: category tree/orphans/cycles/
+descendants/path, pricing display for RETAIL/WHOLESALE/BOTH/ENQUIRY_ONLY,
+variant wholesale override + cap, wholesale ≤ retail, MOQ, https-only image
+URLs, movement labels/deltas); production build passes (17 app routes excl. `_not-found`, incl.
+`/dashboard/categories`). Intercepted-API Playwright journey **1/1 passed**,
+extended with category create + assignment, wholesale/MOQ display and
+merchant search match/no-match/clear (test-only fixtures, labelled in spec).
+
+**Live journeys (`apps/web/e2e/live-journey.spec.ts`, no route
+interception): 2/2 passed** — the Stages 1–2 journey still passes
+(**19 step groups**, unchanged) plus the new Stage 3 catalogue journey
+(**13 step groups**): register + published store; category create
+root/child/draft + edit (nested tree, level/slug shown); product create with
+category assignment + wholesale/MOQ + variant wholesale; enquiry-only
+product create; merchant search + category filter; wholesale > retail
+blocked client-side; variant create/edit/delete + stock adjustment
+7 → 12 (RESTOCK) + ledger showing INITIAL +7 and RESTOCK +5; image metadata
+add/edit-alt/delete + http URL rejected; storefront category browse/filter
+(draft category hidden), public search, wholesale/MOQ display, enquiry-only
+with no buy price, primary image alt; public draft/unknown category filter
+returns empty; category delete via UI + delete-unassigns-products verified
+via API; RBAC STAFF (categories read-only UI, create/patch/delete category
+403, variant/image delete 403, stock adjustment allowed); tenant isolation
+(second merchant category/variant/movements/image access and cross-tenant
+category assignment/parent all 404).
+
+**Mismatches found:** no frontend/backend contract mismatches in Stage 3
+flows. Test-selector strict-mode issues in the new live spec were fixed
+during the run (exact labels/cell role). One scope clarification, not a
+mismatch: **the contract has no quantity price tiers** — only a single
+wholesale price + `minOrderQty` — so no tier UI was built; adding tiers
+needs a contract change through the shared process.
+
+**Limitations:** image binary upload does not exist (metadata/https URLs
+only, by contract); enquiry CTA is presentational (no enquiry submission
+endpoint in the contract); Stage 4 commerce UI (cart/checkout/orders) not
+built in this increment; screenshots exist locally
+(`apps/web/docs/screenshots/07–08`) but PNG binaries are not in the snapshot
+commit; live run used embedded Postgres 19 + console mailer locally.
+
 ## Integration status
 
-Stages 1–2 frontend ↔ backend integration **verified live** as above
-(PR #7). Per the shared definition of done, Stages 1–2 merchant journey
-is complete pending PR review/merge; Stage 3 UI is the next increment.
+Stages 1–2 frontend ↔ backend integration **verified live** (PR #7, merged
+`e1604b6`). Stage 3 catalogue UI **verified live** as above on
+`frontend-dev`, pending PR review/merge. Stage 4/5 backend is on `main`;
+their UI is the next candidate increment.

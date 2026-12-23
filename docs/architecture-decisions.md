@@ -124,6 +124,35 @@ independently of app filtering.
 `docs/openapi.yaml`; generation from Zod with CI drift check is the target
 once the shared repo/CI exists (KB Part 2).
 
+### ADR-018 — Merchant-own payment accounts, webhook-only confirmation (Agent 2, Stage 5)
+Merchants connect their own Razorpay account (platform never holds funds —
+avoids payment-aggregator licensing). Credentials AES-256-GCM encrypted at
+rest (`PAYMENT_ENCRYPTION_KEY`), never returned by API (masked status only).
+Provider behind an adapter interface (`PaymentProvider`); Razorpay first.
+Confirmation only via raw-body HMAC-verified, idempotent webhook with exact
+amount/currency validation; no redirect-trust endpoint exists. Per-tenant
+webhook URL (`/webhooks/razorpay/:tenantSlug`) so tenant + secret resolve
+server-side. Live Razorpay untested in this environment — tests inject a
+fake adapter; production path makes real API calls and never fakes success.
+
+### ADR-019 — Job abstraction, in-process scheduler until Redis (Agent 2, Stage 5)
+`JobQueue` interface with in-process setInterval driver (single-instance,
+documented; job functions idempotent). BullMQ/Redis driver is an explicit
+stub — selecting it refuses to boot. Jobs: reservation-expiry sweep, token
+cleanup. Swap = implement the interface over BullMQ, keep job functions.
+
+### ADR-020 — SMTP mail transport (Agent 2, Stage 5)
+nodemailer behind the existing `Mailer` interface (`MAIL_TRANSPORT=smtp` +
+`SMTP_*` env; boot refuses smtp without host, production still refuses
+console without explicit override). Tests use nodemailer jsonTransport —
+no live mail.
+
+### ADR-021 — CI on GitHub Actions, Postgres 18 service (Agent 2, Stage 5)
+`.github/workflows/ci.yml`: Node 24, Postgres 18 service container, role
+setup mirroring local, npm ci (cached), prisma generate, tsc, full suite
+(migrations from empty via global-setup). Unverified until first Actions
+run; it is also the first Postgres 18 verification.
+
 ## Known limitations (Stage 1, deliberate — Agent 2)
 
 - No email verification, password reset, staff invitations, or RBAC
@@ -156,3 +185,25 @@ system; storefront is server-rendered. The `apps/*` split
 (marketing/dashboard/storefront) remains a future option if marketing
 grows; no shared-package extraction yet. Live integration verified
 (see `docs/testing-report.md`).
+
+### ADR-022 — Stage 3 catalogue UI decisions (Agent 1, 2026-12-23)
+
+- Category tree is built client-side from the flat `GET /categories` list
+  (`parentId`), as the contract specifies; orphans/cycles surface as roots
+  rather than disappearing, and the parent picker excludes the category's own
+  subtree (backend cycle/depth checks remain authoritative).
+- Pricing display is a pure helper (`apps/web/src/lib/catalogue.ts`):
+  ENQUIRY_ONLY never renders a buy price; WHOLESALE/BOTH render the public
+  wholesale price + `minOrderQty`; variant wholesale overrides product
+  wholesale, with a product-level wholesale capped at a variant's retail to
+  mirror the Stage 4 server price-resolution rule. The backend remains the
+  price source of truth — the frontend never computes totals.
+- No quantity price tiers: the contract has a single wholesale price + MOQ.
+  Inventing tiers in the UI would create a conflicting contract, so tiers
+  are explicitly out of scope until agreed in `docs/api-contract.md`.
+- Product images render with a plain `<img>` (arbitrary merchant https
+  hosts; Next/Image remote-pattern allowlisting would break merchant URLs),
+  `loading="lazy"`, merchant alt text. Upload UI is not faked.
+- Variant/image managers live below the product edit form as separate forms
+  (no nested forms), each mutation re-fetches the product so displayed
+  stock/images are server state, not optimistic guesses.

@@ -77,6 +77,7 @@ export function MerchantShell({ children }: { children: ReactNode }) {
   const nav = [
     { href: "/dashboard", label: "Dashboard" },
     { href: "/dashboard/products", label: "Products" },
+    { href: "/dashboard/categories", label: "Categories" },
     ...(role !== "STAFF" ? [{ href: "/dashboard/settings/store", label: "Store settings" }] : []),
     ...(role !== "STAFF" ? [{ href: "/dashboard/settings/team", label: "Team" }] : []),
   ];
@@ -110,8 +111,8 @@ export function MerchantShell({ children }: { children: ReactNode }) {
             {nav.map((item) => (
               <li key={item.href}>
                 <Link href={item.href} onClick={() => setMenuOpen(false)}
-                  aria-current={pathname === item.href ? "page" : undefined}
-                  className={`block rounded-lg px-3 py-2.5 text-sm font-medium ${pathname === item.href ? "bg-accent-soft text-accent-strong" : "text-ink-soft hover:bg-accent-soft hover:text-ink"}`}>
+                  aria-current={pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`)) ? "page" : undefined}
+                  className={`block rounded-lg px-3 py-2.5 text-sm font-medium ${pathname === item.href || (item.href !== "/dashboard" && pathname.startsWith(`${item.href}/`)) ? "bg-accent-soft text-accent-strong" : "text-ink-soft hover:bg-accent-soft hover:text-ink"}`}>
                   {item.label}
                 </Link>
               </li>
