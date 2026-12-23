@@ -1,4 +1,4 @@
-// Stage 1-3 schema — merchant journey + identity hardening.
+// Stage 1-4 schema — merchant journey + identity hardening.
 // Money is integer paise (BigInt). Every tenant-owned table carries tenant_id.
 // RLS policies live in the migration SQL (Prisma does not model RLS).
 
@@ -44,6 +44,50 @@ enum InventoryMovementReason {
   ADJUSTMENT
   RESTOCK
   CORRECTION
+  RESERVATION
+  RESERVATION_RELEASE
+  SALE
+}
+
+enum CustomerType {
+  RETAIL
+  WHOLESALE
+}
+
+enum CustomerStatus {
+  ACTIVE
+  BLOCKED
+}
+
+enum CartStatus {
+  ACTIVE
+  CONVERTED
+  EXPIRED
+}
+
+enum OrderStatus {
+  PENDING_PAYMENT
+  CONFIRMED
+  SHIPPED
+  DELIVERED
+  CANCELLED
+}
+
+enum PaymentMethod {
+  COD
+  MANUAL
+}
+
+enum AppliedPurchaseType {
+  RETAIL
+  WHOLESALE
+}
+
+enum ReservationStatus {
+  ACTIVE
+  CONSUMED
+  RELEASED
+  EXPIRED
 }
 
 enum AuthTokenPurpose {
@@ -83,6 +127,13 @@ model Tenant {
   categories  Category[]
   images      ProductImage[]
   movements   InventoryMovement[]
+  customers   Customer[]
+  carts       Cart[]
+  cartItems   CartItem[]
+  orders      Order[]
+  orderItems  OrderItem[]
+  reservations InventoryReservation[]
+  orderCounter OrderCounter?
 
   @@map("tenants")
 }
@@ -110,12 +161,15 @@ model Store {
   name        String
   slug        String      @unique
   description String?
+  gstin       String?
   status      StoreStatus @default(DRAFT)
   createdAt   DateTime    @default(now()) @map("created_at")
   updatedAt   DateTime    @updatedAt @map("updated_at")
 
   tenant   Tenant    @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   products Product[]
+  carts    Cart[]
+  orders   Order[]
 
   @@unique([tenantId, id]) // target for composite tenant-aware FKs
   @@index([slug])
@@ -136,6 +190,7 @@ model Product {
   purchaseType          PurchaseType  @default(BOTH) @map("purchase_type")
   wholesalePricePaise   BigInt?       @map("wholesale_price_paise")
   minOrderQty           Int           @default(1) @map("min_order_qty")
+  taxRateBps            Int           @default(0) @map("tax_rate_bps") // GST rate in basis points (1800 = 18%); merchant-configured
   createdAt             DateTime      @default(now()) @map("created_at")
   updatedAt             DateTime      @updatedAt @map("updated_at")
 
@@ -146,6 +201,7 @@ model Product {
   category Category?        @relation(fields: [tenantId, categoryId], references: [tenantId, id], onDelete: SetNull)
   variants ProductVariant[]
   images   ProductImage[]
+  orderItems OrderItem[]
 
   @@unique([tenantId, sku])
   @@unique([tenantId, id])
@@ -170,6 +226,9 @@ model ProductVariant {
   tenant    Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   product   Product             @relation(fields: [tenantId, productId], references: [tenantId, id], onDelete: Cascade)
   movements InventoryMovement[]
+  cartItems CartItem[]
+  orderItems OrderItem[]
+  reservations InventoryReservation[]
 
   @@unique([tenantId, sku])
   @@unique([tenantId, id])
@@ -300,4 +359,176 @@ model InventoryMovement {
 
   @@index([tenantId, variantId, createdAt])
   @@map("inventory_movements")
+}
+
+// ── Stage 4 commerce ────────────────────────────────────────────────────────
+// Customer is a merchant-side record (no customer auth/passwords this
+// stage; guest checkout supplies details). Email unique per tenant when
+// present (Postgres unique allows multiple NULLs).
+model Customer {
+  id           String         @id @default(uuid()) @db.Uuid
+  tenantId     String         @map("tenant_id") @db.Uuid
+  name         String
+  email        String? // lowercase-normalized by the app
+  phone        String?
+  gstin        String?
+  customerType CustomerType   @default(RETAIL) @map("customer_type")
+  status       CustomerStatus @default(ACTIVE)
+  createdAt    DateTime       @default(now()) @map("created_at")
+  updatedAt    DateTime       @updatedAt @map("updated_at")
+
+  tenant Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  carts  Cart[]
+  orders Order[]
+
+  @@unique([tenantId, email])
+  @@unique([tenantId, id])
+  @@index([tenantId, status])
+  @@map("customers")
+}
+
+// Guest cart. Token format "<tenantId>.<secret>" (like invitations) so RLS
+// context derives from the server-issued token; only its SHA-256 hash is
+// stored and the raw token is returned once at creation. 7-day expiry.
+model Cart {
+  id           String       @id @default(uuid()) @db.Uuid
+  tenantId     String       @map("tenant_id") @db.Uuid
+  storeId      String       @map("store_id") @db.Uuid
+  customerId   String?      @map("customer_id") @db.Uuid
+  customerType CustomerType @default(RETAIL) @map("customer_type")
+  tokenHash    String       @unique @map("token_hash")
+  status       CartStatus   @default(ACTIVE)
+  expiresAt    DateTime     @map("expires_at")
+  createdAt    DateTime     @default(now()) @map("created_at")
+  updatedAt    DateTime     @updatedAt @map("updated_at")
+
+  tenant   Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  store    Store      @relation(fields: [tenantId, storeId], references: [tenantId, id], onDelete: Cascade)
+  customer Customer?  @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: SetNull)
+  items    CartItem[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, expiresAt])
+  @@map("carts")
+}
+
+model CartItem {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  cartId    String   @map("cart_id") @db.Uuid
+  variantId String   @map("variant_id") @db.Uuid
+  quantity  Int
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  tenant  Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  cart    Cart           @relation(fields: [tenantId, cartId], references: [tenantId, id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [tenantId, variantId], references: [tenantId, id], onDelete: Cascade)
+
+  @@unique([cartId, variantId])
+  @@index([tenantId, cartId])
+  @@map("cart_items")
+}
+
+// Per-tenant order-number sequence (ORD-000001, ...). Incremented atomically
+// inside the checkout transaction.
+model OrderCounter {
+  tenantId  String @id @map("tenant_id") @db.Uuid
+  nextValue Int    @default(1) @map("next_value")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("order_counters")
+}
+
+model Order {
+  id                   String        @id @default(uuid()) @db.Uuid
+  tenantId             String        @map("tenant_id") @db.Uuid
+  storeId              String        @map("store_id") @db.Uuid
+  customerId           String?       @map("customer_id") @db.Uuid
+  orderNumber          String        @map("order_number")
+  status               OrderStatus   @default(PENDING_PAYMENT)
+  paymentMethod        PaymentMethod @map("payment_method")
+  customerName         String        @map("customer_name")
+  customerEmail        String?       @map("customer_email")
+  customerPhone        String?       @map("customer_phone")
+  customerGstin        String?       @map("customer_gstin")
+  shippingAddress      Json          @map("shipping_address")
+  subtotalPaise        BigInt        @map("subtotal_paise")
+  taxPaise             BigInt        @map("tax_paise")
+  totalPaise           BigInt        @map("total_paise")
+  trackingTokenHash    String        @unique @map("tracking_token_hash")
+  idempotencyKey       String?       @map("idempotency_key")
+  reservationExpiresAt DateTime?     @map("reservation_expires_at")
+  confirmedAt          DateTime?     @map("confirmed_at")
+  shippedAt            DateTime?     @map("shipped_at")
+  deliveredAt          DateTime?     @map("delivered_at")
+  cancelledAt          DateTime?     @map("cancelled_at")
+  createdAt            DateTime      @default(now()) @map("created_at")
+  updatedAt            DateTime      @updatedAt @map("updated_at")
+
+  tenant       Tenant                 @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  store        Store                  @relation(fields: [tenantId, storeId], references: [tenantId, id], onDelete: Cascade)
+  customer     Customer?              @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: SetNull)
+  items        OrderItem[]
+  reservations InventoryReservation[]
+
+  @@unique([tenantId, orderNumber])
+  @@unique([tenantId, idempotencyKey])
+  @@unique([tenantId, id])
+  @@index([tenantId, status, createdAt])
+  @@map("orders")
+}
+
+// Historical snapshot: name/SKU/price/tax frozen at checkout; never rebuilt
+// from the current product record. product/variant links are nullable
+// (SET NULL on delete) precisely so snapshots survive catalogue deletion.
+model OrderItem {
+  id                  String              @id @default(uuid()) @db.Uuid
+  tenantId            String              @map("tenant_id") @db.Uuid
+  orderId             String              @map("order_id") @db.Uuid
+  productId           String?             @map("product_id") @db.Uuid
+  variantId           String?             @map("variant_id") @db.Uuid
+  productName         String              @map("product_name")
+  variantName         String              @map("variant_name")
+  sku                 String
+  unitPricePaise      BigInt              @map("unit_price_paise")
+  quantity            Int
+  purchaseTypeApplied AppliedPurchaseType @map("purchase_type_applied")
+  taxRateBps          Int                 @map("tax_rate_bps")
+  lineSubtotalPaise   BigInt              @map("line_subtotal_paise")
+  taxPaise            BigInt              @map("tax_paise")
+  lineTotalPaise      BigInt              @map("line_total_paise")
+  createdAt           DateTime            @default(now()) @map("created_at")
+
+  tenant  Tenant          @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order   Order           @relation(fields: [tenantId, orderId], references: [tenantId, id], onDelete: Cascade)
+  product Product?        @relation(fields: [tenantId, productId], references: [tenantId, id], onDelete: SetNull)
+  variant ProductVariant? @relation(fields: [tenantId, variantId], references: [tenantId, id], onDelete: SetNull)
+
+  @@index([tenantId, orderId])
+  @@map("order_items")
+}
+
+// Stock reservation created at checkout. variant.stock is AVAILABLE stock:
+// checkout atomically decrements it (conditional UPDATE), confirm consumes
+// the reservation, cancel/expiry releases it back. 30-minute expiry.
+model InventoryReservation {
+  id        String            @id @default(uuid()) @db.Uuid
+  tenantId  String            @map("tenant_id") @db.Uuid
+  orderId   String            @map("order_id") @db.Uuid
+  variantId String            @map("variant_id") @db.Uuid
+  quantity  Int
+  status    ReservationStatus @default(ACTIVE)
+  expiresAt DateTime          @map("expires_at")
+  createdAt DateTime          @default(now()) @map("created_at")
+  updatedAt DateTime          @updatedAt @map("updated_at")
+
+  tenant  Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order   Order          @relation(fields: [tenantId, orderId], references: [tenantId, id], onDelete: Cascade)
+  variant ProductVariant @relation(fields: [tenantId, variantId], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([tenantId, status, expiresAt])
+  @@index([tenantId, orderId])
+  @@map("inventory_reservations")
 }

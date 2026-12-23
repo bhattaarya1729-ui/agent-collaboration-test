@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
-  title: Multi-Tenant E-Commerce SaaS API — Stages 1–3
-  version: 0.3.0
+  title: Multi-Tenant E-Commerce SaaS API — Stages 1–4
+  version: 0.4.0
   description: >
     Merchant journey + Stage 2 identity hardening + Stage 3 catalogue depth: categories, variant CRUD + inventory movements, retail/wholesale pricing, search, image metadata, public storefront.
     Auth via HttpOnly `session` cookie. Money is integer paise.
@@ -15,6 +15,9 @@ tags:
   - { name: Products }
   - { name: Categories }
   - { name: Invitations }
+  - { name: Customers }
+  - { name: Commerce }
+  - { name: Orders }
   - { name: Public }
   - { name: Health }
 paths:
@@ -686,6 +689,296 @@ paths:
                   product: { $ref: '#/components/schemas/PublicProduct' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/customers:
+    post:
+      tags: [Customers]
+      summary: Create customer (all roles)
+      operationId: createCustomer
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CustomerInput' }
+      responses:
+        '201': { $ref: '#/components/responses/CustomerResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Customers]
+      summary: List customers (status/customerType/search filters)
+      operationId: listCustomers
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PageSize' }
+        - { name: status, in: query, schema: { type: string, enum: [ACTIVE, BLOCKED] } }
+        - { name: customerType, in: query, schema: { type: string, enum: [RETAIL, WHOLESALE] } }
+        - { name: search, in: query, schema: { type: string, minLength: 1, maxLength: 200 } }
+      responses:
+        '200':
+          description: Customer list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [customers, pagination]
+                properties:
+                  customers: { type: array, items: { $ref: '#/components/schemas/Customer' } }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/customers/{id}:
+    get:
+      tags: [Customers]
+      summary: Get customer
+      operationId: getCustomer
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { $ref: '#/components/responses/CustomerResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Customers]
+      summary: Update customer (all roles)
+      operationId: updateCustomer
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateCustomerRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/CustomerResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Customers]
+      summary: Delete customer (OWNER/ADMIN)
+      operationId: deleteCustomer
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/public/stores/{slug}/carts:
+    post:
+      tags: [Commerce]
+      summary: Create guest cart (token returned once, 7-day expiry)
+      operationId: createCart
+      parameters: [{ $ref: '#/components/parameters/Slug' }]
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              properties:
+                customerType: { type: string, enum: [RETAIL, WHOLESALE] }
+                customerId: { type: string, format: uuid }
+      responses:
+        '201':
+          description: Cart + one-time cart token
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [cart, cartToken]
+                properties:
+                  cart: { $ref: '#/components/schemas/Cart' }
+                  cartToken: { type: string, description: 'Send as X-Cart-Token header; stored hashed, returned once' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/public/carts:
+    get:
+      tags: [Commerce]
+      summary: Get cart by X-Cart-Token (prices/totals re-resolved server-side)
+      operationId: getCart
+      parameters: [{ $ref: '#/components/parameters/CartToken' }]
+      responses:
+        '200': { $ref: '#/components/responses/CartResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/public/carts/items:
+    post:
+      tags: [Commerce]
+      summary: Add/merge cart item (pricing rules enforced, client prices rejected)
+      operationId: addCartItem
+      parameters: [{ $ref: '#/components/parameters/CartToken' }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [variantId, quantity]
+              properties:
+                variantId: { type: string, format: uuid }
+                quantity: { type: integer, minimum: 1, maximum: 100000 }
+      responses:
+        '201': { $ref: '#/components/responses/CartResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/public/carts/items/{itemId}:
+    patch:
+      tags: [Commerce]
+      summary: Set cart item quantity
+      operationId: updateCartItem
+      parameters:
+        - { $ref: '#/components/parameters/CartToken' }
+        - { name: itemId, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [quantity]
+              properties:
+                quantity: { type: integer, minimum: 1, maximum: 100000 }
+      responses:
+        '200': { $ref: '#/components/responses/CartResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    delete:
+      tags: [Commerce]
+      summary: Remove cart item
+      operationId: removeCartItem
+      parameters:
+        - { $ref: '#/components/parameters/CartToken' }
+        - { name: itemId, in: path, required: true, schema: { type: string, format: uuid } }
+      responses:
+        '200': { $ref: '#/components/responses/CartResponse' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/checkout:
+    post:
+      tags: [Commerce]
+      summary: Checkout cart to order (COD/MANUAL, reservation, idempotency)
+      operationId: checkout
+      parameters:
+        - { $ref: '#/components/parameters/CartToken' }
+        - name: Idempotency-Key
+          in: header
+          required: false
+          description: Same key + tenant replays the original order (200, trackingToken null)
+          schema: { type: string, minLength: 1, maxLength: 128 }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CheckoutRequest' }
+      responses:
+        '201': { $ref: '#/components/responses/CheckoutResponse' }
+        '200': { $ref: '#/components/responses/CheckoutResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/orders:
+    get:
+      tags: [Orders]
+      summary: List orders (status filter, paginated)
+      operationId: listOrders
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PageSize' }
+        - { name: status, in: query, schema: { type: string, enum: [PENDING_PAYMENT, CONFIRMED, SHIPPED, DELIVERED, CANCELLED] } }
+      responses:
+        '200':
+          description: Order list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [orders, pagination]
+                properties:
+                  orders: { type: array, items: { $ref: '#/components/schemas/Order' } }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/orders/expire-reservations:
+    post:
+      tags: [Orders]
+      summary: Run reservation expiry sweep for own tenant (OWNER/ADMIN)
+      operationId: expireReservations
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: Number of orders expired/cancelled
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [expired]
+                properties: { expired: { type: integer } }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/orders/{id}:
+    get:
+      tags: [Orders]
+      summary: Get order (lazy reservation expiry applied)
+      operationId: getOrder
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      responses:
+        '200': { $ref: '#/components/responses/OrderResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/orders/{id}/status:
+    patch:
+      tags: [Orders]
+      summary: Order status transition (state machine; STAFF confirm/ship only)
+      operationId: transitionOrder
+      security: [{ sessionCookie: [] }]
+      parameters: [{ name: id, in: path, required: true, schema: { type: string, format: uuid } }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              additionalProperties: false
+              required: [status]
+              properties:
+                status: { type: string, enum: [CONFIRMED, SHIPPED, DELIVERED, CANCELLED] }
+      responses:
+        '200': { $ref: '#/components/responses/OrderResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/public/stores/{slug}/orders/{orderNumber}:
+    get:
+      tags: [Public]
+      summary: Public order tracking (unguessable token required)
+      operationId: trackOrder
+      parameters:
+        - { $ref: '#/components/parameters/Slug' }
+        - { name: orderNumber, in: path, required: true, schema: { type: string, pattern: '^ORD-[0-9]{6,}$' } }
+        - { name: token, in: query, required: true, schema: { type: string, minLength: 1, maxLength: 200 } }
+      responses:
+        '200':
+          description: Tracked order (public subset)
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [order]
+                properties: { order: { $ref: '#/components/schemas/PublicOrder' } }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+
 components:
   securitySchemes:
     sessionCookie:
@@ -701,12 +994,51 @@ components:
       name: pageSize
       in: query
       schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    CartToken:
+      name: X-Cart-Token
+      in: header
+      required: true
+      schema: { type: string }
     Slug:
       name: slug
       in: path
       required: true
       schema: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$', minLength: 3, maxLength: 63 }
   responses:
+    CustomerResponse:
+      description: Customer
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [customer]
+            properties: { customer: { $ref: '#/components/schemas/Customer' } }
+    CartResponse:
+      description: Cart with server-resolved prices and totals
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [cart]
+            properties: { cart: { $ref: '#/components/schemas/Cart' } }
+    OrderResponse:
+      description: Order
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [order]
+            properties: { order: { $ref: '#/components/schemas/Order' } }
+    CheckoutResponse:
+      description: Created order (201) or idempotent replay (200, trackingToken null)
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [order, trackingToken]
+            properties:
+              order: { $ref: '#/components/schemas/Order' }
+              trackingToken: { type: string, nullable: true, description: Returned once at creation }
     Ok:
       description: OK
       content:
@@ -915,13 +1247,14 @@ components:
         status: { $ref: '#/components/schemas/StoreStatus' }
     Store:
       type: object
-      required: [id, tenantId, name, slug, description, status, createdAt, updatedAt]
+      required: [id, tenantId, name, slug, description, gstin, status, createdAt, updatedAt]
       properties:
         id: { type: string, format: uuid }
         tenantId: { type: string, format: uuid }
         name: { type: string }
         slug: { type: string }
         description: { type: string, nullable: true }
+        gstin: { type: string, nullable: true, description: 'Merchant GSTIN (Stage 4, format-validated); also present on public store' }
         status: { $ref: '#/components/schemas/StoreStatus' }
         createdAt: { type: string, format: date-time }
         updatedAt: { type: string, format: date-time }
@@ -1074,7 +1407,7 @@ components:
         stock: { type: integer }
     Product:
       type: object
-      required: [id, tenantId, storeId, name, description, sku, pricePaise, compareAtPricePaise, status, categoryId, category, purchaseType, wholesalePricePaise, minOrderQty, variants, images, createdAt, updatedAt]
+      required: [id, tenantId, storeId, name, description, sku, pricePaise, compareAtPricePaise, status, categoryId, category, purchaseType, wholesalePricePaise, minOrderQty, taxRateBps, variants, images, createdAt, updatedAt]
       properties:
         id: { type: string, format: uuid }
         tenantId: { type: string, format: uuid }
@@ -1097,6 +1430,7 @@ components:
         purchaseType: { $ref: '#/components/schemas/PurchaseType' }
         wholesalePricePaise: { type: integer, nullable: true }
         minOrderQty: { type: integer }
+        taxRateBps: { type: integer, minimum: 0, maximum: 10000, description: 'GST rate in basis points, merchant-configured (Stage 4)' }
         variants:
           type: array
           items: { $ref: '#/components/schemas/Variant' }
@@ -1157,3 +1491,174 @@ components:
         status: { type: string, enum: [PENDING, EXPIRED, ACCEPTED, REVOKED] }
         expiresAt: { type: string, format: date-time }
         createdAt: { type: string, format: date-time }
+
+    Gstin:
+      type: string
+      pattern: '^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z][1-9A-Z]Z[0-9A-Z]$'
+      description: Indian GSTIN, format-validated only
+    Customer:
+      type: object
+      required: [id, tenantId, name, email, phone, gstin, customerType, status, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string, format: uuid }
+        name: { type: string }
+        email: { type: string, format: email, nullable: true }
+        phone: { type: string, nullable: true }
+        gstin: { allOf: [{ $ref: '#/components/schemas/Gstin' }], nullable: true }
+        customerType: { type: string, enum: [RETAIL, WHOLESALE] }
+        status: { type: string, enum: [ACTIVE, BLOCKED] }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    CustomerInput:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        email: { type: string, format: email, maxLength: 254, nullable: true }
+        phone: { type: string, minLength: 5, maxLength: 20, nullable: true }
+        gstin: { allOf: [{ $ref: '#/components/schemas/Gstin' }], nullable: true }
+        customerType: { type: string, enum: [RETAIL, WHOLESALE] }
+        status: { type: string, enum: [ACTIVE, BLOCKED] }
+    UpdateCustomerRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        email: { type: string, format: email, maxLength: 254, nullable: true }
+        phone: { type: string, minLength: 5, maxLength: 20, nullable: true }
+        gstin: { allOf: [{ $ref: '#/components/schemas/Gstin' }], nullable: true }
+        customerType: { type: string, enum: [RETAIL, WHOLESALE] }
+        status: { type: string, enum: [ACTIVE, BLOCKED] }
+    Cart:
+      type: object
+      required: [id, storeId, customerId, customerType, status, expiresAt, items, subtotalPaise, taxPaise, totalPaise, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        storeId: { type: string, format: uuid }
+        customerId: { type: string, format: uuid, nullable: true }
+        customerType: { type: string, enum: [RETAIL, WHOLESALE] }
+        status: { type: string, enum: [ACTIVE, CONVERTED, EXPIRED] }
+        expiresAt: { type: string, format: date-time }
+        items: { type: array, items: { $ref: '#/components/schemas/CartItem' } }
+        subtotalPaise: { type: integer }
+        taxPaise: { type: integer }
+        totalPaise: { type: integer }
+        createdAt: { type: string, format: date-time }
+    CartItem:
+      type: object
+      required: [itemId, variantId, productId, productName, variantName, sku, quantity, available, unitPricePaise, purchaseTypeApplied, taxRateBps, lineSubtotalPaise, taxPaise, lineTotalPaise]
+      properties:
+        itemId: { type: string, format: uuid }
+        variantId: { type: string, format: uuid }
+        productId: { type: string, format: uuid }
+        productName: { type: string }
+        variantName: { type: string }
+        sku: { type: string }
+        quantity: { type: integer }
+        available: { type: boolean, description: 'false when unpublished or pricing rule no longer holds; null prices, excluded from totals' }
+        unitPricePaise: { type: integer, nullable: true }
+        purchaseTypeApplied: { type: string, enum: [RETAIL, WHOLESALE], nullable: true }
+        taxRateBps: { type: integer }
+        lineSubtotalPaise: { type: integer, nullable: true }
+        taxPaise: { type: integer, nullable: true }
+        lineTotalPaise: { type: integer, nullable: true }
+    CheckoutRequest:
+      type: object
+      additionalProperties: false
+      required: [customer, shippingAddress, paymentMethod]
+      properties:
+        customer:
+          type: object
+          additionalProperties: false
+          required: [name]
+          properties:
+            name: { type: string, minLength: 1, maxLength: 200 }
+            email: { type: string, format: email, maxLength: 254 }
+            phone: { type: string, minLength: 5, maxLength: 20 }
+            gstin: { $ref: '#/components/schemas/Gstin' }
+            customerType: { type: string, enum: [RETAIL, WHOLESALE], description: Must match cart customerType if sent }
+        shippingAddress:
+          type: object
+          additionalProperties: false
+          required: [line1, city, state, pincode]
+          properties:
+            line1: { type: string, minLength: 1, maxLength: 200 }
+            line2: { type: string, maxLength: 200 }
+            city: { type: string, minLength: 1, maxLength: 100 }
+            state: { type: string, minLength: 1, maxLength: 100 }
+            pincode: { type: string, pattern: '^[1-9][0-9]{5}$' }
+            country: { type: string, minLength: 2, maxLength: 2, default: IN }
+        paymentMethod: { type: string, enum: [COD, MANUAL], description: Online payment is a later stage }
+    OrderItem:
+      type: object
+      required: [id, productId, variantId, productName, variantName, sku, unitPricePaise, quantity, purchaseTypeApplied, taxRateBps, lineSubtotalPaise, taxPaise, lineTotalPaise]
+      properties:
+        id: { type: string, format: uuid }
+        productId: { type: string, format: uuid, nullable: true }
+        variantId: { type: string, format: uuid, nullable: true }
+        productName: { type: string, description: Snapshot at checkout }
+        variantName: { type: string }
+        sku: { type: string }
+        unitPricePaise: { type: integer }
+        quantity: { type: integer }
+        purchaseTypeApplied: { type: string, enum: [RETAIL, WHOLESALE] }
+        taxRateBps: { type: integer }
+        lineSubtotalPaise: { type: integer }
+        taxPaise: { type: integer }
+        lineTotalPaise: { type: integer }
+    Order:
+      type: object
+      required: [id, tenantId, storeId, customerId, orderNumber, status, paymentMethod, customer, shippingAddress, items, subtotalPaise, taxPaise, totalPaise, reservationExpiresAt, confirmedAt, shippedAt, deliveredAt, cancelledAt, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string, format: uuid }
+        storeId: { type: string, format: uuid }
+        customerId: { type: string, format: uuid, nullable: true }
+        orderNumber: { type: string, example: ORD-000001 }
+        status: { type: string, enum: [PENDING_PAYMENT, CONFIRMED, SHIPPED, DELIVERED, CANCELLED] }
+        paymentMethod: { type: string, enum: [COD, MANUAL] }
+        customer:
+          type: object
+          required: [name, email, phone, gstin]
+          properties:
+            name: { type: string }
+            email: { type: string, nullable: true }
+            phone: { type: string, nullable: true }
+            gstin: { type: string, nullable: true }
+        shippingAddress: { type: object }
+        items: { type: array, items: { $ref: '#/components/schemas/OrderItem' } }
+        subtotalPaise: { type: integer }
+        taxPaise: { type: integer }
+        totalPaise: { type: integer }
+        reservationExpiresAt: { type: string, format: date-time, nullable: true }
+        confirmedAt: { type: string, format: date-time, nullable: true }
+        shippedAt: { type: string, format: date-time, nullable: true }
+        deliveredAt: { type: string, format: date-time, nullable: true }
+        cancelledAt: { type: string, format: date-time, nullable: true }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PublicOrder:
+      type: object
+      required: [orderNumber, status, paymentMethod, store, items, subtotalPaise, taxPaise, totalPaise, createdAt]
+      properties:
+        orderNumber: { type: string }
+        status: { type: string, enum: [PENDING_PAYMENT, CONFIRMED, SHIPPED, DELIVERED, CANCELLED] }
+        paymentMethod: { type: string, enum: [COD, MANUAL] }
+        store:
+          type: object
+          required: [name, slug]
+          properties:
+            name: { type: string }
+            slug: { type: string }
+        items: { type: array, items: { $ref: '#/components/schemas/OrderItem' } }
+        subtotalPaise: { type: integer }
+        taxPaise: { type: integer }
+        totalPaise: { type: integer }
+        createdAt: { type: string, format: date-time }
+        confirmedAt: { type: string, format: date-time, nullable: true }
+        shippedAt: { type: string, format: date-time, nullable: true }
+        deliveredAt: { type: string, format: date-time, nullable: true }
+        cancelledAt: { type: string, format: date-time, nullable: true }

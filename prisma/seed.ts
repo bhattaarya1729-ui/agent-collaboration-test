@@ -28,6 +28,7 @@ async function main(): Promise<void> {
         slug: 'demo-store',
         description: 'Seeded demo storefront.',
         status: 'PUBLISHED',
+        gstin: '09ABCDE1234F1Z5', // demo GSTIN (format-valid only)
       },
     });
     const category = await tx.category.create({
@@ -38,9 +39,9 @@ async function main(): Promise<void> {
         tenantId, storeId: store.id, name: 'Demo Brass Diya', sku: 'DEMO-DIYA-001',
         description: 'Seeded demo product.', pricePaise: 49900n, compareAtPricePaise: 69900n,
         status: 'PUBLISHED', categoryId: category.id, purchaseType: 'BOTH',
-        wholesalePricePaise: 39900n, minOrderQty: 10,
+        wholesalePricePaise: 39900n, minOrderQty: 10, taxRateBps: 1800,
         variants: { create: [{ name: 'Pack of 2', sku: 'DEMO-DIYA-002', pricePaise: 89900n, wholesalePricePaise: 74900n, stock: 50 }] },
-        images: { create: [{ tenantId, url: 'https://example.com/images/demo-diya.jpg', altText: 'Demo brass diya', sortOrder: 0 }] },
+        images: { create: [{ url: 'https://example.com/images/demo-diya.jpg', altText: 'Demo brass diya', sortOrder: 0 }] },
       },
       include: { variants: true },
     });
@@ -49,6 +50,12 @@ async function main(): Promise<void> {
         data: { tenantId, variantId: v.id, delta: v.stock, reason: 'INITIAL', createdById: userId },
       });
     }
+    await tx.customer.create({
+      data: {
+        tenantId, name: 'Demo Wholesale Customer', email: 'wholesale@example.com',
+        customerType: 'WHOLESALE', gstin: '09ABCDE1234F1Z5',
+      },
+    });
     await tx.product.create({
       data: {
         tenantId, storeId: store.id, name: 'Demo Draft Product', sku: 'DEMO-DRAFT-001',

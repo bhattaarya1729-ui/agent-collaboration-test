@@ -5,8 +5,9 @@ updates its own section; neither edits the other's.
 
 ## Agent 2 — Backend, Database & Infrastructure
 
-- **Current task:** Stage 3 catalogue depth complete locally on `backend-dev`
-  (awaiting push/PR by Aarya's process); next backend stage not yet assigned.
+- **Current task:** Stage 4 commerce complete locally on `backend-dev`
+  (awaiting push/PR by Aarya's process); parallel mode — Agent 1 integrating
+  concurrently, additions only.
 - **Completed work:**
   - Stage 1: auth (Argon2id, opaque hashed sessions), tenant isolation
     (RLS + transaction-local context), stores, product CRUD, public
@@ -20,6 +21,14 @@ updates its own section; neither edits the other's.
     (ILIKE + pg_trgm), product image metadata (https URLs; upload later),
     public categories + category/search filters. Additions only — no
     existing contract field/route changed.
+  - Stage 4: customers, guest carts (hashed token, server price resolution
+    retail/wholesale/min-qty/enquiry rules), checkout → orders with
+    snapshots + per-tenant order numbers + idempotency, inventory
+    reservations (atomic conditional decrement, 30-min expiry, sweep +
+    lazy expiry), order state machine + RBAC, GST fields
+    (`store.gstin`, `product.taxRateBps`, per-line round-half-up),
+    token-based public order tracking. COD/MANUAL only; online payment,
+    customer auth, Redis/BullMQ worker are later stages.
 - **Files modified (Stage 3):** `prisma/schema.prisma`,
   `prisma/migrations/20261223190000_stage3_catalogue/`, `prisma/seed.ts`,
   `src/modules/categories/routes.ts` (new), `src/modules/products/routes.ts`,
@@ -40,12 +49,29 @@ updates its own section; neither edits the other's.
 - **Blockers:** none for backend. Known gaps: Postgres 18 unverified
   (16.16 tested), dev console mailer only, no image upload infra yet,
   no CI yet.
-- **Tests executed:** 53/53 passed, 9/9 files, real PostgreSQL 16.16,
+- **Files modified (Stage 4):** `prisma/schema.prisma`,
+  `prisma/migrations/20261223210000_stage4_commerce/`, `prisma/seed.ts`,
+  `src/modules/customers/routes.ts` + `src/modules/commerce/{routes,pricing}.ts`
+  (new), `src/modules/stores/routes.ts` (gstin), `src/modules/products/routes.ts`
+  (taxRateBps), `src/app.ts`, `tests/stage4-commerce.test.ts` (new),
+  `tests/helpers.ts`, docs (api-contract, openapi v0.4.0/40 paths,
+  database-design, testing-report, this file).
+- **APIs created (Stage 4):** `POST/GET /customers`, `GET/PATCH/DELETE
+  /customers/:id`, `POST /public/stores/:slug/carts`, `GET /public/carts`,
+  `POST /public/carts/items`, `PATCH/DELETE /public/carts/items/:itemId`,
+  `POST /checkout`, `GET /orders`, `GET /orders/:id`,
+  `PATCH /orders/:id/status`, `POST /orders/expire-reservations`,
+  `GET /public/stores/:slug/orders/:orderNumber?token=`.
+- **Dependencies:** Agent 1 confirmation of Stage 3 + Stage 4 contract
+  additions; cart/checkout/order UI against the documented price-resolution
+  algorithm; CA confirmation of GST rates/invoicing before launch; payment
+  provider decision for online payments stage.
+- **Tests executed:** 66/66 passed, 10/10 files, real PostgreSQL 16.16,
   migrations from scratch, app as NOBYPASSRLS role; `tsc --noEmit` clean.
   See [testing-report.md](testing-report.md).
-- **Next tasks (candidates, Aarya to prioritize):** Phase 4 commerce
-  (cart/checkout/orders/inventory reservations), production readiness
-  (CI + Postgres 18 + mail provider), image upload/object storage.
+- **Next tasks (candidates, Aarya to prioritize):** Phase 5 hardening
+  (online payments Razorpay + webhooks, Redis/BullMQ worker for expiry/mail,
+  CI + Postgres 18 + mail provider), image upload/object storage.
 
 ## Agent 1 — Frontend UI/UX Product Lead
 

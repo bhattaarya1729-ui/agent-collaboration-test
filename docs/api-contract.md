@@ -1,4 +1,4 @@
-# API Contract — Stages 1–3 (AGREED, as implemented)
+# API Contract — Stages 1–4 (AGREED, as implemented)
 
 Status: **AGREED, 2026-12-23; Stage 2 identity hardening added 2026-12-23**
 (email verification, password reset, RBAC enforcement, staff invitations,
@@ -6,7 +6,9 @@ slug availability + reserved words; Agent 1 to confirm additions through
 the shared process). **Stage 3 catalogue depth added 2026-12-23** (categories,
 variant full CRUD + inventory movements, retail/wholesale pricing, search,
 product image metadata — additions only, no existing field/route changed;
-Agent 1 to confirm). This document merges Agent 1's
+Agent 1 to confirm). **Stage 4 commerce added 2026-12-23** (customers,
+guest carts, checkout/orders, inventory reservations, GST fields, public
+order tracking — additions only; Agent 1 to confirm). This document merges Agent 1's
 frontend-requirements proposal (2026-12-23, explicitly "PROPOSED, not agreed;
 Agent 2 confirms or amends") with Agent 2's implemented backend. Every Agent 1
 open question and delta is answered explicitly below; the disposition record at
@@ -370,6 +372,122 @@ quantity**, and Stage 3 pricing fields (`purchaseType`,
 `wholesalePricePaise`, `minOrderQty`, variant `wholesalePricePaise`) and
 `images` are included. For `ENQUIRY_ONLY` products the frontend must show an
 enquiry CTA, not a buy price (see pricing section).
+
+## Commerce (Stage 4)
+
+Additions only — no Stage 1–3 route/field changed. Additive fields:
+`store.gstin` (nullable, GSTIN format-validated, settable via store
+create/PATCH) and `product.taxRateBps` (integer 0–10000, default 0; GST
+rate in basis points, 1800 = 18%). Tax config is merchant-set and flexible;
+**no legal rate is hardcoded — merchant/CA must confirm applicable rates,
+place-of-supply and invoice rules before launch.** No customer
+auth/passwords this stage (guest checkout by details). Online payment is a
+later stage: `paymentMethod` is `COD | MANUAL` only.
+
+### Customers (authenticated, own tenant only)
+
+| Method & path | Body / query | Success | Notes |
+|---|---|---|---|
+| `POST /api/v1/customers` | `{ name, email?, phone?, gstin?, customerType?, status? }` | `201 { customer }` | All roles. Email lowercase-normalized, unique per tenant when present → duplicate 409. GSTIN format-validated → 400. `customerType` `RETAIL|WHOLESALE` default `RETAIL`; `status` `ACTIVE|BLOCKED` default `ACTIVE`. |
+| `GET /api/v1/customers` | `?page&pageSize&status&customerType&search` | `200 { customers, pagination }` | Search = substring over name/email/phone. |
+| `GET /api/v1/customers/:id` | — | `200 { customer }` | Other tenant → 404. |
+| `PATCH /api/v1/customers/:id` | any customer field (nullable email/phone/gstin) | `200 { customer }` | All roles. |
+| `DELETE /api/v1/customers/:id` | — | `200 { ok: true }` | OWNER/ADMIN (STAFF → 403). Orders keep snapshots; link nulls. |
+
+### Guest cart (public, published store only)
+
+Cart token: opaque `"<tenantId>.<secret>"`, returned **once** at creation,
+stored hashed, sent as **`X-Cart-Token` header** on every cart/checkout
+call. Cart expires after **7 days** (then 404). `customerType` is declared
+at creation or taken from a linked `customerId` (must belong to the store's
+tenant; BLOCKED → 403). Wholesale prices are already public in catalogue
+payloads; merchant order confirmation is the B2B gate this stage.
+
+| Method & path | Body | Success | Notes |
+|---|---|---|---|
+| `POST /api/v1/public/stores/:slug/carts` | `{ customerType?, customerId? }` | `201 { cart, cartToken }` | Draft/unknown store → 404. Rate-limited. |
+| `GET /api/v1/public/carts` | — (header token) | `200 { cart }` | Prices/totals re-resolved server-side on every read. |
+| `POST /api/v1/public/carts/items` | `{ variantId, quantity }` | `201 { cart }` | Adds/merges line. Draft product / other store → 404. Pricing-rule violation → 400. Client-sent prices rejected (unknown field). |
+| `PATCH /api/v1/public/carts/items/:itemId` | `{ quantity }` | `200 { cart }` | Absolute quantity ≥ 1. |
+| `DELETE /api/v1/public/carts/items/:itemId` | — | `200 { cart }` | |
+
+`cart`: `{ id, storeId, customerId, customerType, status, expiresAt,
+items: [{ itemId, variantId, productId, productName, variantName, sku,
+quantity, available, unitPricePaise, purchaseTypeApplied, taxRateBps,
+lineSubtotalPaise, taxPaise, lineTotalPaise }], subtotalPaise, taxPaise,
+totalPaise, createdAt }`. Lines whose product was unpublished or whose
+pricing rule no longer holds return `available: false` with null prices,
+excluded from totals; checkout rejects them with 400. Cart items reference
+**variants** — products without variants cannot be carted.
+
+**Price resolution algorithm (exact):** variant `pricePaise` is the retail
+unit price. (1) `ENQUIRY_ONLY` → 400, never cartable. (2) `WHOLESALE`
+product + `RETAIL` customer → 400. (3) `WHOLESALE` customer +
+(`WHOLESALE`|`BOTH`) product + `quantity >= minOrderQty` → wholesale unit
+price = variant `wholesalePricePaise` ?? min(product
+`wholesalePricePaise`, variant retail) ?? variant retail;
+`purchaseTypeApplied: "WHOLESALE"`. (4) `WHOLESALE` product below
+`minOrderQty` → 400. (5) Otherwise → retail price, applied `RETAIL`
+(includes `BOTH` below min qty and `RETAIL`-only products for wholesale
+customers). **Tax per line:** `round-half-up(lineSubtotal × taxRateBps /
+10000)` in integer paise; order/cart tax = sum of line taxes; total =
+subtotal + tax.
+
+### Checkout
+
+`POST /api/v1/checkout` (header `X-Cart-Token`; optional
+`Idempotency-Key` header ≤ 128 chars; rate-limited). Body:
+`{ customer: { name, email?, phone?, gstin?, customerType? },
+shippingAddress: { line1, line2?, city, state, pincode (6-digit Indian),
+country? = "IN" }, paymentMethod: "COD" | "MANUAL" }`.
+`customer.customerType`, if sent, must match the cart's (else 400).
+
+- `201 { order, trackingToken }` — order `PENDING_PAYMENT`, per-tenant
+  `orderNumber` `ORD-000001`…, line snapshots (product/variant name, SKU,
+  unit price, applied purchase type, tax rate/amounts frozen at checkout;
+  never rebuilt from the catalogue). Customer record linked (cart customer,
+  else upsert by email, else created). Cart becomes `CONVERTED` (reuse →
+  404). Empty cart → 400; insufficient stock → **409** with nothing
+  reserved.
+- **Inventory:** `stock` is available stock; checkout atomically decrements
+  per line (conditional update — oversell impossible under concurrency)
+  and creates reservations expiring in **30 minutes**
+  (`order.reservationExpiresAt`), `RESERVATION` movements recorded.
+- **Idempotency:** same `Idempotency-Key` + tenant returns the original
+  order with `200` and `trackingToken: null` (token returned once only;
+  only its hash is stored). Stock is deducted once.
+- BLOCKED customer → 403.
+
+### Orders (authenticated, own tenant only)
+
+| Method & path | Body / query | Success | Notes |
+|---|---|---|---|
+| `GET /api/v1/orders` | `?page&pageSize&status` | `200 { orders, pagination }` | Newest first, items included. |
+| `GET /api/v1/orders/:id` | — | `200 { order }` | Other tenant → 404. Lazy reservation expiry applied. |
+| `PATCH /api/v1/orders/:id/status` | `{ status: CONFIRMED|SHIPPED|DELIVERED|CANCELLED }` | `200 { order }` | State machine below; invalid → **409 `INVALID_TRANSITION`**. |
+| `POST /api/v1/orders/expire-reservations` | — | `200 { expired }` | OWNER/ADMIN. Merchant trigger for the expiry sweep (cron-ready job function exists server-side; BullMQ worker later). |
+
+State machine: `PENDING_PAYMENT → CONFIRMED → SHIPPED → DELIVERED`;
+`CANCELLED` from `PENDING_PAYMENT` (reservation released, stock back) or
+`CONFIRMED` (restock). Confirm consumes reservations (`SALE` movements,
+delta 0 — stock was deducted at checkout). **Reservation expiry
+auto-cancels** a still-`PENDING_PAYMENT` order and releases stock (sweep
+endpoint, lazy on read/transition/tracking). RBAC: STAFF read + confirm +
+ship; OWNER/ADMIN additionally deliver + cancel + expiry sweep (STAFF →
+403). `order`: `{ id, tenantId, storeId, customerId, orderNumber, status,
+paymentMethod, customer: { name, email, phone, gstin }, shippingAddress,
+items: [snapshot lines], subtotalPaise, taxPaise, totalPaise,
+reservationExpiresAt, confirmedAt, shippedAt, deliveredAt, cancelledAt,
+createdAt, updatedAt }`.
+
+### Public order tracking
+
+`GET /api/v1/public/stores/:slug/orders/:orderNumber?token=<trackingToken>`
+→ `200 { order }` (status, items snapshot, totals, store name/slug,
+timestamps; no tenant/customer internals). Token-based (unguessable, hashed
+at rest) instead of email lookup to prevent enumeration: wrong/missing
+token → 404/400, order existence is never revealed without the token.
+
 
 ## Health
 

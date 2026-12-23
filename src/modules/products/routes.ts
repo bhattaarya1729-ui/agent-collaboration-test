@@ -10,7 +10,7 @@ const paiseSchema = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 const skuSchema = z.string().trim().min(1).max(64);
 const stockSchema = z.number().int().min(0).max(1_000_000_000);
 const purchaseTypeSchema = z.enum(['RETAIL', 'WHOLESALE', 'BOTH', 'ENQUIRY_ONLY']);
-const movementReasonSchema = z.enum(['INITIAL', 'ADJUSTMENT', 'RESTOCK', 'CORRECTION']);
+const movementReasonSchema = z.enum(['INITIAL', 'ADJUSTMENT', 'RESTOCK', 'CORRECTION']); // RESERVATION/SALE are system-written (Stage 4)
 
 const variantSchema = z.strictObject({
   name: z.string().trim().min(1).max(120),
@@ -31,6 +31,7 @@ const createProductSchema = z.strictObject({
   purchaseType: purchaseTypeSchema.optional(),
   wholesalePricePaise: paiseSchema.nullable().optional(),
   minOrderQty: z.number().int().min(1).max(1_000_000).optional(),
+  taxRateBps: z.number().int().min(0).max(10_000).optional(),
   variants: z.array(variantSchema).max(100).optional(),
 });
 
@@ -46,6 +47,7 @@ const updateProductSchema = z
     purchaseType: purchaseTypeSchema.optional(),
     wholesalePricePaise: paiseSchema.nullable().optional(),
     minOrderQty: z.number().int().min(1).max(1_000_000).optional(),
+    taxRateBps: z.number().int().min(0).max(10_000).optional(),
   })
   .refine((v) => Object.keys(v).length > 0, { message: 'At least one field is required.' });
 
@@ -119,7 +121,7 @@ type ProductRow = {
   id: string; tenantId: string; storeId: string; name: string; description: string | null;
   sku: string; pricePaise: bigint; compareAtPricePaise: bigint | null; status: string;
   categoryId: string | null; purchaseType: string; wholesalePricePaise: bigint | null;
-  minOrderQty: number; createdAt: Date; updatedAt: Date;
+  minOrderQty: number; taxRateBps: number; createdAt: Date; updatedAt: Date;
   variants?: VariantRow[]; images?: ImageRow[];
   category?: { id: string; name: string; slug: string; status: string } | null;
 };
@@ -154,6 +156,7 @@ export const serializeProduct = (p: ProductRow) => ({
   purchaseType: p.purchaseType,
   wholesalePricePaise: p.wholesalePricePaise === null ? null : paise(p.wholesalePricePaise),
   minOrderQty: p.minOrderQty,
+  taxRateBps: p.taxRateBps,
   variants: (p.variants ?? []).map(serializeVariant),
   images: (p.images ?? []).map(serializeImage),
   createdAt: p.createdAt.toISOString(),
@@ -249,6 +252,7 @@ productsRouter.post(
             wholesalePricePaise:
               input.wholesalePricePaise == null ? null : BigInt(input.wholesalePricePaise),
             minOrderQty: input.minOrderQty ?? 1,
+            taxRateBps: input.taxRateBps ?? 0,
             ...(input.variants
               ? {
                   variants: {
@@ -373,6 +377,7 @@ productsRouter.patch(
                 }
               : {}),
             ...(input.minOrderQty !== undefined ? { minOrderQty: input.minOrderQty } : {}),
+            ...(input.taxRateBps !== undefined ? { taxRateBps: input.taxRateBps } : {}),
           },
           include: productInclude,
         });
