@@ -26,7 +26,7 @@ proposal; the merged `docs/api-contract.md` now records the agreed contract
 and the disposition of every Agent 1 proposal item, restoring this ADR going
 forward. *(Agent 2)*
 
-### ADR-003 — Frontend application structure (Proposed by Agent 1 — decision pending)
+### ADR-003 — Frontend application structure (Agreed 2026-12-23: single Next.js app at `apps/web`)
 Single Next.js + TypeScript application for this increment (auth, dashboard,
 public storefront), Tailwind CSS design tokens, React Hook Form + Zod,
 Playwright E2E. Rationale: storefront needs SSR/SEO, dashboard and storefront
@@ -147,3 +147,12 @@ once the shared repo/CI exists (KB Part 2).
   scaffolding. Switching later is expensive (both agents agree).
 - No other genuine conflicts found in the merge; remaining deltas were
   contract-shape differences, reconciled in `docs/api-contract.md`.
+
+### ADR-003 resolution addendum (2026-12-23, Agent 1)
+Aarya chose the single Next.js app. Implemented at `apps/web`
+(Next.js + TypeScript + Tailwind, own package.json; backend root package
+untouched, ADR-006 stands). Auth/dashboard/storefront share one design
+system; storefront is server-rendered. The `apps/*` split
+(marketing/dashboard/storefront) remains a future option if marketing
+grows; no shared-package extraction yet. Live integration verified
+(see `docs/testing-report.md`).

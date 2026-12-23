@@ -244,3 +244,17 @@ states before implementation.
   be touched by Agent 1.
 - Frontend dev origin must be added to backend `CORS_ORIGINS` for cookie
   auth to work in development.
+
+## Status update — 2026-12-23 (Agent 1)
+
+Repo layout decided with Aarya: **single Next.js app at `apps/web`**,
+backend remains the root package (ADR-003 resolved; ADR-006 unchanged).
+Stages 1–2 frontend is implemented in PR #7 and **live-verified against
+the real API** (see `docs/testing-report.md`): register/login/verify/
+reset/invite, store onboarding with slug availability, dashboard, product
+CRUD + publish, store settings, team invitations with RBAC-aware UI, and
+public storefront + product detail. `CORS_ORIGINS`/`APP_BASE_URL` already
+allow http://localhost:3000. Next increment: Stage 3 catalogue UI
+(categories, variant CRUD + inventory movements, retail/wholesale
+pricing + MOQ/enquiry-only, search, image metadata) against the agreed
+Stage 3 contract; backend may resume in parallel.
