@@ -143,55 +143,43 @@ creation on managed providers unverified (search degrades to unindexed
 ILIKE); image binary upload does not exist yet (metadata only, by design);
 frontend integration pending (Agent 1, parallel workstream).
 
-## 2026-12-23 — Agent 1 (frontend): Stages 1–2 UI + live integration
+## Stage 5 hardening (2026-12-23)
 
-Environment: Node v24.22.1, Next.js 16.5, React 19.3, Tailwind CSS 4.3,
-Vitest 5.1, Playwright 1.66 (Chromium headless shell), `apps/web` on
-http://localhost:3000; backend (main, incl. Stage 3) on
-http://localhost:4000 against embedded PostgreSQL 19 (local sandbox only;
-migrations applied with `prisma migrate deploy`, roles per
-`infrastructure/db-roles.sql`, app as `saas_app` NOBYPASSRLS; Prisma engines
-fetched via npmmirror after binaries.prisma.sh ECONNRESET; local
-`AUTH_RATE_LIMIT_MAX` raised for the journey, dev console mailer).
+Real PostgreSQL 16.16, schema dropped/recreated, all 5 migrations applied
+from scratch, app as `saas_app` (NOBYPASSRLS). **81/81 tests passed, 11/11
+files** (66 previous + 15 new in `tests/stage5-hardening.test.ts`),
+`tsc --noEmit` clean. Payments tests inject a **fake provider adapter** —
+no live Razorpay calls.
 
-**Unit/build:** typecheck clean (strict); `npm test` **8/8 passed** (money
-paise↔rupees, error-envelope mapping incl. nested variant fields,
-slug/password/email rules); production build passes, 15 routes.
-Intercepted-API Playwright journey **1/1 passed** (test-only fixtures,
-labelled in spec).
+| Requirement | Result |
+|---|---|
+| Config OWNER save; secrets encrypted at rest (verified in DB + decrypt), never in responses, masked keyId; delete | ✅ |
+| Cross-tenant config isolation (other merchant unconfigured; foreign delete no-op) | ✅ |
+| Crypto roundtrip + GCM tamper detection | ✅ |
+| ONLINE checkout without config → 409, no order | ✅ |
+| Captured webhook → order CONFIRMED + reservation CONSUMED; duplicate event idempotent (1 inbox row) | ✅ |
+| Invalid signature → 400, payload not stored, order unconfirmed | ✅ |
+| Amount mismatch → FLAGGED + AMOUNT_MISMATCH, order NOT confirmed | ✅ |
+| payment.failed → payment FAILED, order PENDING_PAYMENT; guest re-initiation creates new provider order | ✅ |
+| Provider order failure → 502, payment FAILED, order pending | ✅ |
+| Full refund → payment + order REFUNDED; second refund 409 | ✅ |
+| Partial refund PENDING → refund.processed webhook → PARTIALLY_REFUNDED; over-refund 400 | ✅ |
+| Cross-tenant refund → 404 | ✅ |
+| Reservation-expiry job expires + cancels, idempotent; token cleanup deletes dead sessions | ✅ |
+| In-process scheduler runNow + interval start/stop | ✅ |
+| SMTP mailer via nodemailer jsonTransport (no live mail) | ✅ |
 
-**Live journey (`apps/web/e2e/live-journey.spec.ts`, no route
-interception): 1/1 passed, 19 step groups** — register → onboarding;
-slug reserved/invalid/available; store created DRAFT + verification
-banner; draft store public 404; resend + verify via logged mail link;
-session restore, logout, bad-login rejection, login; product create DRAFT
-with variant; edit + publish; store publish → public storefront list +
-detail; dashboard counts; pagination (22 products, page 2) + status
-filter; own-slug availability; invitations create/list/revoke; accept as
-STAFF; STAFF RBAC (no delete/store-settings/team UI; API delete/store
-PATCH/invite/list 403); ADMIN cannot invite (UI notice + API 403);
-tenant isolation (second merchant product GET/PATCH/DELETE 404, empty
-list, slug taken); unpublish → public product 404; delete product;
-forgot/reset via logged link, old password rejected, relogin with new
-password.
-
-**Mismatches found:** no frontend/backend contract mismatches in Stages
-1–2 flows. Test-selector issues in the new live spec were fixed during
-the run (strict-mode locators, token extraction per recipient). One
-docs-merge issue was found and fixed before pushing: the first PR #7 doc
-versions predated Stage 3 and would have reverted Agent 2's Stage 3
-sections; docs were rebased onto current main and Agent 1 sections
-reapplied on top.
-
-**Limitations:** Stage 3 catalogue UI (categories, variant CRUD/inventory,
-wholesale pricing, search, image metadata) is not built yet — next
-increment. Screenshots exist locally (`apps/web/docs/screenshots/`) but
-PNG binaries are not in the snapshot commit. Live run used embedded
-Postgres 19 + console mailer locally; production mail/Postgres versions
-remain Agent 2 caveats above.
+Not covered / honest caveats: **CI workflow unrun** (no GitHub Actions in
+this environment; YAML syntax validated locally, steps mirror local
+commands); **Razorpay live/test account untested** (adapter implements real
+HTTPS calls; only the fake adapter is exercised); **Redis/BullMQ absent**
+(in-process scheduler single-instance only); Postgres 18 still untested
+locally (16.16 — CI service container is the first PG18 run); SMTP against
+a real server untested.
 
 ## Integration status
 
-Stages 1–2 frontend ↔ backend integration **verified live** as above
-(PR #7). Per the shared definition of done, Stages 1–2 merchant journey
-is complete pending PR review/merge; Stage 3 UI is the next increment.
+Frontend ↔ backend integration not yet tested (frontend not scaffolded).
+Per the shared definition of done, Stage 1 features are not "complete" until
+Agent 1 integrates against the real API and the Playwright journeys above
+pass.

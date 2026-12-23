@@ -5,6 +5,7 @@ import { prisma, withTenantTx, type Tx } from '../../lib/db.js';
 import { ApiError, badRequest, conflict, forbidden, notFound } from '../../lib/errors.js';
 import { asyncHandler, pageMeta, paginationSchema, paise, parse, slugSchema } from '../../lib/http.js';
 import { hashToken } from '../auth/tokens.js';
+import { initiatePayment } from '../payments/service.js';
 import { requireAuth } from '../auth/middleware.js';
 import { requireRole } from '../auth/rbac.js';
 import {
@@ -33,8 +34,9 @@ import {
  *
  * Guest identity: cart + tracking tokens are "<tenantId>.<secret>", hashed
  * at rest, returned once. Cart token travels in the X-Cart-Token header.
- * No customer auth this stage; online payment is a later stage
- * (paymentMethod COD | MANUAL only).
+ * No customer auth this stage. ONLINE payment (Stage 5) initiates a
+ * provider order after checkout; confirmation arrives only via signed
+ * webhook (src/modules/payments) — never via browser redirect.
  */
 
 const commerceRateLimit = rateLimit({
@@ -397,7 +399,7 @@ const checkoutSchema = z.strictObject({
     customerType: z.enum(['RETAIL', 'WHOLESALE']).optional(),
   }),
   shippingAddress: addressSchema,
-  paymentMethod: z.enum(['COD', 'MANUAL']),
+  paymentMethod: z.enum(['COD', 'MANUAL', 'ONLINE']),
 });
 
 export const checkoutRouter = Router();
@@ -411,6 +413,16 @@ checkoutRouter.post(
     const idempotencyKey = req.header('idempotency-key');
     if (idempotencyKey !== undefined && (idempotencyKey.length < 1 || idempotencyKey.length > 128)) {
       throw badRequest('Invalid Idempotency-Key header.');
+    }
+
+    if (input.paymentMethod === 'ONLINE') {
+      // Fail before creating an order the guest cannot pay for.
+      const cfg = await withTenantTx(tenantId, (tx) =>
+        tx.merchantPaymentConfig.findFirst({ where: { tenantId }, select: { id: true } }),
+      );
+      if (!cfg) {
+        throw new ApiError(409, 'PAYMENT_NOT_CONFIGURED', 'This store has not configured online payments.');
+      }
     }
 
     const result = await withTenantTx(tenantId, async (tx) => {
@@ -582,8 +594,16 @@ checkoutRouter.post(
       return { order: order as OrderWithItems, trackingToken, replay: false };
     });
 
+    let payment = null;
+    if (input.paymentMethod === 'ONLINE') {
+      // Provider order created AFTER the checkout transaction commits
+      // (no DB locks held across the network call). Confirmation comes
+      // only via signed webhook.
+      payment = await initiatePayment(tenantId, result.order);
+    }
     res.status(result.replay ? 200 : 201).json({
       order: serializeOrder(result.order),
+      ...(payment ? { payment } : {}),
       // Returned once at creation; idempotent replays return null (only the
       // hash is stored, so the token cannot be re-issued).
       trackingToken: result.trackingToken,
@@ -636,6 +656,25 @@ async function expireOrderIfDue(tx: Tx, tenantId: string, orderId: string): Prom
     data: { status: 'CANCELLED', cancelledAt: new Date() },
   });
   return true;
+}
+
+/** Consumes ACTIVE reservations + marks order CONFIRMED (shared by the
+ * merchant transition endpoint and the payment-captured webhook). Caller
+ * must hold the order row lock / run inside the tenant transaction. */
+export async function confirmOrderInTx(tx: Tx, tenantId: string, orderId: string): Promise<void> {
+  const reservations = await tx.inventoryReservation.findMany({
+    where: { tenantId, orderId, status: 'ACTIVE' },
+  });
+  for (const r of reservations) {
+    await tx.inventoryReservation.update({ where: { id: r.id }, data: { status: 'CONSUMED' } });
+    await tx.inventoryMovement.create({
+      data: { tenantId, variantId: r.variantId, delta: 0, reason: 'SALE' },
+    });
+  }
+  await tx.order.update({
+    where: { id: orderId },
+    data: { status: 'CONFIRMED', confirmedAt: new Date() },
+  });
 }
 
 /**
@@ -779,19 +818,7 @@ ordersRouter.patch(
       }
       const now = new Date();
       if (target === 'CONFIRMED') {
-        const reservations = await tx.inventoryReservation.findMany({
-          where: { tenantId, orderId: id, status: 'ACTIVE' },
-        });
-        for (const r of reservations) {
-          await tx.inventoryReservation.update({
-            where: { id: r.id },
-            data: { status: 'CONSUMED' },
-          });
-          // Stock was deducted at reservation; SALE records the conversion.
-          await tx.inventoryMovement.create({
-            data: { tenantId, variantId: r.variantId, delta: 0, reason: 'SALE' },
-          });
-        }
+        await confirmOrderInTx(tx, tenantId, id);
       }
       if (target === 'CANCELLED') {
         if (existing.status === 'PENDING_PAYMENT') {

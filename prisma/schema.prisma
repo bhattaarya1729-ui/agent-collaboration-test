@@ -71,11 +71,38 @@ enum OrderStatus {
   SHIPPED
   DELIVERED
   CANCELLED
+  REFUNDED
 }
 
 enum PaymentMethod {
   COD
   MANUAL
+  ONLINE
+}
+
+enum PaymentProviderType {
+  RAZORPAY
+}
+
+enum PaymentStatus {
+  CREATED
+  CAPTURED
+  FAILED
+  PARTIALLY_REFUNDED
+  REFUNDED
+}
+
+enum RefundStatus {
+  PENDING
+  PROCESSED
+  FAILED
+}
+
+enum WebhookEventStatus {
+  RECEIVED
+  PROCESSED
+  IGNORED
+  FLAGGED
 }
 
 enum AppliedPurchaseType {
@@ -134,6 +161,10 @@ model Tenant {
   orderItems  OrderItem[]
   reservations InventoryReservation[]
   orderCounter OrderCounter?
+  paymentConfig MerchantPaymentConfig?
+  payments     Payment[]
+  refunds      Refund[]
+  webhookEvents PaymentWebhookEvent[]
 
   @@map("tenants")
 }
@@ -472,6 +503,8 @@ model Order {
   customer     Customer?              @relation(fields: [tenantId, customerId], references: [tenantId, id], onDelete: SetNull)
   items        OrderItem[]
   reservations InventoryReservation[]
+  payments     Payment[]
+  refunds      Refund[]
 
   @@unique([tenantId, orderNumber])
   @@unique([tenantId, idempotencyKey])
@@ -531,4 +564,89 @@ model InventoryReservation {
   @@index([tenantId, status, expiresAt])
   @@index([tenantId, orderId])
   @@map("inventory_reservations")
+}
+
+// ── Stage 5 payments (Razorpay, merchant-own accounts) ─────────────────────
+// Secrets are AES-256-GCM encrypted at rest (env master key) and are NEVER
+// returned by any API — masked status only.
+model MerchantPaymentConfig {
+  id                      String              @id @default(uuid()) @db.Uuid
+  tenantId                String              @unique @map("tenant_id") @db.Uuid
+  provider                PaymentProviderType @default(RAZORPAY)
+  keyId                   String              @map("key_id")
+  keySecretEncrypted      String              @map("key_secret_encrypted")
+  webhookSecretEncrypted  String              @map("webhook_secret_encrypted")
+  createdAt               DateTime            @default(now()) @map("created_at")
+  updatedAt               DateTime            @updatedAt @map("updated_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@map("merchant_payment_configs")
+}
+
+model Payment {
+  id                String              @id @default(uuid()) @db.Uuid
+  tenantId          String              @map("tenant_id") @db.Uuid
+  orderId           String              @map("order_id") @db.Uuid
+  provider          PaymentProviderType @default(RAZORPAY)
+  providerOrderId   String?             @unique @map("provider_order_id")
+  providerPaymentId String?             @unique @map("provider_payment_id")
+  amountPaise       BigInt              @map("amount_paise")
+  currency          String              @default("INR")
+  status            PaymentStatus       @default(CREATED)
+  failureReason     String?             @map("failure_reason")
+  capturedAt        DateTime?           @map("captured_at")
+  createdAt         DateTime            @default(now()) @map("created_at")
+  updatedAt         DateTime            @updatedAt @map("updated_at")
+
+  tenant  Tenant   @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order   Order    @relation(fields: [tenantId, orderId], references: [tenantId, id], onDelete: Cascade)
+  refunds Refund[]
+
+  @@unique([tenantId, id])
+  @@index([tenantId, orderId])
+  @@index([tenantId, status])
+  @@map("payments")
+}
+
+model Refund {
+  id               String       @id @default(uuid()) @db.Uuid
+  tenantId         String       @map("tenant_id") @db.Uuid
+  orderId          String       @map("order_id") @db.Uuid
+  paymentId        String       @map("payment_id") @db.Uuid
+  providerRefundId String?      @unique @map("provider_refund_id")
+  amountPaise      BigInt       @map("amount_paise")
+  status           RefundStatus @default(PENDING)
+  reason           String?
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  order   Order   @relation(fields: [tenantId, orderId], references: [tenantId, id], onDelete: Cascade)
+  payment Payment @relation(fields: [tenantId, paymentId], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([tenantId, orderId])
+  @@index([tenantId, paymentId])
+  @@map("refunds")
+}
+
+// Idempotent webhook inbox: (tenant, provider, provider_event_id) unique —
+// a redelivered event is acknowledged without reprocessing.
+model PaymentWebhookEvent {
+  id              String             @id @default(uuid()) @db.Uuid
+  tenantId        String             @map("tenant_id") @db.Uuid
+  provider        PaymentProviderType @default(RAZORPAY)
+  providerEventId String             @map("provider_event_id")
+  eventType       String             @map("event_type")
+  payload         Json
+  status          WebhookEventStatus @default(RECEIVED)
+  processingNote  String?            @map("processing_note")
+  processedAt     DateTime?          @map("processed_at")
+  createdAt       DateTime           @default(now()) @map("created_at")
+
+  tenant Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+
+  @@unique([tenantId, provider, providerEventId])
+  @@index([tenantId, eventType, createdAt])
+  @@map("payment_webhook_events")
 }

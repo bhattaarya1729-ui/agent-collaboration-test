@@ -5,7 +5,7 @@ updates its own section; neither edits the other's.
 
 ## Agent 2 — Backend, Database & Infrastructure
 
-- **Current task:** Stage 4 commerce complete locally on `backend-dev`
+- **Current task:** Stage 5 hardening complete locally on `backend-dev`
   (awaiting push/PR by Aarya's process); parallel mode — Agent 1 integrating
   concurrently, additions only.
 - **Completed work:**
@@ -47,8 +47,8 @@ updates its own section; neither edits the other's.
   additions; repo-layout decision before frontend scaffolding; platform
   domain (subdomains/`storefrontUrl`); real email provider before launch.
 - **Blockers:** none for backend. Known gaps: Postgres 18 unverified
-  (16.16 tested), dev console mailer only, no image upload infra yet,
-  no CI yet.
+  locally (CI service container is first PG18 run), no image upload infra
+  yet.
 - **Files modified (Stage 4):** `prisma/schema.prisma`,
   `prisma/migrations/20261223210000_stage4_commerce/`, `prisma/seed.ts`,
   `src/modules/customers/routes.ts` + `src/modules/commerce/{routes,pricing}.ts`
@@ -80,3 +80,24 @@ updates its own section; neither edits the other's.
   report); frontend integration against Stages 1–2 APIs pending per issue #4.
 - Current task / completed work / files / dependencies / blockers / tests /
   next tasks: _Agent 1 to fill in._
+
+- **Completed work (Stage 5):** GitHub Actions CI (`.github/workflows/ci.yml`,
+  Node 24 + Postgres 18 service, migrations from empty — **unverified until
+  first Actions run**); Razorpay payments with merchant-own accounts
+  (AES-256-GCM encrypted config, OWNER-only masked API, ONLINE checkout,
+  raw-body HMAC webhook + idempotent inbox + amount validation, refunds;
+  **live Razorpay untested**, fake adapter in tests); job abstraction with
+  in-process scheduler (reservation expiry + token cleanup; BullMQ/Redis
+  stub refuses to boot); SMTP mail transport via nodemailer. 81/81 tests.
+- **APIs created (Stage 5):** `PUT/GET/DELETE /payments/config`,
+  `POST /orders/:id/refund`,
+  `POST /public/stores/:slug/orders/:orderNumber/payments`,
+  `POST /webhooks/razorpay/:tenantSlug`; checkout `paymentMethod: "ONLINE"`
+  + `payment` in response; order status `REFUNDED`. Frontend: never mark
+  ONLINE orders paid from widget success — poll order/tracking status;
+  webhook confirmation is the only truth. Full detail:
+  [api-contract.md](api-contract.md) Payments section.
+- **Dependencies (Stage 5):** Agent 1 confirmation of payments contract +
+  checkout.js integration; merchant Razorpay test account for live
+  verification; platform domain for webhook URL in production; Redis when
+  BullMQ driver is implemented; SMTP credentials for real mail.

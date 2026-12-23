@@ -439,7 +439,7 @@ subtotal + tax.
 `Idempotency-Key` header ≤ 128 chars; rate-limited). Body:
 `{ customer: { name, email?, phone?, gstin?, customerType? },
 shippingAddress: { line1, line2?, city, state, pincode (6-digit Indian),
-country? = "IN" }, paymentMethod: "COD" | "MANUAL" }`.
+country? = "IN" }, paymentMethod: "COD" | "MANUAL" | "ONLINE" }`.
 `customer.customerType`, if sent, must match the cart's (else 400).
 
 - `201 { order, trackingToken }` — order `PENDING_PAYMENT`, per-tenant
@@ -488,6 +488,47 @@ timestamps; no tenant/customer internals). Token-based (unguessable, hashed
 at rest) instead of email lookup to prevent enumeration: wrong/missing
 token → 404/400, order existence is never revealed without the token.
 
+
+## Payments (Stage 5 — Razorpay, merchant-own accounts)
+
+**Stage 5 added 2026-12-23** (Agent 1 to confirm). Each merchant connects
+their **own** Razorpay account; the platform never holds merchant funds.
+Secrets are AES-256-GCM encrypted at rest and **never returned** by any
+API. Order confirmation for ONLINE orders happens **only** via the signed
+webhook — there is no browser-redirect/callback endpoint, and the frontend
+must not mark an order paid from checkout-widget success alone (poll
+tracking/order status instead).
+
+| Method & path | Body | Success | Notes |
+|---|---|---|---|
+| `PUT /api/v1/payments/config` | `{ provider: "RAZORPAY", keyId, keySecret, webhookSecret }` | `200 { config }` | **OWNER only** (ADMIN/STAFF 403). Upsert. |
+| `GET /api/v1/payments/config` | — | `200 { config }` | OWNER only. `config`: `{ configured: false }` or `{ configured: true, provider, keyIdMasked: "••••5678", webhookPath, updatedAt }`. |
+| `DELETE /api/v1/payments/config` | — | `200 { ok: true }` | OWNER only. |
+| `POST /api/v1/orders/:id/refund` | `{ amountPaise?, reason? }` | `201 { refund }` | OWNER/ADMIN. Default = full remaining. Over-refund → 400; no captured payment → 409; cross-tenant → 404. |
+| `POST /api/v1/public/stores/:slug/orders/:orderNumber/payments` | `{ token }` (tracking token) | `201 { payment }` | Guest re-initiation after a failed payment. Wrong token → 404. |
+| `POST /api/v1/webhooks/razorpay/:tenantSlug` | raw Razorpay event JSON | `200 { received, duplicate, note }` | Server-to-server. Merchant sets this URL + webhook secret in their Razorpay dashboard. |
+
+- **Checkout `paymentMethod: "ONLINE"`:** store must have gateway config
+  (else **409 `PAYMENT_NOT_CONFIGURED`**, no order created). Response adds
+  `payment: { id, status: "CREATED", provider, providerOrderId,
+  amountPaise, currency: "INR", keyId }` — `keyId` is the merchant's
+  public key id for Razorpay Checkout.js. Provider failure → **502
+  `PAYMENT_PROVIDER_ERROR`** (order exists `PENDING_PAYMENT`, payment
+  `FAILED`, guest may re-initiate until reservation expiry).
+- **Webhook:** raw-body HMAC-SHA256 (`X-Razorpay-Signature`) verified
+  against the merchant's webhook secret; invalid → **400
+  `INVALID_SIGNATURE`**, payload not stored. Idempotent inbox keyed by
+  `X-Razorpay-Event-Id` (redelivery → `duplicate: true`, no reprocessing).
+  `payment.captured`/`order.paid`: amount + currency must equal the
+  server-side order total exactly — mismatch is **flagged**
+  (`AMOUNT_MISMATCH`) and the order is **not** confirmed. Match → payment
+  `CAPTURED`, order `CONFIRMED`, reservations consumed.
+  `payment.failed` → payment `FAILED`, order stays `PENDING_PAYMENT`.
+  `refund.processed` → refund/payment/order refund state updated
+  (full refund → order `REFUNDED`, new terminal status).
+- **Refund:** `refund`: `{ id, orderId, paymentId, providerRefundId,
+  amountPaise, status: PENDING|PROCESSED|FAILED, reason, createdAt }`.
+  Provider `pending` refunds settle via webhook.
 
 ## Health
 

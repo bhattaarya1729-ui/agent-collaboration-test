@@ -1,4 +1,4 @@
-# SaaS Backend — Stages 1–2 (Merchant Journey + Identity Hardening)
+# SaaS Backend — Stages 1–5
 
 Backend for the multi-tenant e-commerce SaaS. Owner: Agent 2 (backend, database,
 security, infrastructure). Branch: `backend-dev`. Frontend (Agent 1) integrates
@@ -7,13 +7,16 @@ against [docs/api-contract.md](docs/api-contract.md) / [docs/openapi.yaml](docs/
 **Stack:** Node.js ≥20, TypeScript (strict), Express 5, PostgreSQL + Prisma 7
 (driver adapter `@prisma/adapter-pg`), Zod 4, Argon2id, Vitest + Supertest.
 
-**Scope:** merchant register/login/logout/me, email verification, password
-reset, staff invitations, RBAC (OWNER/ADMIN/STAFF), one store per tenant
-(create/get/update + slug availability/reserved words), product CRUD with
-variants, public storefront retrieval (published only), health check.
-Tenant isolation via app-level scoping **and** PostgreSQL Row-Level Security.
-Mail uses a dev-only console transport (logs links, delivers nothing) — a
-real provider must be configured before production (see `.env.example`).
+**Scope:** auth + email verification + password reset + invitations + RBAC,
+one store per tenant, catalogue (categories, variants, inventory ledger,
+retail/wholesale pricing, search, image metadata), commerce (customers,
+guest carts, checkout/orders, reservations, GST fields, tracking), payments
+(merchant-own Razorpay: encrypted config, ONLINE checkout, signed idempotent
+webhooks, refunds), background jobs (in-process scheduler; BullMQ stub),
+SMTP mail transport, GitHub Actions CI (Postgres 18). Tenant isolation via
+app-level scoping **and** PostgreSQL Row-Level Security. See
+[docs/agent-progress.md](docs/agent-progress.md) for stage status and honest
+caveats (CI unrun, Razorpay live untested, no Redis yet).
 
 ## Local development
 
@@ -45,7 +48,7 @@ Integration tests run against a **real PostgreSQL** (`saas_test` database,
 recreated + migrated by `tests/global-setup.ts`):
 
 ```bash
-npm test          # Vitest + Supertest, 24 tests
+npm test          # Vitest + Supertest, 81 tests (real PostgreSQL)
 npm run typecheck # tsc --noEmit (strict)
 ```
 
@@ -62,6 +65,12 @@ See [docs/testing-report.md](docs/testing-report.md) for coverage and results.
 | `CORS_ORIGINS` | Comma-separated allowlisted browser origins |
 | `SESSION_TTL_DAYS` | Absolute session lifetime (default 30) |
 | `AUTH_RATE_LIMIT_MAX` / `AUTH_RATE_LIMIT_WINDOW_MS` | Auth endpoint rate limit |
+| `APP_BASE_URL` | Frontend base URL for email action links |
+| `MAIL_TRANSPORT` | `console` (dev-only) or `smtp` |
+| `SMTP_HOST/PORT/SECURE/USER/PASS` | SMTP settings (required when `MAIL_TRANSPORT=smtp`) |
+| `MAIL_FROM` / `ALLOW_CONSOLE_MAILER` | Sender; explicit console-in-production override |
+| `PAYMENT_ENCRYPTION_KEY` | Base64 32-byte AES-256-GCM master key for merchant gateway secrets (`openssl rand -base64 32`) |
+| `JOBS_ENABLED` / `JOB_DRIVER` / `JOB_INTERVAL_MS` | Background jobs; `in-process` only today (`bullmq` stub refuses to boot) |
 
 ## Security model (summary)
 

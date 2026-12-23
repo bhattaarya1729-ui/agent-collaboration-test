@@ -13,6 +13,9 @@ export default defineConfig({
       DIRECT_URL: 'postgresql://saas_migrator:migrator_dev_pw@localhost:5432/saas_test',
       CORS_ORIGINS: 'http://localhost:3000',
       AUTH_RATE_LIMIT_MAX: '1000',
+      // Test-only AES key (32 bytes of 0x07); never used outside tests.
+      PAYMENT_ENCRYPTION_KEY: 'BwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwcHBwc=',
+      JOBS_ENABLED: 'false',
     },
   },
 });

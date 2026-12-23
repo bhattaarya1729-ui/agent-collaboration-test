@@ -14,6 +14,12 @@ import { invitationsRouter } from './modules/invitations/routes.js';
 import { categoriesRouter } from './modules/categories/routes.js';
 import { customersRouter } from './modules/customers/routes.js';
 import { checkoutRouter, ordersRouter, publicCommerceRouter } from './modules/commerce/routes.js';
+import {
+  ordersRefundRouter,
+  paymentsRouter,
+  publicPaymentsRouter,
+  webhooksRouter,
+} from './modules/payments/routes.js';
 
 export function createApp() {
   const app = express();
@@ -33,6 +39,8 @@ export function createApp() {
   // CSRF defence-in-depth alongside SameSite=Lax cookies: state-changing
   // browser requests from a non-allowlisted Origin are rejected.
   app.use((req, res, next) => {
+    // Webhooks are server-to-server, signature-verified; no Origin check.
+    if (req.path.startsWith('/api/v1/webhooks/')) return next();
     const origin = req.header('origin');
     if (origin && !['GET', 'HEAD', 'OPTIONS'].includes(req.method) && !config.corsOrigins.includes(origin)) {
       res.status(403).json({
@@ -43,7 +51,15 @@ export function createApp() {
     }
     next();
   });
-  app.use(express.json({ limit: '256kb' }));
+  app.use(
+    express.json({
+      limit: '256kb',
+      verify: (req, _res, buf) => {
+        // Raw body retained for webhook HMAC verification (never re-serialize).
+        (req as express.Request & { rawBody?: Buffer }).rawBody = Buffer.from(buf);
+      },
+    }),
+  );
   app.use(cookieParser());
 
   app.get(
@@ -62,9 +78,13 @@ export function createApp() {
   v1.use('/invitations', invitationsRouter);
   v1.use('/customers', customersRouter);
   v1.use('/orders', ordersRouter);
+  v1.use('/orders', ordersRefundRouter);
+  v1.use('/payments', paymentsRouter);
+  v1.use('/webhooks', webhooksRouter);
   v1.use('/checkout', checkoutRouter);
   v1.use('/public', publicRouter);
   v1.use('/public', publicCommerceRouter);
+  v1.use('/public', publicPaymentsRouter);
   app.use('/api/v1', v1);
 
   app.use(notFoundHandler);

@@ -125,3 +125,16 @@ CA confirmation required before launch (rates, place of supply, invoicing).
 cron-ready sweep (`releaseExpiredReservations()`) can process each order
 inside its own tenant transaction under RLS. PUBLIC revoked; EXECUTE to
 `saas_app` only. BullMQ worker scheduling is a later stage (no Redis yet).
+
+## Stage 5 payment tables (2026-12-23)
+
+Migration `20261223230000_stage5_payments`. `PaymentMethod` gains `ONLINE`;
+`OrderStatus` gains terminal `REFUNDED`. All tables tenant-owned,
+composite tenant-aware FKs, fail-closed RLS, no public SELECT.
+
+| Table | Notes |
+|---|---|
+| `merchant_payment_configs` | One per tenant. `key_id` plaintext (public identifier); `key_secret_encrypted` / `webhook_secret_encrypted` AES-256-GCM envelope `v1:iv:tag:ciphertext`, master key `PAYMENT_ENCRYPTION_KEY` (base64 32 bytes, boot-validated). Secrets never selected into API responses. |
+| `payments` | Provider order/payment ids unique, `amount_paise > 0` + `currency = 'INR'` CHECKs, status CREATED/CAPTURED/FAILED/PARTIALLY_REFUNDED/REFUNDED, `failure_reason` (e.g. `AMOUNT_MISMATCH`, `PAYMENT_FAILED`). |
+| `refunds` | Provider refund id unique, amount > 0 CHECK, PENDING/PROCESSED/FAILED. Remaining-refundable computed from PENDING+PROCESSED sum inside the refund transaction. |
+| `payment_webhook_events` | Idempotent inbox: unique (tenant, provider, provider_event_id); raw payload JSONB stored **only after** signature verification; status RECEIVED/PROCESSED/IGNORED/FLAGGED + processing note. |

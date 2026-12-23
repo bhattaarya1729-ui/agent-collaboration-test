@@ -112,3 +112,23 @@ export type OrderItem = Prisma.OrderItemModel
  * 
  */
 export type InventoryReservation = Prisma.InventoryReservationModel
+/**
+ * Model MerchantPaymentConfig
+ * 
+ */
+export type MerchantPaymentConfig = Prisma.MerchantPaymentConfigModel
+/**
+ * Model Payment
+ * 
+ */
+export type Payment = Prisma.PaymentModel
+/**
+ * Model Refund
+ * 
+ */
+export type Refund = Prisma.RefundModel
+/**
+ * Model PaymentWebhookEvent
+ * 
+ */
+export type PaymentWebhookEvent = Prisma.PaymentWebhookEventModel
