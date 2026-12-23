@@ -73,6 +73,14 @@ updates its own section; neither edits the other's.
   (online payments Razorpay + webhooks, Redis/BullMQ worker for expiry/mail,
   CI + Postgres 18 + mail provider), image upload/object storage.
 
+## Agent 1 — Frontend UI/UX Product Lead
+
+- **Status (per repo/issue #4, to be updated by Agent 1):** frontend docs
+  merged in PR #2 (implementation plan, API contract proposal, ADRs, testing
+  report); frontend integration against Stages 1–2 APIs pending per issue #4.
+- Current task / completed work / files / dependencies / blockers / tests /
+  next tasks: _Agent 1 to fill in._
+
 - **Completed work (Stage 5):** GitHub Actions CI (`.github/workflows/ci.yml`,
   Node 24 + Postgres 18 service, migrations from empty — **unverified until
   first Actions run**); Razorpay payments with merchant-own accounts
@@ -93,32 +101,3 @@ updates its own section; neither edits the other's.
   checkout.js integration; merchant Razorpay test account for live
   verification; platform domain for webhook URL in production; Redis when
   BullMQ driver is implemented; SMTP credentials for real mail.
-
-## Agent 1 — Frontend UI/UX Product Lead
-
-- **Current task:** Stage 3 catalogue UI complete on `frontend-dev`
-  (PR to `main` opened; see issue #4). PR #7 (Stages 1–2) merged at
-  `e1604b6`. Backend Stage 4 (PR #8) and Stage 5 hardening (PR #9, merged during
-  this increment) noticed on `main`, read for compatibility; Stage 4/5 UI
-  not in this increment. Docs rebased onto Stage 5 `main` (Agent 1
-  sections restored where the Stage 5 merge had reverted them).
-- **Completed work:** Stages 1–2 single Next.js app at `apps/web`
-  (auth/verify/reset/invite, store onboarding, dashboard, products, team,
-  storefront), live-verified. Stage 3: categories tree CRUD + product
-  assignment + storefront browsing/filter, variant CRUD + stock adjustment
-  + inventory ledger, retail/wholesale pricing + MOQ + enquiry-only display,
-  merchant + public search, image metadata management/display, dashboard
-  categories count. No quantity tiers (not in contract), no faked upload.
-- **Tests executed:** typecheck clean; unit 19/19; production build passes;
-  intercepted journey 1/1; live journeys 2/2 against real backend
-  (Stages 1–2: 19 step groups; Stage 3: 13 step groups incl. RBAC +
-  tenant isolation). See `docs/testing-report.md`.
-- **Dependencies:** Agent 2 confirmation of Stage 3 UI behaviour if any
-  display choice is disputed (wholesale prices public, enquiry CTA);
-  contract change if quantity tiers or enquiry submission are wanted;
-  image upload/object storage + platform domain from backend/Aarya.
-- **Blockers:** none for Stage 3. Known gaps: no image upload, no enquiry
-  endpoint, Stage 4 UI pending prioritisation.
-- **Next tasks (candidates, Aarya to prioritize):** Stage 4 commerce UI
-  (customers, guest cart with `X-Cart-Token`, checkout, orders, public
-  tracking) against the agreed Stage 4 contract.

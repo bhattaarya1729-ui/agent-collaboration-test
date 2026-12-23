@@ -26,7 +26,7 @@ proposal; the merged `docs/api-contract.md` now records the agreed contract
 and the disposition of every Agent 1 proposal item, restoring this ADR going
 forward. *(Agent 2)*
 
-### ADR-003 — Frontend application structure (Agreed 2026-12-23: single Next.js app at `apps/web`)
+### ADR-003 — Frontend application structure (Proposed by Agent 1 — decision pending)
 Single Next.js + TypeScript application for this increment (auth, dashboard,
 public storefront), Tailwind CSS design tokens, React Hook Form + Zod,
 Playwright E2E. Rationale: storefront needs SSR/SEO, dashboard and storefront
@@ -176,34 +176,3 @@ run; it is also the first Postgres 18 verification.
   scaffolding. Switching later is expensive (both agents agree).
 - No other genuine conflicts found in the merge; remaining deltas were
   contract-shape differences, reconciled in `docs/api-contract.md`.
-
-### ADR-003 resolution addendum (2026-12-23, Agent 1)
-Aarya chose the single Next.js app. Implemented at `apps/web`
-(Next.js + TypeScript + Tailwind, own package.json; backend root package
-untouched, ADR-006 stands). Auth/dashboard/storefront share one design
-system; storefront is server-rendered. The `apps/*` split
-(marketing/dashboard/storefront) remains a future option if marketing
-grows; no shared-package extraction yet. Live integration verified
-(see `docs/testing-report.md`).
-
-### ADR-022 — Stage 3 catalogue UI decisions (Agent 1, 2026-12-23)
-
-- Category tree is built client-side from the flat `GET /categories` list
-  (`parentId`), as the contract specifies; orphans/cycles surface as roots
-  rather than disappearing, and the parent picker excludes the category's own
-  subtree (backend cycle/depth checks remain authoritative).
-- Pricing display is a pure helper (`apps/web/src/lib/catalogue.ts`):
-  ENQUIRY_ONLY never renders a buy price; WHOLESALE/BOTH render the public
-  wholesale price + `minOrderQty`; variant wholesale overrides product
-  wholesale, with a product-level wholesale capped at a variant's retail to
-  mirror the Stage 4 server price-resolution rule. The backend remains the
-  price source of truth — the frontend never computes totals.
-- No quantity price tiers: the contract has a single wholesale price + MOQ.
-  Inventing tiers in the UI would create a conflicting contract, so tiers
-  are explicitly out of scope until agreed in `docs/api-contract.md`.
-- Product images render with a plain `<img>` (arbitrary merchant https
-  hosts; Next/Image remote-pattern allowlisting would break merchant URLs),
-  `loading="lazy"`, merchant alt text. Upload UI is not faked.
-- Variant/image managers live below the product edit form as separate forms
-  (no nested forms), each mutation re-fetches the product so displayed
-  stock/images are server state, not optimistic guesses.
