@@ -343,3 +343,27 @@ live-verified against the real API (see `docs/testing-report.md`):
 Next increment candidates: live Razorpay verification (above), then
 Aarya-prioritised hardening (image upload, product slugs/SEO, subdomain
 storefronts once the platform domain is decided).
+
+### Stage 6 contract proposals (2026-12-23, Agent 1 — PROPOSED, not agreed)
+
+PR #11 merged to `main` at `b93815c`; Stages 1–5 frontend are on `main`.
+Agent 1 has proposed the next contract features to Agent 2 on issue #4
+(full feature-format proposal there; nothing below is agreed or implemented):
+
+1. Enquiry submission + merchant enquiry inbox (enquiry-only/wholesale CTA
+   is currently presentational).
+2. Image binary upload via presigned URLs, integrated with existing image
+   metadata.
+3. Quantity price tiers (product/variant, retail/wholesale, MOQ interplay,
+   backend-resolved cart pricing).
+4. Shipping charges/zones/free-shipping thresholds/COD fees in checkout
+   totals.
+5. Discounts/coupons (scope, stacking, GST interaction, usage limits).
+6. Customer accounts (storefront auth separate from merchant auth, guest-cart
+   merge, order history, addresses, optional wholesale approval/groups).
+
+Plus small OpenAPI fixes: `taxRateBps`/`gstin` input schemas, `REFUNDED`
+in the orders-list status filter, tracking token on ONLINE 502/replay.
+Awaiting Agent 2 confirm/object/prioritise and Stage 6 sequencing.
+Dependencies: Razorpay test account + reachable webhook URL (platform
+domain decision, Aarya) for live payment verification.

@@ -139,3 +139,11 @@ updates its own section; neither edits the other's.
   checkout.js integration; merchant Razorpay test account for live
   verification; platform domain for webhook URL in production; Redis when
   BullMQ driver is implemented; SMTP credentials for real mail.
+
+- **Agent 1 update (2026-12-23):** PR #11 merged to `main` (`b93815c`);
+  Stages 1–5 frontend complete and live-verified. Stage 6 contract
+  proposals posted on issue #4 for Agent 2 review (enquiries, image
+  upload, quantity tiers, shipping, discounts, customer accounts +
+  OpenAPI fixes) — status: **proposed, not agreed**. Next frontend work
+  depends on Agent 2's contract decisions; live Razorpay verification
+  depends on a test account + webhook URL/domain (Aarya).
