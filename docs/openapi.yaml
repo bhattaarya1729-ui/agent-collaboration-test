@@ -1,0 +1,521 @@
+openapi: 3.1.0
+info:
+  title: Multi-Tenant E-Commerce SaaS API — Stage 1
+  version: 0.1.0
+  description: >
+    Merchant journey slice: auth, store, products, public storefront.
+    Auth via HttpOnly `session` cookie. Money is integer paise.
+    Errors use the envelope { error: { code, message, details }, requestId }.
+servers:
+  - url: http://localhost:4000
+    description: Local development
+tags:
+  - { name: Auth }
+  - { name: Stores }
+  - { name: Products }
+  - { name: Public }
+  - { name: Health }
+paths:
+  /health:
+    get:
+      tags: [Health]
+      summary: Health check (includes database check)
+      operationId: health
+      responses:
+        '200':
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [status, database]
+                properties:
+                  status: { type: string, example: ok }
+                  database: { type: string, example: ok }
+  /api/v1/auth/register:
+    post:
+      tags: [Auth]
+      summary: Register merchant (creates user + tenant + OWNER membership)
+      operationId: register
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/RegisterRequest' }
+      responses:
+        '201': { $ref: '#/components/responses/AuthSuccess' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/auth/login:
+    post:
+      tags: [Auth]
+      summary: Login (rotates session)
+      operationId: login
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/LoginRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/AuthSuccess' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/auth/logout:
+    post:
+      tags: [Auth]
+      summary: Logout (revokes session, idempotent)
+      operationId: logout
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+  /api/v1/auth/me:
+    get:
+      tags: [Auth]
+      summary: Current authenticated user, tenant and role
+      operationId: me
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/AuthSuccess' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/stores:
+    post:
+      tags: [Stores]
+      summary: Create own store (one per tenant in stage 1)
+      operationId: createStore
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateStoreRequest' }
+      responses:
+        '201': { $ref: '#/components/responses/StoreResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/stores/me:
+    get:
+      tags: [Stores]
+      summary: Get own store
+      operationId: getMyStore
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/StoreResponse' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Stores]
+      summary: Update own store
+      operationId: updateMyStore
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateStoreRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/StoreResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+  /api/v1/products:
+    post:
+      tags: [Products]
+      summary: Create product (optional variants)
+      operationId: createProduct
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateProductRequest' }
+      responses:
+        '201': { $ref: '#/components/responses/ProductResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Products]
+      summary: List own products (paginated, newest first)
+      operationId: listProducts
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PageSize' }
+        - name: status
+          in: query
+          schema: { $ref: '#/components/schemas/ProductStatus' }
+      responses:
+        '200': { $ref: '#/components/responses/ProductListResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/products/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    get:
+      tags: [Products]
+      summary: Get own product (other tenant's id returns 404)
+      operationId: getProduct
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/ProductResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+    patch:
+      tags: [Products]
+      summary: Update own product
+      operationId: updateProduct
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/UpdateProductRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/ProductResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    delete:
+      tags: [Products]
+      summary: Delete own product (variants cascade)
+      operationId: deleteProduct
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/public/stores/{slug}:
+    get:
+      tags: [Public]
+      summary: Published store by slug
+      operationId: publicStore
+      parameters: [{ $ref: '#/components/parameters/Slug' }]
+      responses:
+        '200':
+          description: Published store
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [store]
+                properties:
+                  store: { $ref: '#/components/schemas/PublicStore' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/public/stores/{slug}/products:
+    get:
+      tags: [Public]
+      summary: Published products of a published store
+      operationId: publicProducts
+      parameters:
+        - { $ref: '#/components/parameters/Slug' }
+        - { $ref: '#/components/parameters/Page' }
+        - { $ref: '#/components/parameters/PageSize' }
+      responses:
+        '200':
+          description: Product list
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [products, pagination]
+                properties:
+                  products:
+                    type: array
+                    items: { $ref: '#/components/schemas/PublicProduct' }
+                  pagination: { $ref: '#/components/schemas/Pagination' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/public/stores/{slug}/products/{productId}:
+    get:
+      tags: [Public]
+      summary: Published product detail
+      operationId: publicProduct
+      parameters:
+        - { $ref: '#/components/parameters/Slug' }
+        - name: productId
+          in: path
+          required: true
+          schema: { type: string, format: uuid }
+      responses:
+        '200':
+          description: Published product
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [product]
+                properties:
+                  product: { $ref: '#/components/schemas/PublicProduct' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '404': { $ref: '#/components/responses/NotFound' }
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: session
+  parameters:
+    Page:
+      name: page
+      in: query
+      schema: { type: integer, minimum: 1, default: 1 }
+    PageSize:
+      name: pageSize
+      in: query
+      schema: { type: integer, minimum: 1, maximum: 100, default: 20 }
+    Slug:
+      name: slug
+      in: path
+      required: true
+      schema: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$', minLength: 3, maxLength: 63 }
+  responses:
+    Ok:
+      description: OK
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [ok]
+            properties: { ok: { type: boolean, example: true } }
+    AuthSuccess:
+      description: Authenticated identity (session cookie set on register/login)
+      headers:
+        Set-Cookie:
+          description: HttpOnly session cookie (register/login only)
+          schema: { type: string }
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/AuthResponse' }
+    StoreResponse:
+      description: Store
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [store]
+            properties: { store: { $ref: '#/components/schemas/Store' } }
+    ProductResponse:
+      description: Product
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [product]
+            properties: { product: { $ref: '#/components/schemas/Product' } }
+    ProductListResponse:
+      description: Product list
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [products, pagination]
+            properties:
+              products:
+                type: array
+                items: { $ref: '#/components/schemas/Product' }
+              pagination: { $ref: '#/components/schemas/Pagination' }
+    BadRequest:
+      description: Validation error
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    Unauthorized:
+      description: Authentication required / invalid credentials
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    NotFound:
+      description: Not found (also used for cross-tenant access)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    Conflict:
+      description: Conflict (duplicate slug/SKU/email, second store)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    RateLimited:
+      description: Too many auth attempts
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+  schemas:
+    ErrorEnvelope:
+      type: object
+      required: [error, requestId]
+      properties:
+        error:
+          type: object
+          required: [code, message, details]
+          properties:
+            code:
+              type: string
+              enum: [VALIDATION_ERROR, UNAUTHORIZED, FORBIDDEN, NOT_FOUND, CONFLICT, RATE_LIMITED, INTERNAL_ERROR]
+            message: { type: string }
+            details: { nullable: true }
+        requestId: { type: string }
+    Pagination:
+      type: object
+      required: [page, pageSize, total, totalPages]
+      properties:
+        page: { type: integer }
+        pageSize: { type: integer }
+        total: { type: integer }
+        totalPages: { type: integer }
+    RegisterRequest:
+      type: object
+      additionalProperties: false
+      required: [name, email, password, tenantName]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 10, maxLength: 128 }
+        tenantName: { type: string, minLength: 1, maxLength: 120 }
+    LoginRequest:
+      type: object
+      additionalProperties: false
+      required: [email, password]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        password: { type: string, minLength: 1, maxLength: 128 }
+    AuthResponse:
+      type: object
+      required: [user, tenant, role]
+      properties:
+        user:
+          type: object
+          required: [id, email, name, createdAt]
+          properties:
+            id: { type: string, format: uuid }
+            email: { type: string, format: email }
+            name: { type: string }
+            createdAt: { type: string, format: date-time }
+        tenant:
+          nullable: true
+          type: object
+          required: [id, name]
+          properties:
+            id: { type: string, format: uuid }
+            name: { type: string }
+        role:
+          nullable: true
+          type: string
+          enum: [OWNER, ADMIN, STAFF]
+    StoreStatus: { type: string, enum: [DRAFT, PUBLISHED] }
+    ProductStatus: { type: string, enum: [DRAFT, PUBLISHED] }
+    CreateStoreRequest:
+      type: object
+      additionalProperties: false
+      required: [name]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        slug: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$', minLength: 3, maxLength: 63 }
+        description: { type: string, maxLength: 2000 }
+        status: { $ref: '#/components/schemas/StoreStatus' }
+    UpdateStoreRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        slug: { type: string, pattern: '^[a-z0-9]+(?:-[a-z0-9]+)*$', minLength: 3, maxLength: 63 }
+        description: { type: string, maxLength: 2000, nullable: true }
+        status: { $ref: '#/components/schemas/StoreStatus' }
+    Store:
+      type: object
+      required: [id, tenantId, name, slug, description, status, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string, format: uuid }
+        name: { type: string }
+        slug: { type: string }
+        description: { type: string, nullable: true }
+        status: { $ref: '#/components/schemas/StoreStatus' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PublicStore:
+      allOf:
+        - $ref: '#/components/schemas/Store'
+        - type: object
+          properties:
+            tenantId: { not: {} }
+    VariantInput:
+      type: object
+      additionalProperties: false
+      required: [name, sku, pricePaise]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 120 }
+        sku: { type: string, minLength: 1, maxLength: 64 }
+        pricePaise: { type: integer, minimum: 0 }
+        stock: { type: integer, minimum: 0 }
+    CreateProductRequest:
+      type: object
+      additionalProperties: false
+      required: [name, sku, pricePaise]
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        description: { type: string, maxLength: 5000 }
+        sku: { type: string, minLength: 1, maxLength: 64 }
+        pricePaise: { type: integer, minimum: 0, description: Integer paise }
+        compareAtPricePaise: { type: integer, minimum: 0 }
+        status: { $ref: '#/components/schemas/ProductStatus' }
+        variants:
+          type: array
+          maxItems: 100
+          items: { $ref: '#/components/schemas/VariantInput' }
+    UpdateProductRequest:
+      type: object
+      additionalProperties: false
+      minProperties: 1
+      properties:
+        name: { type: string, minLength: 1, maxLength: 200 }
+        description: { type: string, maxLength: 5000, nullable: true }
+        sku: { type: string, minLength: 1, maxLength: 64 }
+        pricePaise: { type: integer, minimum: 0 }
+        compareAtPricePaise: { type: integer, minimum: 0, nullable: true }
+        status: { $ref: '#/components/schemas/ProductStatus' }
+    Variant:
+      type: object
+      required: [id, name, sku, pricePaise, stock]
+      properties:
+        id: { type: string, format: uuid }
+        name: { type: string }
+        sku: { type: string }
+        pricePaise: { type: integer }
+        stock: { type: integer }
+    Product:
+      type: object
+      required: [id, tenantId, storeId, name, description, sku, pricePaise, compareAtPricePaise, status, variants, createdAt, updatedAt]
+      properties:
+        id: { type: string, format: uuid }
+        tenantId: { type: string, format: uuid }
+        storeId: { type: string, format: uuid }
+        name: { type: string }
+        description: { type: string, nullable: true }
+        sku: { type: string }
+        pricePaise: { type: integer }
+        compareAtPricePaise: { type: integer, nullable: true }
+        status: { $ref: '#/components/schemas/ProductStatus' }
+        variants:
+          type: array
+          items: { $ref: '#/components/schemas/Variant' }
+        createdAt: { type: string, format: date-time }
+        updatedAt: { type: string, format: date-time }
+    PublicProduct:
+      allOf:
+        - $ref: '#/components/schemas/Product'
+        - type: object
+          properties:
+            tenantId: { not: {} }
+            storeId: { not: {} }
