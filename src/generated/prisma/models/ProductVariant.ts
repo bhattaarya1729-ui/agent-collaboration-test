@@ -28,11 +28,13 @@ export type AggregateProductVariant = {
 
 export type ProductVariantAvgAggregateOutputType = {
   pricePaise: number | null
+  wholesalePricePaise: number | null
   stock: number | null
 }
 
 export type ProductVariantSumAggregateOutputType = {
   pricePaise: bigint | null
+  wholesalePricePaise: bigint | null
   stock: number | null
 }
 
@@ -43,6 +45,7 @@ export type ProductVariantMinAggregateOutputType = {
   name: string | null
   sku: string | null
   pricePaise: bigint | null
+  wholesalePricePaise: bigint | null
   stock: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -55,6 +58,7 @@ export type ProductVariantMaxAggregateOutputType = {
   name: string | null
   sku: string | null
   pricePaise: bigint | null
+  wholesalePricePaise: bigint | null
   stock: number | null
   createdAt: Date | null
   updatedAt: Date | null
@@ -67,6 +71,7 @@ export type ProductVariantCountAggregateOutputType = {
   name: number
   sku: number
   pricePaise: number
+  wholesalePricePaise: number
   stock: number
   createdAt: number
   updatedAt: number
@@ -76,11 +81,13 @@ export type ProductVariantCountAggregateOutputType = {
 
 export type ProductVariantAvgAggregateInputType = {
   pricePaise?: true
+  wholesalePricePaise?: true
   stock?: true
 }
 
 export type ProductVariantSumAggregateInputType = {
   pricePaise?: true
+  wholesalePricePaise?: true
   stock?: true
 }
 
@@ -91,6 +98,7 @@ export type ProductVariantMinAggregateInputType = {
   name?: true
   sku?: true
   pricePaise?: true
+  wholesalePricePaise?: true
   stock?: true
   createdAt?: true
   updatedAt?: true
@@ -103,6 +111,7 @@ export type ProductVariantMaxAggregateInputType = {
   name?: true
   sku?: true
   pricePaise?: true
+  wholesalePricePaise?: true
   stock?: true
   createdAt?: true
   updatedAt?: true
@@ -115,6 +124,7 @@ export type ProductVariantCountAggregateInputType = {
   name?: true
   sku?: true
   pricePaise?: true
+  wholesalePricePaise?: true
   stock?: true
   createdAt?: true
   updatedAt?: true
@@ -214,6 +224,7 @@ export type ProductVariantGroupByOutputType = {
   name: string
   sku: string
   pricePaise: bigint
+  wholesalePricePaise: bigint | null
   stock: number
   createdAt: Date
   updatedAt: Date
@@ -249,11 +260,13 @@ export type ProductVariantWhereInput = {
   name?: Prisma.StringFilter<"ProductVariant"> | string
   sku?: Prisma.StringFilter<"ProductVariant"> | string
   pricePaise?: Prisma.BigIntFilter<"ProductVariant"> | bigint | number
+  wholesalePricePaise?: Prisma.BigIntNullableFilter<"ProductVariant"> | bigint | number | null
   stock?: Prisma.IntFilter<"ProductVariant"> | number
   createdAt?: Prisma.DateTimeFilter<"ProductVariant"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProductVariant"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
+  movements?: Prisma.InventoryMovementListRelationFilter
 }
 
 export type ProductVariantOrderByWithRelationInput = {
@@ -263,16 +276,19 @@ export type ProductVariantOrderByWithRelationInput = {
   name?: Prisma.SortOrder
   sku?: Prisma.SortOrder
   pricePaise?: Prisma.SortOrder
+  wholesalePricePaise?: Prisma.SortOrderInput | Prisma.SortOrder
   stock?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
   tenant?: Prisma.TenantOrderByWithRelationInput
   product?: Prisma.ProductOrderByWithRelationInput
+  movements?: Prisma.InventoryMovementOrderByRelationAggregateInput
 }
 
 export type ProductVariantWhereUniqueInput = Prisma.AtLeast<{
   id?: string
   tenantId_sku?: Prisma.ProductVariantTenantIdSkuCompoundUniqueInput
+  tenantId_id?: Prisma.ProductVariantTenantIdIdCompoundUniqueInput
   AND?: Prisma.ProductVariantWhereInput | Prisma.ProductVariantWhereInput[]
   OR?: Prisma.ProductVariantWhereInput[]
   NOT?: Prisma.ProductVariantWhereInput | Prisma.ProductVariantWhereInput[]
@@ -281,12 +297,14 @@ export type ProductVariantWhereUniqueInput = Prisma.AtLeast<{
   name?: Prisma.StringFilter<"ProductVariant"> | string
   sku?: Prisma.StringFilter<"ProductVariant"> | string
   pricePaise?: Prisma.BigIntFilter<"ProductVariant"> | bigint | number
+  wholesalePricePaise?: Prisma.BigIntNullableFilter<"ProductVariant"> | bigint | number | null
   stock?: Prisma.IntFilter<"ProductVariant"> | number
   createdAt?: Prisma.DateTimeFilter<"ProductVariant"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProductVariant"> | Date | string
   tenant?: Prisma.XOR<Prisma.TenantScalarRelationFilter, Prisma.TenantWhereInput>
   product?: Prisma.XOR<Prisma.ProductScalarRelationFilter, Prisma.ProductWhereInput>
-}, "id" | "tenantId_sku">
+  movements?: Prisma.InventoryMovementListRelationFilter
+}, "id" | "tenantId_sku" | "tenantId_id">
 
 export type ProductVariantOrderByWithAggregationInput = {
   id?: Prisma.SortOrder
@@ -295,6 +313,7 @@ export type ProductVariantOrderByWithAggregationInput = {
   name?: Prisma.SortOrder
   sku?: Prisma.SortOrder
   pricePaise?: Prisma.SortOrder
+  wholesalePricePaise?: Prisma.SortOrderInput | Prisma.SortOrder
   stock?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -315,6 +334,7 @@ export type ProductVariantScalarWhereWithAggregatesInput = {
   name?: Prisma.StringWithAggregatesFilter<"ProductVariant"> | string
   sku?: Prisma.StringWithAggregatesFilter<"ProductVariant"> | string
   pricePaise?: Prisma.BigIntWithAggregatesFilter<"ProductVariant"> | bigint | number
+  wholesalePricePaise?: Prisma.BigIntNullableWithAggregatesFilter<"ProductVariant"> | bigint | number | null
   stock?: Prisma.IntWithAggregatesFilter<"ProductVariant"> | number
   createdAt?: Prisma.DateTimeWithAggregatesFilter<"ProductVariant"> | Date | string
   updatedAt?: Prisma.DateTimeWithAggregatesFilter<"ProductVariant"> | Date | string
@@ -325,11 +345,13 @@ export type ProductVariantCreateInput = {
   name: string
   sku: string
   pricePaise: bigint | number
+  wholesalePricePaise?: bigint | number | null
   stock?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutVariantsInput
   product: Prisma.ProductCreateNestedOneWithoutVariantsInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutVariantInput
 }
 
 export type ProductVariantUncheckedCreateInput = {
@@ -339,9 +361,11 @@ export type ProductVariantUncheckedCreateInput = {
   name: string
   sku: string
   pricePaise: bigint | number
+  wholesalePricePaise?: bigint | number | null
   stock?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutVariantInput
 }
 
 export type ProductVariantUpdateInput = {
@@ -349,11 +373,13 @@ export type ProductVariantUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.StringFieldUpdateOperationsInput | string
   pricePaise?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  wholesalePricePaise?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutVariantsNestedInput
   product?: Prisma.ProductUpdateOneRequiredWithoutVariantsNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutVariantNestedInput
 }
 
 export type ProductVariantUncheckedUpdateInput = {
@@ -363,9 +389,11 @@ export type ProductVariantUncheckedUpdateInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.StringFieldUpdateOperationsInput | string
   pricePaise?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  wholesalePricePaise?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutVariantNestedInput
 }
 
 export type ProductVariantCreateManyInput = {
@@ -375,6 +403,7 @@ export type ProductVariantCreateManyInput = {
   name: string
   sku: string
   pricePaise: bigint | number
+  wholesalePricePaise?: bigint | number | null
   stock?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -385,6 +414,7 @@ export type ProductVariantUpdateManyMutationInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.StringFieldUpdateOperationsInput | string
   pricePaise?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  wholesalePricePaise?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -397,6 +427,7 @@ export type ProductVariantUncheckedUpdateManyInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.StringFieldUpdateOperationsInput | string
   pricePaise?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  wholesalePricePaise?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -417,6 +448,11 @@ export type ProductVariantTenantIdSkuCompoundUniqueInput = {
   sku: string
 }
 
+export type ProductVariantTenantIdIdCompoundUniqueInput = {
+  tenantId: string
+  id: string
+}
+
 export type ProductVariantCountOrderByAggregateInput = {
   id?: Prisma.SortOrder
   tenantId?: Prisma.SortOrder
@@ -424,6 +460,7 @@ export type ProductVariantCountOrderByAggregateInput = {
   name?: Prisma.SortOrder
   sku?: Prisma.SortOrder
   pricePaise?: Prisma.SortOrder
+  wholesalePricePaise?: Prisma.SortOrder
   stock?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -431,6 +468,7 @@ export type ProductVariantCountOrderByAggregateInput = {
 
 export type ProductVariantAvgOrderByAggregateInput = {
   pricePaise?: Prisma.SortOrder
+  wholesalePricePaise?: Prisma.SortOrder
   stock?: Prisma.SortOrder
 }
 
@@ -441,6 +479,7 @@ export type ProductVariantMaxOrderByAggregateInput = {
   name?: Prisma.SortOrder
   sku?: Prisma.SortOrder
   pricePaise?: Prisma.SortOrder
+  wholesalePricePaise?: Prisma.SortOrder
   stock?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -453,6 +492,7 @@ export type ProductVariantMinOrderByAggregateInput = {
   name?: Prisma.SortOrder
   sku?: Prisma.SortOrder
   pricePaise?: Prisma.SortOrder
+  wholesalePricePaise?: Prisma.SortOrder
   stock?: Prisma.SortOrder
   createdAt?: Prisma.SortOrder
   updatedAt?: Prisma.SortOrder
@@ -460,7 +500,13 @@ export type ProductVariantMinOrderByAggregateInput = {
 
 export type ProductVariantSumOrderByAggregateInput = {
   pricePaise?: Prisma.SortOrder
+  wholesalePricePaise?: Prisma.SortOrder
   stock?: Prisma.SortOrder
+}
+
+export type ProductVariantScalarRelationFilter = {
+  is?: Prisma.ProductVariantWhereInput
+  isNot?: Prisma.ProductVariantWhereInput
 }
 
 export type ProductVariantCreateNestedManyWithoutTenantInput = {
@@ -547,12 +593,18 @@ export type ProductVariantUncheckedUpdateManyWithoutProductNestedInput = {
   deleteMany?: Prisma.ProductVariantScalarWhereInput | Prisma.ProductVariantScalarWhereInput[]
 }
 
-export type IntFieldUpdateOperationsInput = {
-  set?: number
-  increment?: number
-  decrement?: number
-  multiply?: number
-  divide?: number
+export type ProductVariantCreateNestedOneWithoutMovementsInput = {
+  create?: Prisma.XOR<Prisma.ProductVariantCreateWithoutMovementsInput, Prisma.ProductVariantUncheckedCreateWithoutMovementsInput>
+  connectOrCreate?: Prisma.ProductVariantCreateOrConnectWithoutMovementsInput
+  connect?: Prisma.ProductVariantWhereUniqueInput
+}
+
+export type ProductVariantUpdateOneRequiredWithoutMovementsNestedInput = {
+  create?: Prisma.XOR<Prisma.ProductVariantCreateWithoutMovementsInput, Prisma.ProductVariantUncheckedCreateWithoutMovementsInput>
+  connectOrCreate?: Prisma.ProductVariantCreateOrConnectWithoutMovementsInput
+  upsert?: Prisma.ProductVariantUpsertWithoutMovementsInput
+  connect?: Prisma.ProductVariantWhereUniqueInput
+  update?: Prisma.XOR<Prisma.XOR<Prisma.ProductVariantUpdateToOneWithWhereWithoutMovementsInput, Prisma.ProductVariantUpdateWithoutMovementsInput>, Prisma.ProductVariantUncheckedUpdateWithoutMovementsInput>
 }
 
 export type ProductVariantCreateWithoutTenantInput = {
@@ -560,10 +612,12 @@ export type ProductVariantCreateWithoutTenantInput = {
   name: string
   sku: string
   pricePaise: bigint | number
+  wholesalePricePaise?: bigint | number | null
   stock?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   product: Prisma.ProductCreateNestedOneWithoutVariantsInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutVariantInput
 }
 
 export type ProductVariantUncheckedCreateWithoutTenantInput = {
@@ -572,9 +626,11 @@ export type ProductVariantUncheckedCreateWithoutTenantInput = {
   name: string
   sku: string
   pricePaise: bigint | number
+  wholesalePricePaise?: bigint | number | null
   stock?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutVariantInput
 }
 
 export type ProductVariantCreateOrConnectWithoutTenantInput = {
@@ -613,6 +669,7 @@ export type ProductVariantScalarWhereInput = {
   name?: Prisma.StringFilter<"ProductVariant"> | string
   sku?: Prisma.StringFilter<"ProductVariant"> | string
   pricePaise?: Prisma.BigIntFilter<"ProductVariant"> | bigint | number
+  wholesalePricePaise?: Prisma.BigIntNullableFilter<"ProductVariant"> | bigint | number | null
   stock?: Prisma.IntFilter<"ProductVariant"> | number
   createdAt?: Prisma.DateTimeFilter<"ProductVariant"> | Date | string
   updatedAt?: Prisma.DateTimeFilter<"ProductVariant"> | Date | string
@@ -623,10 +680,12 @@ export type ProductVariantCreateWithoutProductInput = {
   name: string
   sku: string
   pricePaise: bigint | number
+  wholesalePricePaise?: bigint | number | null
   stock?: number
   createdAt?: Date | string
   updatedAt?: Date | string
   tenant: Prisma.TenantCreateNestedOneWithoutVariantsInput
+  movements?: Prisma.InventoryMovementCreateNestedManyWithoutVariantInput
 }
 
 export type ProductVariantUncheckedCreateWithoutProductInput = {
@@ -634,9 +693,11 @@ export type ProductVariantUncheckedCreateWithoutProductInput = {
   name: string
   sku: string
   pricePaise: bigint | number
+  wholesalePricePaise?: bigint | number | null
   stock?: number
   createdAt?: Date | string
   updatedAt?: Date | string
+  movements?: Prisma.InventoryMovementUncheckedCreateNestedManyWithoutVariantInput
 }
 
 export type ProductVariantCreateOrConnectWithoutProductInput = {
@@ -665,12 +726,81 @@ export type ProductVariantUpdateManyWithWhereWithoutProductInput = {
   data: Prisma.XOR<Prisma.ProductVariantUpdateManyMutationInput, Prisma.ProductVariantUncheckedUpdateManyWithoutProductInput>
 }
 
+export type ProductVariantCreateWithoutMovementsInput = {
+  id?: string
+  name: string
+  sku: string
+  pricePaise: bigint | number
+  wholesalePricePaise?: bigint | number | null
+  stock?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+  tenant: Prisma.TenantCreateNestedOneWithoutVariantsInput
+  product: Prisma.ProductCreateNestedOneWithoutVariantsInput
+}
+
+export type ProductVariantUncheckedCreateWithoutMovementsInput = {
+  id?: string
+  tenantId: string
+  productId: string
+  name: string
+  sku: string
+  pricePaise: bigint | number
+  wholesalePricePaise?: bigint | number | null
+  stock?: number
+  createdAt?: Date | string
+  updatedAt?: Date | string
+}
+
+export type ProductVariantCreateOrConnectWithoutMovementsInput = {
+  where: Prisma.ProductVariantWhereUniqueInput
+  create: Prisma.XOR<Prisma.ProductVariantCreateWithoutMovementsInput, Prisma.ProductVariantUncheckedCreateWithoutMovementsInput>
+}
+
+export type ProductVariantUpsertWithoutMovementsInput = {
+  update: Prisma.XOR<Prisma.ProductVariantUpdateWithoutMovementsInput, Prisma.ProductVariantUncheckedUpdateWithoutMovementsInput>
+  create: Prisma.XOR<Prisma.ProductVariantCreateWithoutMovementsInput, Prisma.ProductVariantUncheckedCreateWithoutMovementsInput>
+  where?: Prisma.ProductVariantWhereInput
+}
+
+export type ProductVariantUpdateToOneWithWhereWithoutMovementsInput = {
+  where?: Prisma.ProductVariantWhereInput
+  data: Prisma.XOR<Prisma.ProductVariantUpdateWithoutMovementsInput, Prisma.ProductVariantUncheckedUpdateWithoutMovementsInput>
+}
+
+export type ProductVariantUpdateWithoutMovementsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.StringFieldUpdateOperationsInput | string
+  pricePaise?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  wholesalePricePaise?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  stock?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  tenant?: Prisma.TenantUpdateOneRequiredWithoutVariantsNestedInput
+  product?: Prisma.ProductUpdateOneRequiredWithoutVariantsNestedInput
+}
+
+export type ProductVariantUncheckedUpdateWithoutMovementsInput = {
+  id?: Prisma.StringFieldUpdateOperationsInput | string
+  tenantId?: Prisma.StringFieldUpdateOperationsInput | string
+  productId?: Prisma.StringFieldUpdateOperationsInput | string
+  name?: Prisma.StringFieldUpdateOperationsInput | string
+  sku?: Prisma.StringFieldUpdateOperationsInput | string
+  pricePaise?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  wholesalePricePaise?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
+  stock?: Prisma.IntFieldUpdateOperationsInput | number
+  createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+}
+
 export type ProductVariantCreateManyTenantInput = {
   id?: string
   productId: string
   name: string
   sku: string
   pricePaise: bigint | number
+  wholesalePricePaise?: bigint | number | null
   stock?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -681,10 +811,12 @@ export type ProductVariantUpdateWithoutTenantInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.StringFieldUpdateOperationsInput | string
   pricePaise?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  wholesalePricePaise?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   product?: Prisma.ProductUpdateOneRequiredWithoutVariantsNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutVariantNestedInput
 }
 
 export type ProductVariantUncheckedUpdateWithoutTenantInput = {
@@ -693,9 +825,11 @@ export type ProductVariantUncheckedUpdateWithoutTenantInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.StringFieldUpdateOperationsInput | string
   pricePaise?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  wholesalePricePaise?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutVariantNestedInput
 }
 
 export type ProductVariantUncheckedUpdateManyWithoutTenantInput = {
@@ -704,6 +838,7 @@ export type ProductVariantUncheckedUpdateManyWithoutTenantInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.StringFieldUpdateOperationsInput | string
   pricePaise?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  wholesalePricePaise?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
@@ -714,6 +849,7 @@ export type ProductVariantCreateManyProductInput = {
   name: string
   sku: string
   pricePaise: bigint | number
+  wholesalePricePaise?: bigint | number | null
   stock?: number
   createdAt?: Date | string
   updatedAt?: Date | string
@@ -724,10 +860,12 @@ export type ProductVariantUpdateWithoutProductInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.StringFieldUpdateOperationsInput | string
   pricePaise?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  wholesalePricePaise?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   tenant?: Prisma.TenantUpdateOneRequiredWithoutVariantsNestedInput
+  movements?: Prisma.InventoryMovementUpdateManyWithoutVariantNestedInput
 }
 
 export type ProductVariantUncheckedUpdateWithoutProductInput = {
@@ -735,9 +873,11 @@ export type ProductVariantUncheckedUpdateWithoutProductInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.StringFieldUpdateOperationsInput | string
   pricePaise?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  wholesalePricePaise?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
+  movements?: Prisma.InventoryMovementUncheckedUpdateManyWithoutVariantNestedInput
 }
 
 export type ProductVariantUncheckedUpdateManyWithoutProductInput = {
@@ -745,11 +885,41 @@ export type ProductVariantUncheckedUpdateManyWithoutProductInput = {
   name?: Prisma.StringFieldUpdateOperationsInput | string
   sku?: Prisma.StringFieldUpdateOperationsInput | string
   pricePaise?: Prisma.BigIntFieldUpdateOperationsInput | bigint | number
+  wholesalePricePaise?: Prisma.NullableBigIntFieldUpdateOperationsInput | bigint | number | null
   stock?: Prisma.IntFieldUpdateOperationsInput | number
   createdAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
   updatedAt?: Prisma.DateTimeFieldUpdateOperationsInput | Date | string
 }
 
+
+/**
+ * Count Type ProductVariantCountOutputType
+ */
+
+export type ProductVariantCountOutputType = {
+  movements: number
+}
+
+export type ProductVariantCountOutputTypeSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  movements?: boolean | ProductVariantCountOutputTypeCountMovementsArgs
+}
+
+/**
+ * ProductVariantCountOutputType without action
+ */
+export type ProductVariantCountOutputTypeDefaultArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the ProductVariantCountOutputType
+   */
+  select?: Prisma.ProductVariantCountOutputTypeSelect<ExtArgs> | null
+}
+
+/**
+ * ProductVariantCountOutputType without action
+ */
+export type ProductVariantCountOutputTypeCountMovementsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  where?: Prisma.InventoryMovementWhereInput
+}
 
 
 export type ProductVariantSelect<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -759,11 +929,14 @@ export type ProductVariantSelect<ExtArgs extends runtime.Types.Extensions.Intern
   name?: boolean
   sku?: boolean
   pricePaise?: boolean
+  wholesalePricePaise?: boolean
   stock?: boolean
   createdAt?: boolean
   updatedAt?: boolean
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  movements?: boolean | Prisma.ProductVariant$movementsArgs<ExtArgs>
+  _count?: boolean | Prisma.ProductVariantCountOutputTypeDefaultArgs<ExtArgs>
 }, ExtArgs["result"]["productVariant"]>
 
 export type ProductVariantSelectCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetSelect<{
@@ -773,6 +946,7 @@ export type ProductVariantSelectCreateManyAndReturn<ExtArgs extends runtime.Type
   name?: boolean
   sku?: boolean
   pricePaise?: boolean
+  wholesalePricePaise?: boolean
   stock?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -787,6 +961,7 @@ export type ProductVariantSelectUpdateManyAndReturn<ExtArgs extends runtime.Type
   name?: boolean
   sku?: boolean
   pricePaise?: boolean
+  wholesalePricePaise?: boolean
   stock?: boolean
   createdAt?: boolean
   updatedAt?: boolean
@@ -801,15 +976,18 @@ export type ProductVariantSelectScalar = {
   name?: boolean
   sku?: boolean
   pricePaise?: boolean
+  wholesalePricePaise?: boolean
   stock?: boolean
   createdAt?: boolean
   updatedAt?: boolean
 }
 
-export type ProductVariantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "productId" | "name" | "sku" | "pricePaise" | "stock" | "createdAt" | "updatedAt", ExtArgs["result"]["productVariant"]>
+export type ProductVariantOmit<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = runtime.Types.Extensions.GetOmit<"id" | "tenantId" | "productId" | "name" | "sku" | "pricePaise" | "wholesalePricePaise" | "stock" | "createdAt" | "updatedAt", ExtArgs["result"]["productVariant"]>
 export type ProductVariantInclude<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
   product?: boolean | Prisma.ProductDefaultArgs<ExtArgs>
+  movements?: boolean | Prisma.ProductVariant$movementsArgs<ExtArgs>
+  _count?: boolean | Prisma.ProductVariantCountOutputTypeDefaultArgs<ExtArgs>
 }
 export type ProductVariantIncludeCreateManyAndReturn<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
   tenant?: boolean | Prisma.TenantDefaultArgs<ExtArgs>
@@ -825,6 +1003,7 @@ export type $ProductVariantPayload<ExtArgs extends runtime.Types.Extensions.Inte
   objects: {
     tenant: Prisma.$TenantPayload<ExtArgs>
     product: Prisma.$ProductPayload<ExtArgs>
+    movements: Prisma.$InventoryMovementPayload<ExtArgs>[]
   }
   scalars: runtime.Types.Extensions.GetPayloadResult<{
     id: string
@@ -833,6 +1012,7 @@ export type $ProductVariantPayload<ExtArgs extends runtime.Types.Extensions.Inte
     name: string
     sku: string
     pricePaise: bigint
+    wholesalePricePaise: bigint | null
     stock: number
     createdAt: Date
     updatedAt: Date
@@ -1232,6 +1412,7 @@ export interface Prisma__ProductVariantClient<T, Null = never, ExtArgs extends r
   readonly [Symbol.toStringTag]: "PrismaPromise"
   tenant<T extends Prisma.TenantDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.TenantDefaultArgs<ExtArgs>>): Prisma.Prisma__TenantClient<runtime.Types.Result.GetResult<Prisma.$TenantPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
   product<T extends Prisma.ProductDefaultArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductDefaultArgs<ExtArgs>>): Prisma.Prisma__ProductClient<runtime.Types.Result.GetResult<Prisma.$ProductPayload<ExtArgs>, T, "findUniqueOrThrow", GlobalOmitOptions> | Null, Null, ExtArgs, GlobalOmitOptions>
+  movements<T extends Prisma.ProductVariant$movementsArgs<ExtArgs> = {}>(args?: Prisma.Subset<T, Prisma.ProductVariant$movementsArgs<ExtArgs>>): Prisma.PrismaPromise<runtime.Types.Result.GetResult<Prisma.$InventoryMovementPayload<ExtArgs>, T, "findMany", GlobalOmitOptions> | Null>
   /**
    * Attaches callbacks for the resolution and/or rejection of the Promise.
    * @param onfulfilled The callback to execute when the Promise is resolved.
@@ -1267,6 +1448,7 @@ export interface ProductVariantFieldRefs {
   readonly name: Prisma.FieldRef<"ProductVariant", 'String'>
   readonly sku: Prisma.FieldRef<"ProductVariant", 'String'>
   readonly pricePaise: Prisma.FieldRef<"ProductVariant", 'BigInt'>
+  readonly wholesalePricePaise: Prisma.FieldRef<"ProductVariant", 'BigInt'>
   readonly stock: Prisma.FieldRef<"ProductVariant", 'Int'>
   readonly createdAt: Prisma.FieldRef<"ProductVariant", 'DateTime'>
   readonly updatedAt: Prisma.FieldRef<"ProductVariant", 'DateTime'>
@@ -1668,6 +1850,30 @@ export type ProductVariantDeleteManyArgs<ExtArgs extends runtime.Types.Extension
    * Limit how many ProductVariants to delete.
    */
   limit?: number
+}
+
+/**
+ * ProductVariant.movements
+ */
+export type ProductVariant$movementsArgs<ExtArgs extends runtime.Types.Extensions.InternalArgs = runtime.Types.Extensions.DefaultArgs> = {
+  /**
+   * Select specific fields to fetch from the InventoryMovement
+   */
+  select?: Prisma.InventoryMovementSelect<ExtArgs> | null
+  /**
+   * Omit specific fields from the InventoryMovement
+   */
+  omit?: Prisma.InventoryMovementOmit<ExtArgs> | null
+  /**
+   * Choose, which related nodes to fetch as well
+   */
+  include?: Prisma.InventoryMovementInclude<ExtArgs> | null
+  where?: Prisma.InventoryMovementWhereInput
+  orderBy?: Prisma.InventoryMovementOrderByWithRelationInput | Prisma.InventoryMovementOrderByWithRelationInput[]
+  cursor?: Prisma.InventoryMovementWhereUniqueInput
+  take?: number
+  skip?: number
+  distinct?: Prisma.InventoryMovementScalarFieldEnum | Prisma.InventoryMovementScalarFieldEnum[]
 }
 
 /**

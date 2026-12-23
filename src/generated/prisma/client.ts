@@ -86,3 +86,18 @@ export type AuthToken = Prisma.AuthTokenModel
  * 
  */
 export type Invitation = Prisma.InvitationModel
+/**
+ * Model Category
+ * 
+ */
+export type Category = Prisma.CategoryModel
+/**
+ * Model ProductImage
+ * 
+ */
+export type ProductImage = Prisma.ProductImageModel
+/**
+ * Model InventoryMovement
+ * 
+ */
+export type InventoryMovement = Prisma.InventoryMovementModel

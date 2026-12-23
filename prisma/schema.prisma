@@ -1,4 +1,4 @@
-// Stage 1+2 schema — merchant journey + identity hardening.
+// Stage 1-3 schema — merchant journey + identity hardening.
 // Money is integer paise (BigInt). Every tenant-owned table carries tenant_id.
 // RLS policies live in the migration SQL (Prisma does not model RLS).
 
@@ -27,6 +27,25 @@ enum ProductStatus {
   PUBLISHED
 }
 
+enum CategoryStatus {
+  DRAFT
+  PUBLISHED
+}
+
+enum PurchaseType {
+  RETAIL
+  WHOLESALE
+  BOTH
+  ENQUIRY_ONLY
+}
+
+enum InventoryMovementReason {
+  INITIAL
+  ADJUSTMENT
+  RESTOCK
+  CORRECTION
+}
+
 enum AuthTokenPurpose {
   EMAIL_VERIFICATION
   PASSWORD_RESET
@@ -45,6 +64,7 @@ model User {
   sessions    Session[]
   authTokens  AuthToken[]
   invitationsSent Invitation[] @relation("InvitationInviter")
+  movements       InventoryMovement[]
 
   @@map("users")
 }
@@ -60,6 +80,9 @@ model Tenant {
   products    Product[]
   variants    ProductVariant[]
   invitations Invitation[]
+  categories  Category[]
+  images      ProductImage[]
+  movements   InventoryMovement[]
 
   @@map("tenants")
 }
@@ -109,17 +132,26 @@ model Product {
   pricePaise            BigInt        @map("price_paise")
   compareAtPricePaise   BigInt?       @map("compare_at_price_paise")
   status                ProductStatus @default(DRAFT)
+  categoryId            String?       @map("category_id") @db.Uuid
+  purchaseType          PurchaseType  @default(BOTH) @map("purchase_type")
+  wholesalePricePaise   BigInt?       @map("wholesale_price_paise")
+  minOrderQty           Int           @default(1) @map("min_order_qty")
   createdAt             DateTime      @default(now()) @map("created_at")
   updatedAt             DateTime      @updatedAt @map("updated_at")
 
   tenant   Tenant           @relation(fields: [tenantId], references: [id], onDelete: Cascade)
   store    Store            @relation(fields: [tenantId, storeId], references: [tenantId, id], onDelete: Cascade)
+  // Composite FK; migration uses ON DELETE SET NULL (category_id) so deleting
+  // a category unassigns products without nulling tenant_id (PG15+ syntax).
+  category Category?        @relation(fields: [tenantId, categoryId], references: [tenantId, id], onDelete: SetNull)
   variants ProductVariant[]
+  images   ProductImage[]
 
   @@unique([tenantId, sku])
   @@unique([tenantId, id])
   @@index([tenantId, status])
   @@index([storeId])
+  @@index([tenantId, categoryId])
   @@map("products")
 }
 
@@ -129,15 +161,18 @@ model ProductVariant {
   productId  String   @map("product_id") @db.Uuid
   name       String
   sku        String
-  pricePaise BigInt   @map("price_paise")
-  stock      Int      @default(0)
+  pricePaise          BigInt  @map("price_paise")
+  wholesalePricePaise BigInt? @map("wholesale_price_paise")
+  stock               Int     @default(0)
   createdAt  DateTime @default(now()) @map("created_at")
   updatedAt  DateTime @updatedAt @map("updated_at")
 
-  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
-  product Product @relation(fields: [tenantId, productId], references: [tenantId, id], onDelete: Cascade)
+  tenant    Tenant              @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product   Product             @relation(fields: [tenantId, productId], references: [tenantId, id], onDelete: Cascade)
+  movements InventoryMovement[]
 
   @@unique([tenantId, sku])
+  @@unique([tenantId, id])
   @@index([tenantId, productId])
   @@map("product_variants")
 }
@@ -201,4 +236,68 @@ model Invitation {
   @@index([tenantId, email])
   @@index([expiresAt])
   @@map("invitations")
+}
+
+// Tenant-owned catalogue category; optional parent (composite tenant-aware
+// self-FK, ON DELETE SET NULL (parent_id) in migration). App enforces max
+// depth 5 and rejects parent cycles.
+model Category {
+  id        String         @id @default(uuid()) @db.Uuid
+  tenantId  String         @map("tenant_id") @db.Uuid
+  name      String
+  slug      String
+  parentId  String?        @map("parent_id") @db.Uuid
+  sortOrder Int            @default(0) @map("sort_order")
+  status    CategoryStatus @default(PUBLISHED)
+  createdAt DateTime       @default(now()) @map("created_at")
+  updatedAt DateTime       @updatedAt @map("updated_at")
+
+  tenant   Tenant     @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  parent   Category?  @relation("CategoryParent", fields: [tenantId, parentId], references: [tenantId, id], onDelete: SetNull)
+  children Category[] @relation("CategoryParent")
+  products Product[]
+
+  @@unique([tenantId, slug])
+  @@unique([tenantId, id])
+  @@index([tenantId, parentId])
+  @@map("categories")
+}
+
+// Product image METADATA only (Stage 3): merchant-supplied https URL.
+// Binary upload / object storage is a later stage; nothing here fakes it.
+model ProductImage {
+  id        String   @id @default(uuid()) @db.Uuid
+  tenantId  String   @map("tenant_id") @db.Uuid
+  productId String   @map("product_id") @db.Uuid
+  url       String
+  altText   String?  @map("alt_text")
+  sortOrder Int      @default(0) @map("sort_order")
+  createdAt DateTime @default(now()) @map("created_at")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  tenant  Tenant  @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [tenantId, productId], references: [tenantId, id], onDelete: Cascade)
+
+  @@index([tenantId, productId, sortOrder])
+  @@map("product_images")
+}
+
+// Append-only stock ledger: one row per stock change (incl. variant
+// creation, reason INITIAL). delta may be negative; resulting stock is
+// never negative (app validation + DB CHECK on product_variants.stock).
+model InventoryMovement {
+  id          String                  @id @default(uuid()) @db.Uuid
+  tenantId    String                  @map("tenant_id") @db.Uuid
+  variantId   String                  @map("variant_id") @db.Uuid
+  delta       Int
+  reason      InventoryMovementReason
+  createdById String?                 @map("created_by_id") @db.Uuid
+  createdAt   DateTime                @default(now()) @map("created_at")
+
+  tenant    Tenant         @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  variant   ProductVariant @relation(fields: [tenantId, variantId], references: [tenantId, id], onDelete: Cascade)
+  createdBy User?          @relation(fields: [createdById], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, variantId, createdAt])
+  @@map("inventory_movements")
 }

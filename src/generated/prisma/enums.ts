@@ -34,6 +34,34 @@ export const ProductStatus = {
 export type ProductStatus = (typeof ProductStatus)[keyof typeof ProductStatus]
 
 
+export const CategoryStatus = {
+  DRAFT: 'DRAFT',
+  PUBLISHED: 'PUBLISHED'
+} as const
+
+export type CategoryStatus = (typeof CategoryStatus)[keyof typeof CategoryStatus]
+
+
+export const PurchaseType = {
+  RETAIL: 'RETAIL',
+  WHOLESALE: 'WHOLESALE',
+  BOTH: 'BOTH',
+  ENQUIRY_ONLY: 'ENQUIRY_ONLY'
+} as const
+
+export type PurchaseType = (typeof PurchaseType)[keyof typeof PurchaseType]
+
+
+export const InventoryMovementReason = {
+  INITIAL: 'INITIAL',
+  ADJUSTMENT: 'ADJUSTMENT',
+  RESTOCK: 'RESTOCK',
+  CORRECTION: 'CORRECTION'
+} as const
+
+export type InventoryMovementReason = (typeof InventoryMovementReason)[keyof typeof InventoryMovementReason]
+
+
 export const AuthTokenPurpose = {
   EMAIL_VERIFICATION: 'EMAIL_VERIFICATION',
   PASSWORD_RESET: 'PASSWORD_RESET'
