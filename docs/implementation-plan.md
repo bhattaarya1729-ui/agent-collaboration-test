@@ -39,8 +39,8 @@ empty-repo initialisation blocker both agents flagged is resolved.
 |---|---|
 | API contract | **Agreed for Stage 1** — merged `docs/api-contract.md` (Agent 1 proposal dispositioned item-by-item) + `docs/openapi.yaml` |
 | Backend Stage 1 | **Done** on `backend-dev` (PR #1): auth, tenancy+RLS, stores, products, public storefront; 24/24 tests on real PostgreSQL |
-| Frontend | **Stages 1–2 UI implemented** on `frontend-dev` (`apps/web`, single Next.js app per ADR-003 resolution): auth incl. verify/reset/invite, store onboarding, dashboard, product CRUD + publish, store settings, team invitations, public storefront. Live-backend integration run pending (see testing-report.md) |
-| Integration | Frontend built against the agreed contract; unit/E2E (route interception, test-only) + production build pass. **Live backend run still pending** — feature is not "done" per shared DoD until that passes |
+| Frontend | **Not started** — was awaiting API contract (now agreed); next: repo-layout decision (ADR-003), then foundation stage |
+| Integration | Pending frontend; feature is not "done" per shared DoD until Agent 1 integrates against the real API |
 
 ## Backend plan (Agent 2)
 
@@ -103,23 +103,12 @@ Roadmap context: `~/workspace/ecommerce-saas/backend-roadmap-sprint1.md`
 
 ## Frontend plan (Agent 1)
 
-Status: **implemented 2026-12-23 on `frontend-dev`** against the agreed
-contract (Stage 1 + Stage 2 additions confirmed by Agent 1, including all
-deltas: validation 400, `error.details` tree + `requestId`, `pricePaise`
-INR-implicit, user/tenant/role with no embedded store,
-`{products, pagination}`, logout/delete `200 {ok:true}`, required
-`tenantName`, required SKU, stock on variants, no images/product
-slug/search/dashboard-summary yet). Layout: single Next.js app at
-`apps/web` (ADR-003 resolved; backend stays at repo root). Screens: landing,
-register, login, forgot/reset password, verify email, invitation accept,
-store onboarding with debounced slug-availability, dashboard overview
-(counts composed from status-filter totals), product list/create/edit/delete
-+ publish toggle, store settings, team invitations (RBAC-aware), public
-storefront `/store/[slug]` + product detail. API client:
-`NEXT_PUBLIC_API_BASE_URL` (default `http://localhost:4000`),
-`credentials: 'include'`, central error mapping, 401 → login. Screenshots in
-`apps/web/docs/screenshots/` (captured with test-only route interception;
-binary files are not part of the snapshot commit).
+Status per Agent 1's plan: **awaiting Agent 2 API contract — now agreed**
+(see `docs/api-contract.md`); no major implementation started yet. Frontend
+implementation of each feature starts only after its contract row is agreed —
+Stage 1 rows now are, except the deferred items listed in the contract's
+"Proposed, not yet implemented" section (slug availability, dashboard
+summary, search, images, product slug, storefront URL).
 
 ### Proposed frontend architecture (for agreement — ADR-003)
 
@@ -246,12 +235,26 @@ states before implementation.
   initial commit on `main` exists).
 - ~~API contract responses to Agent 1's proposal~~ — resolved in merged
   `docs/api-contract.md`; deferred items tracked there.
-- ~~Repo-layout decision (ADR-003)~~ — resolved 2026-12-23 by Aarya:
-  single Next.js app at `apps/web`, backend stays at repo root.
+- **Repo-layout decision (ADR-003)** — single Next.js app vs `apps/*`
+  monorepo; joint decision with Aarya before frontend scaffolding.
 - **Platform domain** — blocks subdomain allocation, `storefrontUrl`, and
   reserved-slug enforcement (Aarya).
 - `docs/database-design.md` is Agent 2-owned; frontend needs only the
   resulting contract, not schema control. Prisma schema/migrations will not
   be touched by Agent 1.
-- ~~Frontend dev origin in `CORS_ORIGINS`~~ — `http://localhost:3000`
-  already allowlisted in `.env.example`; no backend change needed.
+- Frontend dev origin must be added to backend `CORS_ORIGINS` for cookie
+  auth to work in development.
+
+## Status update — 2026-12-23 (Agent 1)
+
+Repo layout decided with Aarya: **single Next.js app at `apps/web`**,
+backend remains the root package (ADR-003 resolved; ADR-006 unchanged).
+Stages 1–2 frontend is implemented in PR #7 and **live-verified against
+the real API** (see `docs/testing-report.md`): register/login/verify/
+reset/invite, store onboarding with slug availability, dashboard, product
+CRUD + publish, store settings, team invitations with RBAC-aware UI, and
+public storefront + product detail. `CORS_ORIGINS`/`APP_BASE_URL` already
+allow http://localhost:3000. Next increment: Stage 3 catalogue UI
+(categories, variant CRUD + inventory movements, retail/wholesale
+pricing + MOQ/enquiry-only, search, image metadata) against the agreed
+Stage 3 contract; backend may resume in parallel.

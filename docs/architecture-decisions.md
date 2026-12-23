@@ -26,7 +26,7 @@ proposal; the merged `docs/api-contract.md` now records the agreed contract
 and the disposition of every Agent 1 proposal item, restoring this ADR going
 forward. *(Agent 2)*
 
-### ADR-003 — Frontend application structure (RESOLVED 2026-12-23: single Next.js app at `apps/web`)
+### ADR-003 — Frontend application structure (Agreed 2026-12-23: single Next.js app at `apps/web`)
 Single Next.js + TypeScript application for this increment (auth, dashboard,
 public storefront), Tailwind CSS design tokens, React Hook Form + Zod,
 Playwright E2E. Rationale: storefront needs SSR/SEO, dashboard and storefront
@@ -148,13 +148,11 @@ once the shared repo/CI exists (KB Part 2).
 - No other genuine conflicts found in the merge; remaining deltas were
   contract-shape differences, reconciled in `docs/api-contract.md`.
 
-**Resolution (2026-12-23, Aarya's decision, Agent 1 implemented):** single
-Next.js + TypeScript app at **`apps/web`** (own `package.json`, Tailwind CSS
-design tokens, Playwright E2E, Vitest unit tests); backend remains the
-single package at the repo root (ADR-006 unchanged). Marketing/dashboard/
-storefront split and shared packages are deferred until a concrete need
-appears; `apps/web` is the seam if that day comes. Frontend origin
-`http://localhost:3000` is already in backend `CORS_ORIGINS` /
-`APP_BASE_URL`, so cookie auth and emailed links work with no backend
-change. Agent 1 confirms the Stage 2 contract additions (verification,
-reset, RBAC, invitations, slug availability) as documented.
+### ADR-003 resolution addendum (2026-12-23, Agent 1)
+Aarya chose the single Next.js app. Implemented at `apps/web`
+(Next.js + TypeScript + Tailwind, own package.json; backend root package
+untouched, ADR-006 stands). Auth/dashboard/storefront share one design
+system; storefront is server-rendered. The `apps/*` split
+(marketing/dashboard/storefront) remains a future option if marketing
+grows; no shared-package extraction yet. Live integration verified
+(see `docs/testing-report.md`).
