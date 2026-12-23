@@ -117,6 +117,26 @@ dropped/recreated + all three migrations applied from scratch).
 | Images: https-only 400, ordering by sortOrder, patch, cross-tenant delete 404 | stage3-catalogue.test.ts | ✅ |
 | Public: published categories only, category filter, draft category/product hidden incl. via search, ENQUIRY_ONLY + wholesale fields exposed, tenantId/categoryId excluded | stage3-catalogue.test.ts | ✅ |
 
+## Stage 4 commerce (2026-12-23)
+
+Real PostgreSQL 16.16, schema dropped/recreated, all 4 migrations applied
+from scratch, app as `saas_app` (NOBYPASSRLS). **66/66 tests passed, 10/10
+files** (53 previous + 13 new in `tests/stage4-commerce.test.ts`),
+`tsc --noEmit` clean.
+
+| Requirement | Result |
+|---|---|
+| Customers CRUD, GSTIN normalize/400, duplicate email 409, multiple null emails, cross-tenant 404, STAFF create ✅ delete 403 | ✅ |
+| Cart pricing: retail vs wholesale (min-qty boundary), variant wholesale override, product fallback, ENQUIRY_ONLY 400, WHOLESALE-only retail 400 + below-min 400, server totals + 18% tax | ✅ |
+| Client-sent price rejected 400; bogus/expired cart token 404; item remove | ✅ |
+| Checkout snapshots + totals + ORD-000001 + reservation movement + stock drop; snapshot survives rename/reprice; tracking token ok/wrong 404; converted cart reuse 404 | ✅ |
+| Idempotency replay: same order, 200, trackingToken null, stock deducted once | ✅ |
+| Oversell concurrency: 3 parallel checkouts for last unit → exactly one 201, two 409, stock 0, one order | ✅ |
+| State machine invalid transitions 409; confirm SALE movement; cancel-from-CONFIRMED restock; happy path to DELIVERED; order numbers increment | ✅ |
+| Cancel-from-PENDING release; expiry sweep releases + auto-cancels, idempotent second run; merchant expire endpoint; cross-tenant order 404/list empty | ✅ |
+| Order RBAC: STAFF confirm/ship ✅, cancel/deliver 403 | ✅ |
+| Tax round-half-up per line (999 paise @ 5% → 50); store GSTIN set/400; product taxRateBps | ✅ |
+
 Not covered / honest caveats: Postgres 18 still untested (16.16; composite
 FK column-list SET NULL needs PG15+, satisfied by both); pg_trgm extension
 creation on managed providers unverified (search degrades to unindexed

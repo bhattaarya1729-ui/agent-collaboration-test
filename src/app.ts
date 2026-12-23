@@ -12,6 +12,8 @@ import { publicRouter } from './modules/public/routes.js';
 import { storesRouter } from './modules/stores/routes.js';
 import { invitationsRouter } from './modules/invitations/routes.js';
 import { categoriesRouter } from './modules/categories/routes.js';
+import { customersRouter } from './modules/customers/routes.js';
+import { checkoutRouter, ordersRouter, publicCommerceRouter } from './modules/commerce/routes.js';
 
 export function createApp() {
   const app = express();
@@ -58,7 +60,11 @@ export function createApp() {
   v1.use('/products', productsRouter);
   v1.use('/categories', categoriesRouter);
   v1.use('/invitations', invitationsRouter);
+  v1.use('/customers', customersRouter);
+  v1.use('/orders', ordersRouter);
+  v1.use('/checkout', checkoutRouter);
   v1.use('/public', publicRouter);
+  v1.use('/public', publicCommerceRouter);
   app.use('/api/v1', v1);
 
   app.use(notFoundHandler);

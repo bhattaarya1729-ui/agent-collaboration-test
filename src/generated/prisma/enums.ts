@@ -56,10 +56,75 @@ export const InventoryMovementReason = {
   INITIAL: 'INITIAL',
   ADJUSTMENT: 'ADJUSTMENT',
   RESTOCK: 'RESTOCK',
-  CORRECTION: 'CORRECTION'
+  CORRECTION: 'CORRECTION',
+  RESERVATION: 'RESERVATION',
+  RESERVATION_RELEASE: 'RESERVATION_RELEASE',
+  SALE: 'SALE'
 } as const
 
 export type InventoryMovementReason = (typeof InventoryMovementReason)[keyof typeof InventoryMovementReason]
+
+
+export const CustomerType = {
+  RETAIL: 'RETAIL',
+  WHOLESALE: 'WHOLESALE'
+} as const
+
+export type CustomerType = (typeof CustomerType)[keyof typeof CustomerType]
+
+
+export const CustomerStatus = {
+  ACTIVE: 'ACTIVE',
+  BLOCKED: 'BLOCKED'
+} as const
+
+export type CustomerStatus = (typeof CustomerStatus)[keyof typeof CustomerStatus]
+
+
+export const CartStatus = {
+  ACTIVE: 'ACTIVE',
+  CONVERTED: 'CONVERTED',
+  EXPIRED: 'EXPIRED'
+} as const
+
+export type CartStatus = (typeof CartStatus)[keyof typeof CartStatus]
+
+
+export const OrderStatus = {
+  PENDING_PAYMENT: 'PENDING_PAYMENT',
+  CONFIRMED: 'CONFIRMED',
+  SHIPPED: 'SHIPPED',
+  DELIVERED: 'DELIVERED',
+  CANCELLED: 'CANCELLED'
+} as const
+
+export type OrderStatus = (typeof OrderStatus)[keyof typeof OrderStatus]
+
+
+export const PaymentMethod = {
+  COD: 'COD',
+  MANUAL: 'MANUAL'
+} as const
+
+export type PaymentMethod = (typeof PaymentMethod)[keyof typeof PaymentMethod]
+
+
+export const AppliedPurchaseType = {
+  RETAIL: 'RETAIL',
+  WHOLESALE: 'WHOLESALE'
+} as const
+
+export type AppliedPurchaseType = (typeof AppliedPurchaseType)[keyof typeof AppliedPurchaseType]
+
+
+export const ReservationStatus = {
+  ACTIVE: 'ACTIVE',
+  CONSUMED: 'CONSUMED',
+  RELEASED: 'RELEASED',
+  EXPIRED: 'EXPIRED'
+} as const
+
+export type ReservationStatus = (typeof ReservationStatus)[keyof typeof ReservationStatus]
 
 
 export const AuthTokenPurpose = {
