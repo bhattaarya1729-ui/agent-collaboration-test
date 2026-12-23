@@ -71,6 +71,31 @@ OpenAPI YAML parses (12 paths).
   frontend integration (Agent 1), production deployment, email flows.
 - Rate-limit test uses a fresh app instance with `AUTH_RATE_LIMIT_MAX=3`.
 
+## 2026-12-23 — Agent 2 (backend): Stage 2 identity hardening test run
+
+Run date: 23 Dec 2026, same environment as Stage 1 (Node v24.22.1,
+PostgreSQL 16.16, Prisma 7.10.1, Vitest 5 + Supertest, app as `saas_app`
+NOBYPASSRLS; test DB dropped/recreated + both migrations applied from
+scratch by global-setup).
+
+**Result: 42/42 tests passed, 8/8 files (24 Stage 1 + 18 new Stage 2).
+`tsc --noEmit` clean (strict).** OpenAPI YAML parses (20 paths).
+
+| Requirement | Tests | Result |
+|---|---|---|
+| Email verification: mail on register, unverified→verified, single-use, expired/garbage generic 400, resend supersedes + generic/no-enumeration, hash-only storage | stage2-identity.test.ts | ✅ |
+| Password reset: generic forgot (no enumeration), reset rehashes + **revokes all sessions** + marks verified, token single-use, expired/weak rejected, old password dead | stage2-identity.test.ts | ✅ |
+| Invitations: lifecycle new user + existing user, name/password required for new, duplicate pending 409, already-member 409, OWNER role 400, expired re-invite, revoked/garbage generic 400 | stage2-rbac-invitations.test.ts | ✅ |
+| Invitation cross-tenant: B list empty, B revoke 404, accept joins only inviting tenant | stage2-rbac-invitations.test.ts | ✅ |
+| RBAC: STAFF read/product create+update ✅, delete/store-write/invitations 403; ADMIN store update/delete/list ✅, invite/revoke 403; unauthenticated 401 | stage2-rbac-invitations.test.ts | ✅ |
+| Slug availability: free/taken (incl. other tenant's DRAFT)/reserved/invalid/own-slug; reserved rejected on create+update; auto-derived reserved → `-store` suffix | stage2-slug.test.ts | ✅ |
+
+Not covered / honest caveats: real email delivery (dev console transport
+only — provider integration untested by definition), Postgres 18 (16.16
+used, as Stage 1), frontend integration of the new flows (Agent 1),
+rate-limit behaviour of the new endpoints beyond sharing the auth limiter
+configuration (limiter itself covered by rate-limit.test.ts).
+
 ## Integration status
 
 Frontend ↔ backend integration not yet tested (frontend not scaffolded).

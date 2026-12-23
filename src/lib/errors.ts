@@ -13,6 +13,8 @@ export class ApiError extends Error {
 
 export const badRequest = (message = 'Invalid request.', details?: unknown) =>
   new ApiError(400, 'VALIDATION_ERROR', message, details);
+export const forbidden = (message = 'You do not have permission to do this.') =>
+  new ApiError(403, 'FORBIDDEN', message);
 export const unauthorized = (message = 'Authentication required.') =>
   new ApiError(401, 'UNAUTHORIZED', message);
 export const notFound = (message = 'Resource not found.') =>

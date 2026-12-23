@@ -10,6 +10,7 @@ import { authRouter } from './modules/auth/routes.js';
 import { productsRouter } from './modules/products/routes.js';
 import { publicRouter } from './modules/public/routes.js';
 import { storesRouter } from './modules/stores/routes.js';
+import { invitationsRouter } from './modules/invitations/routes.js';
 
 export function createApp() {
   const app = express();
@@ -54,6 +55,7 @@ export function createApp() {
   v1.use('/auth', authRouter);
   v1.use('/stores', storesRouter);
   v1.use('/products', productsRouter);
+  v1.use('/invitations', invitationsRouter);
   v1.use('/public', publicRouter);
   app.use('/api/v1', v1);
 

@@ -1,4 +1,4 @@
-# SaaS Backend — Stage 1 (Merchant Journey Slice)
+# SaaS Backend — Stages 1–2 (Merchant Journey + Identity Hardening)
 
 Backend for the multi-tenant e-commerce SaaS. Owner: Agent 2 (backend, database,
 security, infrastructure). Branch: `backend-dev`. Frontend (Agent 1) integrates
@@ -7,10 +7,13 @@ against [docs/api-contract.md](docs/api-contract.md) / [docs/openapi.yaml](docs/
 **Stack:** Node.js ≥20, TypeScript (strict), Express 5, PostgreSQL + Prisma 7
 (driver adapter `@prisma/adapter-pg`), Zod 4, Argon2id, Vitest + Supertest.
 
-**Stage 1 scope:** merchant register/login/logout/me, one store per tenant
-(create/get/update), product CRUD with variants, public storefront retrieval
-(published only), health check. Tenant isolation via app-level scoping **and**
-PostgreSQL Row-Level Security.
+**Scope:** merchant register/login/logout/me, email verification, password
+reset, staff invitations, RBAC (OWNER/ADMIN/STAFF), one store per tenant
+(create/get/update + slug availability/reserved words), product CRUD with
+variants, public storefront retrieval (published only), health check.
+Tenant isolation via app-level scoping **and** PostgreSQL Row-Level Security.
+Mail uses a dev-only console transport (logs links, delivers nothing) — a
+real provider must be configured before production (see `.env.example`).
 
 ## Local development
 

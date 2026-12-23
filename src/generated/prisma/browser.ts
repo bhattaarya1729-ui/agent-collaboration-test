@@ -52,3 +52,13 @@ export type ProductVariant = Prisma.ProductVariantModel
  * 
  */
 export type Session = Prisma.SessionModel
+/**
+ * Model AuthToken
+ * 
+ */
+export type AuthToken = Prisma.AuthTokenModel
+/**
+ * Model Invitation
+ * 
+ */
+export type Invitation = Prisma.InvitationModel

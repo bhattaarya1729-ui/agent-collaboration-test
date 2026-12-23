@@ -12,7 +12,7 @@ const migrator = new pg.Pool({
 
 export async function resetDb(): Promise<void> {
   await migrator.query(
-    'TRUNCATE product_variants, products, stores, tenant_memberships, sessions, tenants, users CASCADE',
+    'TRUNCATE invitations, auth_tokens, product_variants, products, stores, tenant_memberships, sessions, tenants, users CASCADE',
   );
 }
 
@@ -63,4 +63,25 @@ export async function createProduct(
     .send({ name: `Product ${counter}`, sku: `SKU-${counter}`, pricePaise: 10000, status: 'PUBLISHED', ...overrides });
   if (res.status !== 201) throw new Error(`product failed: ${res.status} ${JSON.stringify(res.body)}`);
   return res.body.product as { id: string; sku: string; status: string };
+}
+
+import { sentMail } from '../src/lib/mailer.js';
+
+/** Latest dev-mail message to an address (console transport capture). */
+export function lastMailTo(email: string) {
+  const msgs = sentMail.filter((m) => m.to === email);
+  return msgs[msgs.length - 1];
+}
+
+/** Extracts the ?token= value from a captured dev-mail action link. */
+export function tokenFromMail(email: string): string {
+  const msg = lastMailTo(email);
+  if (!msg) throw new Error(`no mail captured for ${email}`);
+  const match = msg.text.match(/token=([^\s]+)/);
+  if (!match?.[1]) throw new Error(`no token in mail for ${email}: ${msg.text}`);
+  return decodeURIComponent(match[1]);
+}
+
+export function clearMail(): void {
+  sentMail.length = 0;
 }
