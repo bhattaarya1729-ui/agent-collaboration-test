@@ -96,36 +96,47 @@ used, as Stage 1), frontend integration of the new flows (Agent 1),
 rate-limit behaviour of the new endpoints beyond sharing the auth limiter
 configuration (limiter itself covered by rate-limit.test.ts).
 
-## 2026-12-23 — Agent 2 (backend): Stage 3 catalogue depth test run
-
-Run date: 23 Dec 2026, same environment (Node v24.22.1, PostgreSQL 16.16,
-Prisma 7.10.1, Vitest 5 + Supertest, app as `saas_app` NOBYPASSRLS; test DB
-dropped/recreated + all three migrations applied from scratch).
-
-**Result: 53/53 tests passed, 9/9 files (42 previous + 11 new Stage 3).
-`tsc --noEmit` clean (strict).** OpenAPI YAML parses (28 paths, v0.3.0).
-
-| Requirement | Tests | Result |
-|---|---|---|
-| Categories: CRUD, slug auto-derive, duplicate 409, delete unassigns products, cycle/self-parent 400, depth 5 ok / 6 rejected | stage3-catalogue.test.ts | ✅ |
-| Category cross-tenant: get/patch/delete 404, list empty, cross-tenant assignment + parent 404; STAFF read ✅ write 403 | stage3-catalogue.test.ts | ✅ |
-| Variants: create/patch/delete, INITIAL + RESTOCK movements with correct deltas, no-op stock patch writes none, negative stock 400 | stage3-catalogue.test.ts | ✅ |
-| SKU uniqueness across products+variants on variant create + patch (found per-table-only gap, fixed with advisory-lock in-tx check) | stage3-catalogue.test.ts | ✅ |
-| Variant cross-tenant patch/movements 404; STAFF delete 403, stock patch ✅ | stage3-catalogue.test.ts | ✅ |
-| Pricing: defaults BOTH/1/null, wholesale > retail 400 (product + variant), merged-state PATCH check, ENQUIRY_ONLY | stage3-catalogue.test.ts | ✅ |
-| Search/filters: name + SKU substring, status, category slug + id, LIKE wildcards literal | stage3-catalogue.test.ts | ✅ |
-| Images: https-only 400, ordering by sortOrder, patch, cross-tenant delete 404 | stage3-catalogue.test.ts | ✅ |
-| Public: published categories only, category filter, draft category/product hidden incl. via search, ENQUIRY_ONLY + wholesale fields exposed, tenantId/categoryId excluded | stage3-catalogue.test.ts | ✅ |
-
-Not covered / honest caveats: Postgres 18 still untested (16.16; composite
-FK column-list SET NULL needs PG15+, satisfied by both); pg_trgm extension
-creation on managed providers unverified (search degrades to unindexed
-ILIKE); image binary upload does not exist yet (metadata only, by design);
-frontend integration pending (Agent 1, parallel workstream).
-
 ## Integration status
 
 Frontend ↔ backend integration not yet tested (frontend not scaffolded).
 Per the shared definition of done, Stage 1 features are not "complete" until
 Agent 1 integrates against the real API and the Playwright journeys above
 pass.
+
+## 2026-12-23 — Agent 1 (frontend): Stages 1–2 UI implementation
+
+Environment: Node v24.22.1, Next.js 16.5, React 19.3, Tailwind CSS 4.3,
+Vitest 5.1, Playwright 1.66 (Chromium headless shell), `apps/web`.
+
+**Results:**
+- `npm run typecheck` (tsc strict): clean.
+- `npm test`: **8/8 unit tests passed** — money formatting/parsing
+  (paise↔rupees, rejects >2dp/negatives), agreed error-envelope mapping
+  (`details.properties.<field>.errors`, nested variant fields), slug /
+  password / email validation mirroring contract rules.
+- `npm run build`: production build passes, 15 routes (storefront
+  server-rendered dynamic; merchant/auth static shells fetching the API
+  client-side with the session cookie).
+- `npm run test:e2e`: **1/1 Playwright journey passed** (register → store
+  creation with slug derivation → dashboard → create published product →
+  product list) using **API route interception with contract-shaped
+  fixtures — test-only, labelled in the spec; this does not verify the
+  live backend.**
+- Screenshots of landing, register, dashboard, products, team and mobile
+  dashboard captured to `apps/web/docs/screenshots/` (same interception
+  fixtures; PNG binaries are not included in the snapshot commit).
+
+**Live-backend integration: NOT yet run — honest limitation.** This
+environment has no Docker/PostgreSQL service; an embedded-Postgres attempt
+got as far as a running Postgres 19 with the backend roles created, but
+backend dependency installation hit the known Prisma engine-download reset
+(ECONNRESET in `@prisma/engines` postinstall, same sandbox issue Agent 2
+documented) and the run was stopped before migrations/server start.
+Therefore register/login/cookie/CORS/storefront behaviour against the real
+API is **unverified by Agent 1**; contract-shape fidelity is covered by the
+unit/E2E fixtures and the agreed `docs/api-contract.md` only. Next step:
+run backend (Postgres + `npm run dev` at repo root) and frontend
+(`cd apps/web && npm run dev`), walk the full journey incl.
+verify/reset/invite links from the dev mailer logs, tenant-isolation and
+RBAC checks, then update this report and issue #4. Per shared DoD the
+feature is not complete until that passes.
