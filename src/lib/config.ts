@@ -11,11 +11,36 @@ const envSchema = z.object({
   SESSION_TTL_DAYS: z.coerce.number().int().positive().default(30),
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
   AUTH_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(15 * 60 * 1000),
+  // Frontend base URL used to build links in transactional email.
+  APP_BASE_URL: z.url().default('http://localhost:3000'),
+  // Mail transport. Only the dev console transport exists today; a real
+  // provider (SMTP/Resend/etc.) MUST be implemented + configured before
+  // production launch — see src/lib/mailer.ts. Production refuses to boot
+  // on the console transport unless ALLOW_CONSOLE_MAILER=true is set
+  // explicitly (e.g. a staging box with no real users).
+  MAIL_TRANSPORT: z.enum(['console']).default('console'),
+  MAIL_FROM: z.string().min(1).default('no-reply@localhost'),
+  ALLOW_CONSOLE_MAILER: z
+    .enum(['true', 'false'])
+    .default('false')
+    .transform((v) => v === 'true'),
 });
 
 const parsed = envSchema.safeParse(process.env);
 if (!parsed.success) {
   console.error('Invalid environment configuration:', z.treeifyError(parsed.error));
+  process.exit(1);
+}
+
+if (
+  parsed.data.NODE_ENV === 'production' &&
+  parsed.data.MAIL_TRANSPORT === 'console' &&
+  !parsed.data.ALLOW_CONSOLE_MAILER
+) {
+  console.error(
+    'Refusing to start: MAIL_TRANSPORT=console does not deliver email. ' +
+      'Configure a real mail provider, or set ALLOW_CONSOLE_MAILER=true to override explicitly.',
+  );
   process.exit(1);
 }
 

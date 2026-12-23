@@ -4,6 +4,7 @@ import { withTenantTx } from '../../lib/db.js';
 import { conflict, notFound } from '../../lib/errors.js';
 import { asyncHandler, pageMeta, paginationSchema, paise, parse } from '../../lib/http.js';
 import { requireAuth } from '../auth/middleware.js';
+import { requireRole } from '../auth/rbac.js';
 
 const paiseSchema = z.number().int().min(0).max(Number.MAX_SAFE_INTEGER);
 const skuSchema = z.string().trim().min(1).max(64);
@@ -195,6 +196,7 @@ productsRouter.patch(
 
 productsRouter.delete(
   '/:id',
+  requireRole('OWNER', 'ADMIN'),
   asyncHandler(async (req, res) => {
     const { id } = parse(idParamSchema, req.params);
     const { tenantId } = req.auth!;

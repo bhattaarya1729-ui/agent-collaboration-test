@@ -437,10 +437,6 @@ export type SessionUncheckedCreateNestedManyWithoutRotatedFromInput = {
   connect?: Prisma.SessionWhereUniqueInput | Prisma.SessionWhereUniqueInput[]
 }
 
-export type NullableDateTimeFieldUpdateOperationsInput = {
-  set?: Date | string | null
-}
-
 export type SessionUpdateOneWithoutRotatedToNestedInput = {
   create?: Prisma.XOR<Prisma.SessionCreateWithoutRotatedToInput, Prisma.SessionUncheckedCreateWithoutRotatedToInput>
   connectOrCreate?: Prisma.SessionCreateOrConnectWithoutRotatedToInput

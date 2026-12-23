@@ -1,9 +1,12 @@
 import { Router } from 'express';
 import { z } from 'zod';
 import { withTenantTx } from '../../lib/db.js';
-import { conflict, notFound } from '../../lib/errors.js';
+import { badRequest, conflict, notFound } from '../../lib/errors.js';
 import { asyncHandler, parse, slugSchema, slugify } from '../../lib/http.js';
 import { requireAuth } from '../auth/middleware.js';
+import { requireRole } from '../auth/rbac.js';
+import { prisma } from '../../lib/db.js';
+import { isReservedSlug } from './reserved-slugs.js';
 
 const createStoreSchema = z.strictObject({
   name: z.string().trim().min(1).max(120),
@@ -40,13 +43,55 @@ export const serializeStore = (s: StoreRow) => ({
 export const storesRouter = Router();
 storesRouter.use(requireAuth);
 
+const slugAvailabilityQuerySchema = z.strictObject({
+  slug: z.string().min(1).max(63),
+});
+
+/**
+ * GET /stores/slug-availability?slug= (Agent 1 proposal, Stage 2).
+ * Always 200 for a present slug: { slug, available, reason? } with reason
+ * 'invalid' | 'reserved' | 'taken'. The caller's own current slug counts as
+ * available (no-op rename). Taken-check uses the SECURITY DEFINER
+ * store_slug_taken() so other tenants' DRAFT stores are counted too —
+ * slugs are public identifiers, existence is not sensitive.
+ */
+storesRouter.get(
+  '/slug-availability',
+  asyncHandler(async (req, res) => {
+    const { slug } = parse(slugAvailabilityQuerySchema, req.query);
+    const { tenantId } = req.auth!;
+    if (!/^[a-z0-9]+(?:-[a-z0-9]+)*$/.test(slug) || slug.length < 3) {
+      res.json({ slug, available: false, reason: 'invalid' });
+      return;
+    }
+    if (isReservedSlug(slug)) {
+      res.json({ slug, available: false, reason: 'reserved' });
+      return;
+    }
+    const own = await withTenantTx(tenantId, (tx) => tx.store.findUnique({ where: { tenantId } }));
+    if (own?.slug === slug) {
+      res.json({ slug, available: true });
+      return;
+    }
+    const rows = await prisma.$queryRaw<Array<{ taken: boolean }>>`
+      SELECT public.store_slug_taken(${slug}) AS taken`;
+    const taken = rows[0]?.taken ?? false;
+    res.json(taken ? { slug, available: false, reason: 'taken' } : { slug, available: true });
+  }),
+);
+
 // Stage 1: one store per tenant (unique tenant_id). Multi-store is a later stage.
 storesRouter.post(
   '/',
+  requireRole('OWNER', 'ADMIN'),
   asyncHandler(async (req, res) => {
     const input = parse(createStoreSchema, req.body);
     const { tenantId } = req.auth!;
-    const slug = input.slug ?? slugify(input.name);
+    if (input.slug && isReservedSlug(input.slug)) {
+      throw badRequest('That store slug is reserved.');
+    }
+    let slug = input.slug ?? slugify(input.name);
+    if (!input.slug && isReservedSlug(slug)) slug = `${slug}-store`.slice(0, 63);
     try {
       const store = await withTenantTx(tenantId, async (tx) => {
         const existing = await tx.store.findUnique({ where: { tenantId } });
@@ -81,8 +126,12 @@ storesRouter.get(
 
 storesRouter.patch(
   '/me',
+  requireRole('OWNER', 'ADMIN'),
   asyncHandler(async (req, res) => {
     const input = parse(updateStoreSchema, req.body);
+    if (input.slug && isReservedSlug(input.slug)) {
+      throw badRequest('That store slug is reserved.');
+    }
     const { tenantId } = req.auth!;
     try {
       const store = await withTenantTx(tenantId, async (tx) => {

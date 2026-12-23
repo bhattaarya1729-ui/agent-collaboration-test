@@ -18,7 +18,7 @@ async function main(): Promise<void> {
   const tenantId = randomUUID();
   const passwordHash = await hashPassword('demo-password-123');
   await withContextTx({ tenantId, userId }, async (tx) => {
-    await tx.user.create({ data: { id: userId, email, name: 'Demo Merchant', passwordHash } });
+    await tx.user.create({ data: { id: userId, email, name: 'Demo Merchant', passwordHash, emailVerifiedAt: new Date() } });
     await tx.tenant.create({ data: { id: tenantId, name: 'Demo Traders (seed)' } });
     await tx.tenantMembership.create({ data: { tenantId, userId, role: 'OWNER' } });
     const store = await tx.store.create({

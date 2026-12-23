@@ -1,9 +1,9 @@
 openapi: 3.1.0
 info:
-  title: Multi-Tenant E-Commerce SaaS API — Stage 1
-  version: 0.1.0
+  title: Multi-Tenant E-Commerce SaaS API — Stages 1–2
+  version: 0.2.0
   description: >
-    Merchant journey slice: auth, store, products, public storefront.
+    Merchant journey slice + Stage 2 identity hardening: auth, email verification, password reset, RBAC, staff invitations, store, slug availability, products, public storefront.
     Auth via HttpOnly `session` cookie. Money is integer paise.
     Errors use the envelope { error: { code, message, details }, requestId }.
 servers:
@@ -13,6 +13,7 @@ tags:
   - { name: Auth }
   - { name: Stores }
   - { name: Products }
+  - { name: Invitations }
   - { name: Public }
   - { name: Health }
 paths:
@@ -78,10 +79,168 @@ paths:
       responses:
         '200': { $ref: '#/components/responses/AuthSuccess' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/auth/verify-email:
+    post:
+      tags: [Auth]
+      summary: Verify email with emailed token (24h, single-use)
+      operationId: verifyEmail
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/TokenRequest' }
+      responses:
+        '200':
+          description: Verified
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [ok, emailVerified]
+                properties:
+                  ok: { type: boolean, example: true }
+                  emailVerified: { type: boolean, example: true }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/auth/resend-verification:
+    post:
+      tags: [Auth]
+      summary: Resend verification email (generic response, no enumeration)
+      operationId: resendVerification
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/GenericMail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/auth/forgot-password:
+    post:
+      tags: [Auth]
+      summary: Request password reset email (generic response, no enumeration)
+      operationId: forgotPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/EmailRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/GenericMail' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/auth/reset-password:
+    post:
+      tags: [Auth]
+      summary: Reset password with emailed token (1h, single-use; revokes all sessions)
+      operationId: resetPassword
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ResetPasswordRequest' }
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '429': { $ref: '#/components/responses/RateLimited' }
+  /api/v1/stores/slug-availability:
+    get:
+      tags: [Stores]
+      summary: Check store slug availability (invalid/reserved/taken)
+      operationId: slugAvailability
+      security: [{ sessionCookie: [] }]
+      parameters:
+        - name: slug
+          in: query
+          required: true
+          schema: { type: string, minLength: 1, maxLength: 63 }
+      responses:
+        '200':
+          description: Availability result
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [slug, available]
+                properties:
+                  slug: { type: string }
+                  available: { type: boolean }
+                  reason: { type: string, enum: [invalid, reserved, taken] }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+  /api/v1/invitations:
+    post:
+      tags: [Invitations]
+      summary: Invite staff (OWNER only; ADMIN or STAFF role)
+      operationId: createInvitation
+      security: [{ sessionCookie: [] }]
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/CreateInvitationRequest' }
+      responses:
+        '201': { $ref: '#/components/responses/InvitationResponse' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '409': { $ref: '#/components/responses/Conflict' }
+    get:
+      tags: [Invitations]
+      summary: List pending invitations (OWNER/ADMIN)
+      operationId: listInvitations
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200':
+          description: Pending invitations
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [invitations]
+                properties:
+                  invitations:
+                    type: array
+                    items: { $ref: '#/components/schemas/Invitation' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+  /api/v1/invitations/{id}:
+    parameters:
+      - name: id
+        in: path
+        required: true
+        schema: { type: string, format: uuid }
+    delete:
+      tags: [Invitations]
+      summary: Revoke pending invitation (OWNER only; other tenant's id is 404)
+      operationId: revokeInvitation
+      security: [{ sessionCookie: [] }]
+      responses:
+        '200': { $ref: '#/components/responses/Ok' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
+        '404': { $ref: '#/components/responses/NotFound' }
+  /api/v1/invitations/accept:
+    post:
+      tags: [Invitations]
+      summary: Accept invitation (creates account if new; sets session cookie)
+      operationId: acceptInvitation
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/AcceptInvitationRequest' }
+      responses:
+        '201': { $ref: '#/components/responses/AuthSuccess' }
+        '400': { $ref: '#/components/responses/BadRequest' }
+        '409': { $ref: '#/components/responses/Conflict' }
+        '429': { $ref: '#/components/responses/RateLimited' }
   /api/v1/stores:
     post:
       tags: [Stores]
-      summary: Create own store (one per tenant in stage 1)
+      summary: Create own store (OWNER/ADMIN; one per tenant)
       operationId: createStore
       security: [{ sessionCookie: [] }]
       requestBody:
@@ -93,6 +252,7 @@ paths:
         '201': { $ref: '#/components/responses/StoreResponse' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/stores/me:
     get:
@@ -106,7 +266,7 @@ paths:
         '404': { $ref: '#/components/responses/NotFound' }
     patch:
       tags: [Stores]
-      summary: Update own store
+      summary: Update own store (OWNER/ADMIN)
       operationId: updateMyStore
       security: [{ sessionCookie: [] }]
       requestBody:
@@ -118,6 +278,7 @@ paths:
         '200': { $ref: '#/components/responses/StoreResponse' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
         '409': { $ref: '#/components/responses/Conflict' }
   /api/v1/products:
@@ -186,13 +347,14 @@ paths:
         '409': { $ref: '#/components/responses/Conflict' }
     delete:
       tags: [Products]
-      summary: Delete own product (variants cascade)
+      summary: Delete own product (OWNER/ADMIN; variants cascade)
       operationId: deleteProduct
       security: [{ sessionCookie: [] }]
       responses:
         '200': { $ref: '#/components/responses/Ok' }
         '400': { $ref: '#/components/responses/BadRequest' }
         '401': { $ref: '#/components/responses/Unauthorized' }
+        '403': { $ref: '#/components/responses/Forbidden' }
         '404': { $ref: '#/components/responses/NotFound' }
   /api/v1/public/stores/{slug}:
     get:
@@ -345,6 +507,29 @@ components:
       content:
         application/json:
           schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    Forbidden:
+      description: Authenticated but role lacks the capability (RBAC)
+      content:
+        application/json:
+          schema: { $ref: '#/components/schemas/ErrorEnvelope' }
+    GenericMail:
+      description: Generic response (identical whether or not the account exists)
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [ok, message]
+            properties:
+              ok: { type: boolean, example: true }
+              message: { type: string }
+    InvitationResponse:
+      description: Invitation
+      content:
+        application/json:
+          schema:
+            type: object
+            required: [invitation]
+            properties: { invitation: { $ref: '#/components/schemas/Invitation' } }
     RateLimited:
       description: Too many auth attempts
       content:
@@ -395,11 +580,12 @@ components:
       properties:
         user:
           type: object
-          required: [id, email, name, createdAt]
+          required: [id, email, name, emailVerified, createdAt]
           properties:
             id: { type: string, format: uuid }
             email: { type: string, format: email }
             name: { type: string }
+            emailVerified: { type: boolean }
             createdAt: { type: string, format: date-time }
         tenant:
           nullable: true
@@ -519,3 +705,47 @@ components:
           properties:
             tenantId: { not: {} }
             storeId: { not: {} }
+    TokenRequest:
+      type: object
+      additionalProperties: false
+      required: [token]
+      properties:
+        token: { type: string, minLength: 1, maxLength: 512 }
+    EmailRequest:
+      type: object
+      additionalProperties: false
+      required: [email]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+    ResetPasswordRequest:
+      type: object
+      additionalProperties: false
+      required: [token, password]
+      properties:
+        token: { type: string, minLength: 1, maxLength: 512 }
+        password: { type: string, minLength: 10, maxLength: 128 }
+    CreateInvitationRequest:
+      type: object
+      additionalProperties: false
+      required: [email, role]
+      properties:
+        email: { type: string, format: email, maxLength: 254 }
+        role: { type: string, enum: [ADMIN, STAFF] }
+    AcceptInvitationRequest:
+      type: object
+      additionalProperties: false
+      required: [token]
+      properties:
+        token: { type: string, minLength: 1, maxLength: 512 }
+        name: { type: string, minLength: 1, maxLength: 120, description: Required only for new accounts }
+        password: { type: string, minLength: 10, maxLength: 128, description: Required only for new accounts }
+    Invitation:
+      type: object
+      required: [id, email, role, status, expiresAt, createdAt]
+      properties:
+        id: { type: string, format: uuid }
+        email: { type: string, format: email }
+        role: { type: string, enum: [ADMIN, STAFF] }
+        status: { type: string, enum: [PENDING, EXPIRED, ACCEPTED, REVOKED] }
+        expiresAt: { type: string, format: date-time }
+        createdAt: { type: string, format: date-time }

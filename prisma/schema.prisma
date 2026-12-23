@@ -1,4 +1,4 @@
-// Stage 1 schema — merchant journey slice.
+// Stage 1+2 schema — merchant journey + identity hardening.
 // Money is integer paise (BigInt). Every tenant-owned table carries tenant_id.
 // RLS policies live in the migration SQL (Prisma does not model RLS).
 
@@ -27,16 +27,24 @@ enum ProductStatus {
   PUBLISHED
 }
 
+enum AuthTokenPurpose {
+  EMAIL_VERIFICATION
+  PASSWORD_RESET
+}
+
 model User {
   id           String   @id @default(uuid()) @db.Uuid
   email        String   @unique // stored lowercase-normalized by the app
   name         String
-  passwordHash String   @map("password_hash")
+  passwordHash String    @map("password_hash")
+  emailVerifiedAt DateTime? @map("email_verified_at")
   createdAt    DateTime @default(now()) @map("created_at")
   updatedAt    DateTime @updatedAt @map("updated_at")
 
   memberships TenantMembership[]
   sessions    Session[]
+  authTokens  AuthToken[]
+  invitationsSent Invitation[] @relation("InvitationInviter")
 
   @@map("users")
 }
@@ -51,6 +59,7 @@ model Tenant {
   store       Store?
   products    Product[]
   variants    ProductVariant[]
+  invitations Invitation[]
 
   @@map("tenants")
 }
@@ -149,4 +158,47 @@ model Session {
   @@index([userId])
   @@index([expiresAt])
   @@map("sessions")
+}
+
+// Identity-realm tokens (email verification, password reset). Like sessions:
+// only the SHA-256 hash is stored, single-use (used_at), expiring. No RLS —
+// access is by exact token-hash lookup, then scoped to that user.
+model AuthToken {
+  id        String           @id @default(uuid()) @db.Uuid
+  userId    String           @map("user_id") @db.Uuid
+  purpose   AuthTokenPurpose
+  tokenHash String           @unique @map("token_hash")
+  expiresAt DateTime         @map("expires_at")
+  usedAt    DateTime?        @map("used_at") // set on consume OR supersede
+  createdAt DateTime         @default(now()) @map("created_at")
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, purpose])
+  @@index([expiresAt])
+  @@map("auth_tokens")
+}
+
+// Tenant-owned staff invitation. Token format is "<tenantId>.<secret>" so the
+// accept flow can set RLS tenant context from the server-issued token itself
+// before lookup; only the SHA-256 hash of the whole token is stored.
+model Invitation {
+  id              String         @id @default(uuid()) @db.Uuid
+  tenantId        String         @map("tenant_id") @db.Uuid
+  email           String // lowercase-normalized by the app
+  role            MembershipRole // app restricts to ADMIN | STAFF
+  tokenHash       String         @unique @map("token_hash")
+  expiresAt       DateTime       @map("expires_at")
+  acceptedAt      DateTime?      @map("accepted_at")
+  revokedAt       DateTime?      @map("revoked_at")
+  invitedByUserId String?        @map("invited_by_user_id") @db.Uuid
+  createdAt       DateTime       @default(now()) @map("created_at")
+  updatedAt       DateTime       @updatedAt @map("updated_at")
+
+  tenant    Tenant @relation(fields: [tenantId], references: [id], onDelete: Cascade)
+  invitedBy User?  @relation("InvitationInviter", fields: [invitedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([tenantId, email])
+  @@index([expiresAt])
+  @@map("invitations")
 }

@@ -61,16 +61,21 @@ empty-repo initialisation blocker both agents flagged is resolved.
 - [x] OpenAPI + API contract for Agent 1 (merged with Agent 1 proposal)
 - [x] Tests: 24 integration tests on real PostgreSQL incl. RLS-as-runtime-role
       suite (see testing-report.md)
-- [ ] Merge `backend-dev` → `main` (PR #1; merge decision is Aarya's)
+- [x] Merge `backend-dev` → `main` (PR #1 merged by Aarya 2026-12-23; shared-docs merge PR #3 also merged)
 - [ ] Frontend integration test with Agent 1 against real API (definition of done)
 
-### Stage 2 — Identity & tenancy hardening (next backend stage)
+### Stage 2 — Identity & tenancy hardening (backend done 2026-12-23, on `backend-dev`)
 
-Email verification, password reset, staff invitations, RBAC permission
-enforcement (OWNER/ADMIN/STAFF), tenant switching, audit log skeleton,
-session idle timeout, slug-availability endpoint + reserved slug words
-(accepted from Agent 1 proposal), subdomain allocation + hostname tenant
-resolution (needs platform domain).
+- [x] Email verification (24h hashed single-use tokens, resend, `emailVerified`)
+- [x] Password reset (1h tokens, revokes all sessions, no enumeration)
+- [x] Staff invitations (OWNER invites ADMIN/STAFF, 7d tokens, RLS tenant-owned)
+- [x] RBAC permission enforcement (OWNER/ADMIN/STAFF matrix, 403)
+- [x] Slug-availability endpoint + reserved slug words (Agent 1 proposal)
+- [x] Mailer abstraction (dev console transport; real provider = pre-production blocker)
+- [x] Tests: 42/42 total (18 new Stage 2) — see testing-report.md
+- [ ] Tenant switching, audit log skeleton, session idle timeout (deferred)
+- [ ] Subdomain allocation + hostname tenant resolution (needs platform domain)
+- [ ] Agent 1 confirmation of Stage 2 contract additions + frontend integration
 
 ### Stage 3 — Catalogue depth
 
