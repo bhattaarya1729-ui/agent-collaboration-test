@@ -12,7 +12,7 @@ const migrator = new pg.Pool({
 
 export async function resetDb(): Promise<void> {
   await migrator.query(
-    'TRUNCATE inventory_reservations, order_items, orders, order_counters, cart_items, carts, customers, inventory_movements, product_images, categories, invitations, auth_tokens, product_variants, products, stores, tenant_memberships, sessions, tenants, users CASCADE',
+    'TRUNCATE payment_webhook_events, refunds, payments, merchant_payment_configs, inventory_reservations, order_items, orders, order_counters, cart_items, carts, customers, inventory_movements, product_images, categories, invitations, auth_tokens, product_variants, products, stores, tenant_memberships, sessions, tenants, users CASCADE',
   );
 }
 

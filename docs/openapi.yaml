@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
-  title: Multi-Tenant E-Commerce SaaS API — Stages 1–4
-  version: 0.4.0
+  title: Multi-Tenant E-Commerce SaaS API — Stages 1–5
+  version: 0.5.0
   description: >
     Merchant journey + Stage 2 identity hardening + Stage 3 catalogue depth: categories, variant CRUD + inventory movements, retail/wholesale pricing, search, image metadata, public storefront.
     Auth via HttpOnly `session` cookie. Money is integer paise.
@@ -19,6 +19,8 @@ tags:
   - { name: Commerce }
   - { name: Orders }
   - { name: Public }
+  - { name: Payments }
+  - { name: Webhooks }
   - { name: Health }
 paths:
   /health:
@@ -979,6 +981,97 @@ paths:
         '400': { $ref: '#/components/responses/BadRequest' }
         '404': { $ref: '#/components/responses/NotFound' }
 
+  /api/v1/payments/config:
+    put:
+      tags: [Payments]
+      summary: Save merchant Razorpay credentials (OWNER only; secrets encrypted, never returned)
+      operationId: putPaymentConfig
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [keyId, keySecret, webhookSecret]
+              properties:
+                provider: { type: string, enum: [RAZORPAY], default: RAZORPAY }
+                keyId: { type: string }
+                keySecret: { type: string }
+                webhookSecret: { type: string }
+      responses:
+        '200': { description: Masked config status }
+        '403': { description: OWNER only }
+    get:
+      tags: [Payments]
+      summary: Masked payment config status (OWNER only)
+      operationId: getPaymentConfig
+      responses:
+        '200': { description: "{ config: { configured, provider?, keyIdMasked?, webhookPath?, updatedAt? } }" }
+    delete:
+      tags: [Payments]
+      summary: Remove payment config (OWNER only)
+      operationId: deletePaymentConfig
+      responses:
+        '200': { description: "{ ok: true }" }
+  /api/v1/orders/{id}/refund:
+    post:
+      tags: [Payments]
+      summary: Refund captured online payment, full or partial (OWNER/ADMIN)
+      operationId: refundOrder
+      parameters:
+        - { name: id, in: path, required: true, schema: { type: string, format: uuid } }
+      requestBody:
+        content:
+          application/json:
+            schema:
+              type: object
+              properties:
+                amountPaise: { type: integer, minimum: 1 }
+                reason: { type: string }
+      responses:
+        '201': { description: "{ refund }" }
+        '400': { description: Amount exceeds remaining refundable }
+        '404': { description: Order not found (incl. cross-tenant) }
+        '409': { description: No captured online payment }
+        '502': { description: Payment provider error }
+  /api/v1/public/stores/{slug}/orders/{orderNumber}/payments:
+    post:
+      tags: [Payments]
+      summary: Guest payment (re-)initiation with tracking token
+      operationId: initiatePublicPayment
+      parameters:
+        - { name: slug, in: path, required: true, schema: { type: string } }
+        - { name: orderNumber, in: path, required: true, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              type: object
+              required: [token]
+              properties:
+                token: { type: string }
+      responses:
+        '201': { description: "{ payment: { id, status, provider, providerOrderId, amountPaise, currency, keyId } }" }
+        '404': { description: Order not found }
+  /api/v1/webhooks/razorpay/{tenantSlug}:
+    post:
+      tags: [Webhooks]
+      summary: Razorpay webhook (raw-body HMAC verified, idempotent; only path that confirms ONLINE orders)
+      operationId: razorpayWebhook
+      parameters:
+        - { name: tenantSlug, in: path, required: true, schema: { type: string } }
+        - { name: X-Razorpay-Signature, in: header, required: true, schema: { type: string } }
+        - { name: X-Razorpay-Event-Id, in: header, required: false, schema: { type: string } }
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { type: object, description: Raw Razorpay event payload }
+      responses:
+        '200': { description: "{ received, duplicate, note }" }
+        '400': { description: Invalid signature (payload not stored) }
+
 components:
   securitySchemes:
     sessionCookie:
@@ -1591,7 +1684,7 @@ components:
             state: { type: string, minLength: 1, maxLength: 100 }
             pincode: { type: string, pattern: '^[1-9][0-9]{5}$' }
             country: { type: string, minLength: 2, maxLength: 2, default: IN }
-        paymentMethod: { type: string, enum: [COD, MANUAL], description: Online payment is a later stage }
+        paymentMethod: { type: string, enum: [COD, MANUAL, ONLINE], description: ONLINE requires merchant gateway config; confirmation via signed webhook only }
     OrderItem:
       type: object
       required: [id, productId, variantId, productName, variantName, sku, unitPricePaise, quantity, purchaseTypeApplied, taxRateBps, lineSubtotalPaise, taxPaise, lineTotalPaise]
@@ -1618,8 +1711,8 @@ components:
         storeId: { type: string, format: uuid }
         customerId: { type: string, format: uuid, nullable: true }
         orderNumber: { type: string, example: ORD-000001 }
-        status: { type: string, enum: [PENDING_PAYMENT, CONFIRMED, SHIPPED, DELIVERED, CANCELLED] }
-        paymentMethod: { type: string, enum: [COD, MANUAL] }
+        status: { type: string, enum: [PENDING_PAYMENT, CONFIRMED, SHIPPED, DELIVERED, CANCELLED, REFUNDED] }
+        paymentMethod: { type: string, enum: [COD, MANUAL, ONLINE] }
         customer:
           type: object
           required: [name, email, phone, gstin]
@@ -1645,8 +1738,8 @@ components:
       required: [orderNumber, status, paymentMethod, store, items, subtotalPaise, taxPaise, totalPaise, createdAt]
       properties:
         orderNumber: { type: string }
-        status: { type: string, enum: [PENDING_PAYMENT, CONFIRMED, SHIPPED, DELIVERED, CANCELLED] }
-        paymentMethod: { type: string, enum: [COD, MANUAL] }
+        status: { type: string, enum: [PENDING_PAYMENT, CONFIRMED, SHIPPED, DELIVERED, CANCELLED, REFUNDED] }
+        paymentMethod: { type: string, enum: [COD, MANUAL, ONLINE] }
         store:
           type: object
           required: [name, slug]

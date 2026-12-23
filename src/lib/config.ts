@@ -18,7 +18,20 @@ const envSchema = z.object({
   // production launch — see src/lib/mailer.ts. Production refuses to boot
   // on the console transport unless ALLOW_CONSOLE_MAILER=true is set
   // explicitly (e.g. a staging box with no real users).
-  MAIL_TRANSPORT: z.enum(['console']).default('console'),
+  MAIL_TRANSPORT: z.enum(['console', 'smtp']).default('console'),
+  SMTP_HOST: z.string().min(1).optional(),
+  SMTP_PORT: z.coerce.number().int().positive().default(587),
+  SMTP_SECURE: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
+  SMTP_USER: z.string().min(1).optional(),
+  SMTP_PASS: z.string().min(1).optional(),
+  // AES-256-GCM master key (base64, exactly 32 bytes) encrypting merchant
+  // payment-gateway secrets at rest. Required before any merchant can save
+  // payment config; generate with: openssl rand -base64 32
+  PAYMENT_ENCRYPTION_KEY: z.string().min(1).optional(),
+  // Background jobs (reservation expiry sweep, token cleanup).
+  JOBS_ENABLED: z.enum(['true', 'false']).default('true').transform((v) => v === 'true'),
+  JOB_DRIVER: z.enum(['in-process', 'bullmq']).default('in-process'),
+  JOB_INTERVAL_MS: z.coerce.number().int().positive().default(60_000),
   MAIL_FROM: z.string().min(1).default('no-reply@localhost'),
   ALLOW_CONSOLE_MAILER: z
     .enum(['true', 'false'])
@@ -29,6 +42,26 @@ const envSchema = z.object({
 const parsed = envSchema.safeParse(process.env);
 if (!parsed.success) {
   console.error('Invalid environment configuration:', z.treeifyError(parsed.error));
+  process.exit(1);
+}
+
+if (parsed.data.MAIL_TRANSPORT === 'smtp' && !parsed.data.SMTP_HOST) {
+  console.error('Refusing to start: MAIL_TRANSPORT=smtp requires SMTP_HOST.');
+  process.exit(1);
+}
+
+if (parsed.data.PAYMENT_ENCRYPTION_KEY) {
+  const keyBytes = Buffer.from(parsed.data.PAYMENT_ENCRYPTION_KEY, 'base64');
+  if (keyBytes.length !== 32) {
+    console.error('Refusing to start: PAYMENT_ENCRYPTION_KEY must be base64 of exactly 32 bytes.');
+    process.exit(1);
+  }
+}
+
+if (parsed.data.JOB_DRIVER === 'bullmq') {
+  // Honest stub: the BullMQ/Redis driver is designed (src/jobs) but not
+  // implemented in this environment (no Redis). Refuse rather than fake it.
+  console.error('Refusing to start: JOB_DRIVER=bullmq is not implemented yet; use in-process.');
   process.exit(1);
 }
 

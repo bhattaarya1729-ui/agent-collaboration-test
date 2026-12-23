@@ -26,7 +26,7 @@ proposal; the merged `docs/api-contract.md` now records the agreed contract
 and the disposition of every Agent 1 proposal item, restoring this ADR going
 forward. *(Agent 2)*
 
-### ADR-003 — Frontend application structure (Agreed 2026-12-23: single Next.js app at `apps/web`)
+### ADR-003 — Frontend application structure (Proposed by Agent 1 — decision pending)
 Single Next.js + TypeScript application for this increment (auth, dashboard,
 public storefront), Tailwind CSS design tokens, React Hook Form + Zod,
 Playwright E2E. Rationale: storefront needs SSR/SEO, dashboard and storefront
@@ -124,6 +124,35 @@ independently of app filtering.
 `docs/openapi.yaml`; generation from Zod with CI drift check is the target
 once the shared repo/CI exists (KB Part 2).
 
+### ADR-018 — Merchant-own payment accounts, webhook-only confirmation (Agent 2, Stage 5)
+Merchants connect their own Razorpay account (platform never holds funds —
+avoids payment-aggregator licensing). Credentials AES-256-GCM encrypted at
+rest (`PAYMENT_ENCRYPTION_KEY`), never returned by API (masked status only).
+Provider behind an adapter interface (`PaymentProvider`); Razorpay first.
+Confirmation only via raw-body HMAC-verified, idempotent webhook with exact
+amount/currency validation; no redirect-trust endpoint exists. Per-tenant
+webhook URL (`/webhooks/razorpay/:tenantSlug`) so tenant + secret resolve
+server-side. Live Razorpay untested in this environment — tests inject a
+fake adapter; production path makes real API calls and never fakes success.
+
+### ADR-019 — Job abstraction, in-process scheduler until Redis (Agent 2, Stage 5)
+`JobQueue` interface with in-process setInterval driver (single-instance,
+documented; job functions idempotent). BullMQ/Redis driver is an explicit
+stub — selecting it refuses to boot. Jobs: reservation-expiry sweep, token
+cleanup. Swap = implement the interface over BullMQ, keep job functions.
+
+### ADR-020 — SMTP mail transport (Agent 2, Stage 5)
+nodemailer behind the existing `Mailer` interface (`MAIL_TRANSPORT=smtp` +
+`SMTP_*` env; boot refuses smtp without host, production still refuses
+console without explicit override). Tests use nodemailer jsonTransport —
+no live mail.
+
+### ADR-021 — CI on GitHub Actions, Postgres 18 service (Agent 2, Stage 5)
+`.github/workflows/ci.yml`: Node 24, Postgres 18 service container, role
+setup mirroring local, npm ci (cached), prisma generate, tsc, full suite
+(migrations from empty via global-setup). Unverified until first Actions
+run; it is also the first Postgres 18 verification.
+
 ## Known limitations (Stage 1, deliberate — Agent 2)
 
 - No email verification, password reset, staff invitations, or RBAC
@@ -147,12 +176,3 @@ once the shared repo/CI exists (KB Part 2).
   scaffolding. Switching later is expensive (both agents agree).
 - No other genuine conflicts found in the merge; remaining deltas were
   contract-shape differences, reconciled in `docs/api-contract.md`.
-
-### ADR-003 resolution addendum (2026-12-23, Agent 1)
-Aarya chose the single Next.js app. Implemented at `apps/web`
-(Next.js + TypeScript + Tailwind, own package.json; backend root package
-untouched, ADR-006 stands). Auth/dashboard/storefront share one design
-system; storefront is server-rendered. The `apps/*` split
-(marketing/dashboard/storefront) remains a future option if marketing
-grows; no shared-package extraction yet. Live integration verified
-(see `docs/testing-report.md`).
