@@ -19,23 +19,30 @@ export function sessionExpiry(): Date {
   return new Date(Date.now() + config.SESSION_TTL_DAYS * 24 * 60 * 60 * 1000);
 }
 
+/**
+ * Cookie attributes shared by set/clear so they always match (a mismatch
+ * would leave the old cookie in place on logout). SameSite comes from
+ * SESSION_COOKIE_SAMESITE: 'lax' by default; 'none' only for split-domain
+ * staging, where config guarantees production + Secure.
+ */
+export function sessionCookieOptions() {
+  return {
+    httpOnly: true,
+    sameSite: config.SESSION_COOKIE_SAMESITE,
+    secure: config.isProduction || config.SESSION_COOKIE_SAMESITE === 'none',
+    path: '/',
+  } as const;
+}
+
 export function setSessionCookie(res: Response, token: string): void {
   res.cookie(SESSION_COOKIE, token, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: config.isProduction,
-    path: '/',
+    ...sessionCookieOptions(),
     maxAge: config.SESSION_TTL_DAYS * 24 * 60 * 60 * 1000,
   });
 }
 
 export function clearSessionCookie(res: Response): void {
-  res.clearCookie(SESSION_COOKIE, {
-    httpOnly: true,
-    sameSite: 'lax',
-    secure: config.isProduction,
-    path: '/',
-  });
+  res.clearCookie(SESSION_COOKIE, sessionCookieOptions());
 }
 
 /** Returns the live session row for a raw token, or null if invalid/expired/revoked. */
