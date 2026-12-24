@@ -4,8 +4,8 @@ import { formatPaise } from "@/lib/format";
 import type { Product, ProductImage } from "@/lib/types";
 
 /** Primary image (images[0] by contract sortOrder) or a letter placeholder. */
-export function ProductImageView({ product, className = "h-36" }: {
-  product: Pick<Product, "name" | "images">; className?: string;
+export function ProductImageView({ product, className = "h-36", priority = false }: {
+  product: Pick<Product, "name" | "images">; className?: string; priority?: boolean;
 }) {
   const image: ProductImage | undefined = product.images?.[0];
   if (!image) {
@@ -18,7 +18,7 @@ export function ProductImageView({ product, className = "h-36" }: {
   return (
     // Merchant-supplied https URL (metadata only); plain img because hosts are arbitrary.
     // eslint-disable-next-line @next/next/no-img-element
-    <img src={image.url} alt={image.altText ?? product.name} loading="lazy"
+    <img src={image.url} alt={image.altText ?? product.name} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined}
       className={`w-full rounded-lg object-cover ${className}`} />
   );
 }

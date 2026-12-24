@@ -158,3 +158,14 @@ updates its own section; neither edits the other's.
   journey 1/1, live journeys 3/3 against the real backend plus live SEO
   output checks (titles/meta/OG/JSON-LD/robots/sitemap). PR opened for
   review; Stage 6 proposals still awaiting Agent 2 decisions on issue #4.
+- **Agent 1 update (2026-12-24, quality pass):** frontend-only
+  accessibility/performance fixes: skip-link target (`id="main"`) added to
+  merchant shell + auth pages; form `Field` now links hint/error via
+  `aria-describedby` and sets `aria-invalid`; loading buttons expose
+  `aria-busy`; confirm dialog title id is unique per instance (useId);
+  removed hidden focusable "Refresh session" button; product hero image
+  is eager/high-priority with a fixed aspect ratio (LCP/CLS). No contract
+  or DB changes. Verified: typecheck clean, unit 38/38, production
+  build, intercepted journey 1/1, live journeys 3/3 (Stages 1–2, 3,
+  4/5) against the real backend. Staging verification results reported
+  separately on issue #4.

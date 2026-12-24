@@ -60,7 +60,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
 /** Authenticated shell: sidebar/topbar, verification banner, logout. Guards are UX only. */
 export function MerchantShell({ children }: { children: ReactNode }) {
-  const { auth, store, loading, refresh, setAuth, setStore } = useAuth();
+  const { auth, store, loading, setAuth, setStore } = useAuth();
   const router = useRouter();
   const pathname = usePathname();
   const [resendMsg, setResendMsg] = useState<string | null>(null);
@@ -71,7 +71,7 @@ export function MerchantShell({ children }: { children: ReactNode }) {
   }, [loading, auth, pathname, router]);
 
   if (loading || !auth) {
-    return <main className="mx-auto max-w-5xl px-4 py-10"><LoadingRows label="Restoring your session" /></main>;
+    return <main id="main" className="mx-auto max-w-5xl px-4 py-10"><LoadingRows label="Restoring your session" /></main>;
   }
   const role = auth.role;
   const nav = [
@@ -135,7 +135,7 @@ export function MerchantShell({ children }: { children: ReactNode }) {
           </div>
         </nav>
       </aside>
-      <main className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
+      <main id="main" className="mx-auto w-full max-w-6xl px-4 py-6 sm:px-6 lg:px-10 lg:py-10">
         {!auth.user.emailVerified ? (
           <div className="mb-6">
             <Alert tone="warning">
@@ -146,7 +146,6 @@ export function MerchantShell({ children }: { children: ReactNode }) {
           </div>
         ) : null}
         {children}
-        <span className="sr-only"><button onClick={() => void refresh()}>Refresh session</button></span>
       </main>
     </div>
   );
@@ -154,7 +153,7 @@ export function MerchantShell({ children }: { children: ReactNode }) {
 
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle: string; children: ReactNode }) {
   return (
-    <main className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-10">
+    <main id="main" className="mx-auto flex min-h-screen w-full max-w-md flex-col justify-center px-4 py-10">
       <Link href="/" className="mb-8 self-start" aria-label="Shopfront home"><Logo /></Link>
       <div className="rise rounded-[var(--radius-card)] border border-line bg-surface p-6 shadow-sm sm:p-8">
         <h1 className="text-2xl font-bold tracking-tight">{title}</h1>
