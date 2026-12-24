@@ -54,7 +54,7 @@ export default async function ProductDetailPage({
       <StorefrontHeader slug={slug} storeName={store.name} />
       <main className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2">
         <div>
-          <ProductImageView product={product} className="min-h-72 text-7xl" />
+          <ProductImageView product={product} className="aspect-[4/3] w-full text-7xl" priority />
           {product.images.length > 1 ? (
             <ul className="mt-3 grid grid-cols-4 gap-3" aria-label="Product images">
               {product.images.map((img) => (

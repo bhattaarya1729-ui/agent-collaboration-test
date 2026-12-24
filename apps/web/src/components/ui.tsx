@@ -1,6 +1,6 @@
 "use client";
 import Link from "next/link";
-import { useEffect, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
+import { cloneElement, isValidElement, useEffect, useId, useRef, type ButtonHTMLAttributes, type InputHTMLAttributes, type ReactNode, type SelectHTMLAttributes, type TextareaHTMLAttributes } from "react";
 
 const btnBase =
   "inline-flex items-center justify-center gap-2 rounded-lg px-4 py-2.5 text-sm font-semibold transition disabled:cursor-not-allowed disabled:opacity-55 min-h-11";
@@ -14,7 +14,7 @@ export function Button({
   variant = "primary", loading, children, ...props
 }: ButtonHTMLAttributes<HTMLButtonElement> & { variant?: keyof typeof btnVariants; loading?: boolean }) {
   return (
-    <button className={`${btnBase} ${btnVariants[variant]}`} disabled={loading || props.disabled} {...props}>
+    <button className={`${btnBase} ${btnVariants[variant]}`} disabled={loading || props.disabled} aria-busy={loading || undefined} {...props}>
       {loading ? <span aria-hidden className="h-4 w-4 animate-spin rounded-full border-2 border-current border-t-transparent" /> : null}
       {children}
     </button>
@@ -27,12 +27,19 @@ export function ButtonLink({ href, variant = "primary", children }: { href: stri
 export function Field({ label, error, hint, children, htmlFor }: {
   label: string; error?: string; hint?: string; children: ReactNode; htmlFor: string;
 }) {
+  const describedBy = error ? `${htmlFor}-error` : hint ? `${htmlFor}-hint` : undefined;
+  const control = isValidElement(children)
+    ? cloneElement(children as React.ReactElement<Record<string, unknown>>, {
+        "aria-describedby": describedBy,
+        ...(error ? { "aria-invalid": true } : {}),
+      })
+    : children;
   return (
     <div className="space-y-1.5">
       <label htmlFor={htmlFor} className="block text-sm font-medium">{label}</label>
-      {children}
-      {hint && !error ? <p className="text-xs text-ink-soft">{hint}</p> : null}
-      {error ? <p role="alert" className="text-sm font-medium text-danger">{error}</p> : null}
+      {control}
+      {hint && !error ? <p id={`${htmlFor}-hint`} className="text-xs text-ink-soft">{hint}</p> : null}
+      {error ? <p id={`${htmlFor}-error`} role="alert" className="text-sm font-medium text-danger">{error}</p> : null}
     </div>
   );
 }
@@ -95,6 +102,7 @@ export function ConfirmDialog({ open, title, body, confirmLabel, busy, onCancel,
   onCancel: () => void; onConfirm: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
+  const titleId = useId();
   useEffect(() => {
     const d = ref.current;
     if (!d) return;
@@ -102,10 +110,10 @@ export function ConfirmDialog({ open, title, body, confirmLabel, busy, onCancel,
     if (!open && d.open) d.close();
   }, [open ]);
   return (
-    <dialog ref={ref} onCancel={onCancel} aria-labelledby="confirm-title"
+    <dialog ref={ref} onCancel={onCancel} aria-labelledby={titleId}
       className="w-[min(92vw,26rem)] rounded-[var(--radius-card)] border border-line bg-surface p-0 text-ink shadow-xl backdrop:bg-ink/40">
       <div className="p-6">
-        <h2 id="confirm-title" className="text-lg font-semibold">{title}</h2>
+        <h2 id={titleId} className="text-lg font-semibold">{title}</h2>
         <p className="mt-2 text-sm text-ink-soft">{body}</p>
         <div className="mt-6 flex justify-end gap-3">
           <Button variant="secondary" onClick={onCancel} autoFocus>Cancel</Button>
