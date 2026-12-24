@@ -39,12 +39,12 @@ function LoginForm() {
           <Input id="password" type="password" autoComplete="current-password" value={password} onChange={(e) => setPassword(e.target.value)} required />
         </Field>
         <div className="text-right">
-          <Link className="text-sm font-semibold text-accent underline" href="/forgot-password">Forgot password?</Link>
+          <Link className="text-sm font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/forgot-password">Forgot password?</Link>
         </div>
         <Button type="submit" loading={busy} className="w-full">Log in</Button>
       </form>
       <p className="mt-5 text-center text-sm text-ink-soft">
-        New here? <Link className="font-semibold text-accent underline" href="/register">Create your store</Link>
+        New here? <Link className="font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/register">Create your store</Link>
       </p>
     </AuthCard>
   );

@@ -60,7 +60,7 @@ export default function RegisterPage() {
         <Button type="submit" loading={busy} className="w-full">Create account</Button>
       </form>
       <p className="mt-5 text-center text-sm text-ink-soft">
-        Already have an account? <Link className="font-semibold text-accent underline" href="/login">Log in</Link>
+        Already have an account? <Link className="font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/login">Log in</Link>
       </p>
     </AuthCard>
   );

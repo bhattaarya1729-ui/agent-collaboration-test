@@ -52,9 +52,9 @@ export default async function ProductDetailPage({
         }}
       />
       <StorefrontHeader slug={slug} storeName={store.name} />
-      <main className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2">
+      <main className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2 lg:py-14">
         <div>
-          <ProductImageView product={product} className="aspect-[4/3] w-full text-7xl" priority />
+          <div className="overflow-hidden rounded-[2rem] shadow-[var(--shadow-lift)] ring-1 ring-line/70"><ProductImageView product={product} className="aspect-[4/3] w-full text-8xl" priority /></div>
           {product.images.length > 1 ? (
             <ul className="mt-3 grid grid-cols-4 gap-3" aria-label="Product images">
               {product.images.map((img) => (
@@ -71,13 +71,13 @@ export default async function ProductDetailPage({
           <div className="flex flex-wrap items-center gap-2">
             {product.category ? (
               <Link href={`/store/${slug}?category=${encodeURIComponent(product.category.slug)}`}
-                className="text-xs font-semibold uppercase tracking-wide text-accent underline">
+                className="text-xs font-semibold uppercase tracking-wide text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent">
                 {product.category.name}
               </Link>
             ) : null}
             <PurchaseTypeBadge product={product} />
           </div>
-          <h1 className="mt-1 text-4xl font-bold tracking-tight">{product.name}</h1>
+          <h1 className="mt-2 text-4xl font-extrabold leading-tight sm:text-5xl">{product.name}</h1>
           <p className="mt-2 text-sm text-ink-soft">SKU {product.sku} · sold by {store.name}</p>
           <PricingBlock product={product} large />
           {product.description ? (
@@ -85,8 +85,8 @@ export default async function ProductDetailPage({
           ) : null}
           {product.variants.length ? (
             <section aria-labelledby="variants" className="mt-8">
-              <h2 id="variants" className="font-semibold">Options</h2>
-              <ul className="mt-3 divide-y divide-line rounded-[var(--radius-card)] border border-line bg-surface">
+              <h2 id="variants" className="text-lg font-bold">Options</h2>
+              <ul className="mt-3 divide-y divide-line/70 overflow-hidden rounded-[var(--radius-card)] border border-line/80 bg-surface shadow-[var(--shadow-card)]">
                 {product.variants.map((v) => {
                   const d = pricingDisplay(product, v);
                   return (
@@ -116,7 +116,7 @@ export default async function ProductDetailPage({
             </section>
           ) : null}
           {enquiry ? (
-            <p className="mt-8 rounded-lg bg-accent-soft px-4 py-3 text-sm text-ink-soft">
+            <p className="mt-8 rounded-2xl bg-ember-soft px-5 py-4 text-sm font-medium text-ink ring-1 ring-inset ring-warning/25">
               This product is available on enquiry only. Contact {store.name} for pricing,
               minimum quantities and availability.
             </p>

@@ -32,7 +32,7 @@ function Verify() {
           <Alert>{msg}</Alert>
           <p className="text-sm text-ink-soft">
             Log in and use “Resend verification email” in the banner, or{" "}
-            <Link className="font-semibold text-accent underline" href="/login">go to login</Link>.
+            <Link className="font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/login">go to login</Link>.
           </p>
         </div>
       ) : null}

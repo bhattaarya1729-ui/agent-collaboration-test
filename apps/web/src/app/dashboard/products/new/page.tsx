@@ -5,7 +5,7 @@ import { ProductForm } from "@/components/product-form";
 export default function NewProductPage() {
   return (
     <MerchantShell>
-      <h1 className="mb-6 text-3xl font-bold tracking-tight">Add product</h1>
+      <h1 className="mb-6 text-4xl font-extrabold">Add product</h1>
       <ProductForm />
     </MerchantShell>
   );

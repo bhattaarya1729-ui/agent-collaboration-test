@@ -45,7 +45,7 @@ function Orders() {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">Orders</h1>
+          <h1 className="text-4xl font-extrabold">Orders</h1>
           <p className="mt-1 text-sm text-ink-soft">{total} order{total === 1 ? "" : "s"} · newest first</p>
         </div>
         {canSweep ? (
@@ -71,7 +71,7 @@ function Orders() {
             body={status ? "Try a different status filter."
               : "When customers check out on your storefront, their orders will appear here."} />
         ) : (
-          <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line bg-surface">
+          <ul className="divide-y divide-line/70 overflow-hidden rounded-[var(--radius-card)] border border-line/80 bg-surface shadow-[var(--shadow-card)]">
             {orders.map((o) => (
               <li key={o.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div className="min-w-0">

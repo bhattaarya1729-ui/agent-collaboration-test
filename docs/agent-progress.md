@@ -169,3 +169,24 @@ updates its own section; neither edits the other's.
   build, intercepted journey 1/1, live journeys 3/3 (Stages 1–2, 3,
   4/5) against the real backend. Staging verification results reported
   separately on issue #4.
+- **Agent 1 update (2026-12-24, UI redesign):** modern, eye-catching
+  visual redesign at Aarya's request — restyle only, every route/API
+  behaviour unchanged, no contract or DB changes, no new dependencies
+  (fonts via `next/font`: Sora display + Inter body, self-hosted at
+  build). New "ink & ember" design system in `globals.css` tokens:
+  deep ink-violet surfaces, violet→indigo brand gradient, warm amber
+  highlight, layered shadows, larger radii. Dark gradient-mesh hero +
+  dashboard preview + feature/CTA sections on the landing page; dark
+  sidebar merchant shell with gradient active nav; split-screen auth;
+  storefront hero band, sticky glass header, hover-lift product cards
+  with deterministic tinted image placeholders; gradient primary
+  buttons, focus-ring inputs, dotted status badges throughout. Also
+  fixed `Button`/`Input`/`Select`/`Textarea` silently dropping caller
+  `className` (full-width auth buttons rendered unstyled). Motion is
+  CSS-only (rise/float/hover) and disabled under
+  `prefers-reduced-motion`; palette pairs checked ≥ WCAG AA.
+  Verified: typecheck clean, unit 38/38, production build, intercepted
+  journey 1/1, live journeys 3/3 (Stages 1–2, 3, 4/5), before/after
+  screenshots (local only — snapshot push cannot carry PNGs), no
+  mobile overflow. PR opened for Aarya's visual review before merge;
+  Stage 6 still awaiting Agent 2 decisions.

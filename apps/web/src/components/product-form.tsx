@@ -176,7 +176,7 @@ export function ProductForm({ existing }: { existing?: Product }) {
           ) : null}
           {categories !== null && categories.length === 0 && auth?.role !== "STAFF" ? (
             <p className="mt-3 text-sm text-ink-soft">
-              <Link className="font-semibold text-accent underline" href="/dashboard/categories">Create a category</Link>
+              <Link className="font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/dashboard/categories">Create a category</Link>
               {" "}to organise your catalogue.
             </p>
           ) : null}

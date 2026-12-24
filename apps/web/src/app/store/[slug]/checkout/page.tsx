@@ -149,7 +149,7 @@ function CheckoutView({ slug }: { slug: string }) {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold tracking-tight">Checkout</h1>
+      <h1 className="text-4xl font-extrabold">Checkout</h1>
       <p className="mt-1 text-sm text-ink-soft">
         {customerTypeLabel(cart.customerType)} order · guest checkout, no account needed.
       </p>
@@ -240,7 +240,7 @@ function CheckoutView({ slug }: { slug: string }) {
             </Button>
           </div>
           <p className="mt-3 text-sm">
-            <Link className="font-semibold text-accent underline" href={`/store/${slug}/cart`}>Back to cart</Link>
+            <Link className="font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href={`/store/${slug}/cart`}>Back to cart</Link>
           </p>
         </Card>
       </form>

@@ -66,7 +66,7 @@ function CartView({ slug }: { slug: string }) {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold tracking-tight">Your cart</h1>
+      <h1 className="text-4xl font-extrabold">Your cart</h1>
       {cart ? (
         <p className="mt-1 text-sm text-ink-soft">
           {customerTypeLabel(cart.customerType)} cart · prices and GST are calculated by the store
@@ -145,7 +145,7 @@ function CartView({ slug }: { slug: string }) {
               ) : (
                 <ButtonLink href={`/store/${slug}/checkout`} >Proceed to checkout</ButtonLink>
               )}
-              <p><Link className="text-sm font-semibold text-accent underline" href={`/store/${slug}`}>
+              <p><Link className="text-sm font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href={`/store/${slug}`}>
                 Continue shopping</Link></p>
             </div>
           </Card>

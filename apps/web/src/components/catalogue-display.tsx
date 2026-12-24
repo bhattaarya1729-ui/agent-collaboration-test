@@ -9,8 +9,14 @@ export function ProductImageView({ product, className = "h-36", priority = false
 }) {
   const image: ProductImage | undefined = product.images?.[0];
   if (!image) {
+    // Deterministic brand-tinted placeholder (merchant-neutral): hue shifts
+    // by product name so grids feel designed, not identical grey boxes.
+    const hues = [290, 262, 320, 45, 200, 155];
+    const hue = hues[[...product.name].reduce((n, c) => n + c.charCodeAt(0), 0) % hues.length];
     return (
-      <div aria-hidden className={`grid place-items-center rounded-lg bg-accent-soft text-4xl font-bold text-accent ${className}`}>
+      <div aria-hidden
+        style={{ backgroundImage: `radial-gradient(24rem 12rem at 85% -20%, oklch(0.72 0.16 ${hue} / 0.65), transparent 60%), radial-gradient(18rem 10rem at 0% 115%, oklch(0.8 0.13 60 / 0.55), transparent 55%), linear-gradient(150deg, oklch(0.93 0.045 ${hue}), oklch(0.88 0.06 ${hue}))` }}
+        className={`grid place-items-center overflow-hidden rounded-2xl font-display text-4xl font-extrabold text-ink/55 ${className}`}>
         {product.name.charAt(0).toUpperCase()}
       </div>
     );
@@ -19,7 +25,7 @@ export function ProductImageView({ product, className = "h-36", priority = false
     // Merchant-supplied https URL (metadata only); plain img because hosts are arbitrary.
     // eslint-disable-next-line @next/next/no-img-element
     <img src={image.url} alt={image.altText ?? product.name} loading={priority ? "eager" : "lazy"} fetchPriority={priority ? "high" : undefined}
-      className={`w-full rounded-lg object-cover ${className}`} />
+      className={`w-full rounded-2xl object-cover ${className}`} />
   );
 }
 
@@ -44,7 +50,7 @@ export function PricingBlock({ product, large = false }: { product: Product; lar
     <div className={large ? "mt-5" : "mt-3"}>
       {d.retailPaise !== null ? (
         <p className="flex flex-wrap items-baseline gap-2">
-          <span className={`font-bold ${large ? "text-3xl" : "text-lg"}`}>{formatPaise(d.retailPaise)}</span>
+          <span className={`font-display font-extrabold text-ink ${large ? "text-4xl" : "text-xl"}`}>{formatPaise(d.retailPaise)}</span>
           {product.compareAtPricePaise != null && product.compareAtPricePaise > d.retailPaise ? (
             <span className="text-sm text-ink-soft line-through">{formatPaise(product.compareAtPricePaise)}</span>
           ) : null}

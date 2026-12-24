@@ -80,7 +80,7 @@ function TrackingView({ slug, orderNumber }: { slug: string; orderNumber: string
   return (
     <div className="mx-auto max-w-3xl">
       <p className="text-sm font-semibold text-ink-soft">{order.store.name}</p>
-      <h1 className="mt-1 flex flex-wrap items-center gap-3 text-3xl font-bold tracking-tight">
+      <h1 className="mt-1 flex flex-wrap items-center gap-3 text-4xl font-extrabold">
         {placed ? "Order placed" : "Order"} {order.orderNumber}
         <OrderStatusBadge status={order.status} />
       </h1>
@@ -152,7 +152,7 @@ function TrackingView({ slug, orderNumber }: { slug: string; orderNumber: string
           <p className="text-sm"><PaymentMethodText method={order.paymentMethod} /></p>
           <p className="mt-1 text-sm text-ink-soft">Total {formatPaise(order.totalPaise)}</p>
           <p className="mt-3 text-sm">
-            <Link className="font-semibold text-accent underline" href={`/store/${slug}`}>
+            <Link className="font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href={`/store/${slug}`}>
               Continue shopping
             </Link>
           </p>

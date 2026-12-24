@@ -18,7 +18,7 @@ function Edit({ id }: { id: string }) {
   if (!product) return <LoadingRows label="Loading product" />;
   return (
     <>
-      <h1 className="mb-6 text-3xl font-bold tracking-tight">Edit product</h1>
+      <h1 className="mb-6 text-4xl font-extrabold">Edit product</h1>
       <ProductForm existing={product} />
     </>
   );
