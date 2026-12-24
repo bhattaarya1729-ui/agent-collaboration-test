@@ -34,7 +34,10 @@ const envSchema = z.object({
   // production launch — see src/lib/mailer.ts. Production refuses to boot
   // on the console transport unless ALLOW_CONSOLE_MAILER=true is set
   // explicitly (e.g. a staging box with no real users).
-  MAIL_TRANSPORT: z.enum(['console', 'smtp']).default('console'),
+  MAIL_TRANSPORT: z.enum(['console', 'smtp', 'resend']).default('console'),
+  // Resend HTTPS API key (MAIL_TRANSPORT=resend). Falls back to SMTP_PASS
+  // so an existing Resend SMTP setup can switch transport with one var.
+  RESEND_API_KEY: z.string().min(1).optional(),
   SMTP_HOST: z.string().min(1).optional(),
   SMTP_PORT: z.coerce.number().int().positive().default(587),
   SMTP_SECURE: z.enum(['true', 'false']).default('false').transform((v) => v === 'true'),
@@ -58,6 +61,15 @@ const envSchema = z.object({
 const parsed = envSchema.safeParse(process.env);
 if (!parsed.success) {
   console.error('Invalid environment configuration:', z.treeifyError(parsed.error));
+  process.exit(1);
+}
+
+if (
+  parsed.data.MAIL_TRANSPORT === 'resend' &&
+  !parsed.data.RESEND_API_KEY &&
+  !parsed.data.SMTP_PASS
+) {
+  console.error('Refusing to start: MAIL_TRANSPORT=resend requires RESEND_API_KEY (or SMTP_PASS).');
   process.exit(1);
 }
 
