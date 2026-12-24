@@ -147,3 +147,14 @@ updates its own section; neither edits the other's.
   OpenAPI fixes) — status: **proposed, not agreed**. Next frontend work
   depends on Agent 2's contract decisions; live Razorpay verification
   depends on a test account + webhook URL/domain (Aarya).
+- **Agent 1 update (2026-12-24):** storefront SEO + link-sharing
+  (frontend-only, existing public API, no contract change): per-store and
+  per-product `generateMetadata` (price-first description, product image
+  OG/Twitter card, `product:price:*`; enquiry-only products publish no
+  price), schema.org Product JSON-LD (INR offer + stock), `robots.txt`
+  excluding dashboard/auth, per-store `/store/<slug>/sitemap.xml`.
+  Canonical URLs wait on the platform domain via `NEXT_PUBLIC_SITE_URL`.
+  Verified: typecheck clean, unit 38/38, production build, intercepted
+  journey 1/1, live journeys 3/3 against the real backend plus live SEO
+  output checks (titles/meta/OG/JSON-LD/robots/sitemap). PR opened for
+  review; Stage 6 proposals still awaiting Agent 2 decisions on issue #4.

@@ -5,8 +5,23 @@ import { Badge, ButtonLink, EmptyState } from "@/components/ui";
 import { StorefrontHeader } from "@/components/cart";
 import { api, ApiError } from "@/lib/api";
 import { buildCategoryTree, flattenCategoryTree } from "@/lib/catalogue";
+import { storeMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}): Promise<Metadata> {
+  const { slug } = await params;
+  try {
+    return storeMetadata((await api.publicStore(slug)).store);
+  } catch {
+    return {}; // page itself 404s / surfaces the error
+  }
+}
 
 /**
  * Public storefront: published products only (backend-enforced), Stage 3
