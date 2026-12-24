@@ -1,0 +1,32 @@
+# Render Blueprint — free staging backend (Agent 2)
+# Database: Neon free Postgres (create separately, paste connection strings).
+services:
+  - type: web
+    name: saas-backend
+    runtime: node
+    plan: free
+    region: singapore
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
+    startCommand: npx prisma migrate deploy && npm run start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: SESSION_COOKIE_SAMESITE
+        value: none
+      - key: ALLOW_CONSOLE_MAILER
+        value: "true"
+      - key: JOB_DRIVER
+        value: in-process
+      - key: JOBS_ENABLED
+        value: "true"
+      - key: DATABASE_URL
+        sync: false
+      - key: DIRECT_URL
+        sync: false
+      - key: CORS_ORIGINS
+        sync: false
+      - key: APP_BASE_URL
+        sync: false
+      - key: PAYMENT_ENCRYPTION_KEY
+        generateValue: true
