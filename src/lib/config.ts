@@ -1,4 +1,13 @@
+import { existsSync } from 'node:fs';
 import { z } from 'zod';
+
+// Load a local .env when present (Node built-in, no dependency) so
+// `npm run dev` works without exporting vars first. Real environment
+// variables (hosting platforms, CI, tests) take precedence: loadEnvFile
+// does not overwrite variables that are already set.
+if (existsSync('.env')) {
+  process.loadEnvFile('.env');
+}
 
 const envSchema = z.object({
   NODE_ENV: z.enum(['development', 'test', 'production']).default('development'),
@@ -9,6 +18,13 @@ const envSchema = z.object({
   DIRECT_URL: z.string().min(1).optional(),
   CORS_ORIGINS: z.string().default('http://localhost:3000,http://localhost:5173'),
   SESSION_TTL_DAYS: z.coerce.number().int().positive().default(30),
+  // Session cookie SameSite policy. 'lax' (default) is correct when the
+  // frontend and API share a site (same domain, or a same-origin /api
+  // proxy). 'none' is only for split-domain staging (e.g. frontend on
+  // *.vercel.app calling an API on *.onrender.com), where browsers will
+  // not send a Lax cookie on cross-site fetch calls; it forces Secure
+  // and leans on the Origin check in src/app.ts for CSRF defence.
+  SESSION_COOKIE_SAMESITE: z.enum(['lax', 'none']).default('lax'),
   AUTH_RATE_LIMIT_MAX: z.coerce.number().int().positive().default(20),
   AUTH_RATE_LIMIT_WINDOW_MS: z.coerce.number().int().positive().default(15 * 60 * 1000),
   // Frontend base URL used to build links in transactional email.
@@ -73,6 +89,18 @@ if (
   console.error(
     'Refusing to start: MAIL_TRANSPORT=console does not deliver email. ' +
       'Configure a real mail provider, or set ALLOW_CONSOLE_MAILER=true to override explicitly.',
+  );
+  process.exit(1);
+}
+
+if (
+  parsed.data.SESSION_COOKIE_SAMESITE === 'none' &&
+  parsed.data.NODE_ENV !== 'production'
+) {
+  // SameSite=None cookies must be Secure, and Secure is production-only
+  // here; outside production browsers would silently drop the cookie.
+  console.error(
+    'Refusing to start: SESSION_COOKIE_SAMESITE=none requires NODE_ENV=production (Secure cookie).',
   );
   process.exit(1);
 }
