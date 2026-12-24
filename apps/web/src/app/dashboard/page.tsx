@@ -57,12 +57,13 @@ function Overview() {
     <div>
       <div className="flex flex-wrap items-start justify-between gap-4">
         <div>
-          <h1 className="text-3xl font-bold tracking-tight">{store.name}</h1>
+          <p className="text-xs font-bold uppercase tracking-[0.14em] text-accent-strong">Merchant dashboard</p>
+          <h1 className="mt-1 text-4xl font-extrabold">{store.name}</h1>
           <p className="mt-1 flex flex-wrap items-center gap-2 text-sm text-ink-soft">
             <Badge tone={store.status === "PUBLISHED" ? "success" : "neutral"}>
               {store.status === "PUBLISHED" ? "Published" : "Draft"}
             </Badge>
-            <Link className="font-semibold text-accent underline" href={`/store/${store.slug}`}>/store/{store.slug}</Link>
+            <Link className="font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href={`/store/${store.slug}`}>/store/{store.slug}</Link>
           </p>
         </div>
         <div className="flex gap-2">
@@ -81,30 +82,33 @@ function Overview() {
 
       <section aria-label="Store counts" className="mt-6 grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
         {[
-          ["Total products", counts?.total],
-          ["Published", counts?.published],
-          ["Drafts", counts?.draft],
-          ["Categories", counts?.categories],
-          ["Orders", counts?.orders],
-          ["Pending payment", counts?.pendingOrders],
-          ["Customers", counts?.customers],
-        ].map(([label, value]) => (
-          <Card key={label as string}>
-            <p className="text-sm font-medium text-ink-soft">{label}</p>
-            <p className="mt-1 text-3xl font-bold">{value ?? "—"}</p>
+          ["Total products", counts?.total, "bg-accent"],
+          ["Published", counts?.published, "bg-success"],
+          ["Drafts", counts?.draft, "bg-ember"],
+          ["Categories", counts?.categories, "bg-accent"],
+          ["Orders", counts?.orders, "bg-success"],
+          ["Pending payment", counts?.pendingOrders, "bg-ember"],
+          ["Customers", counts?.customers, "bg-accent"],
+        ].map(([label, value, dot]) => (
+          <Card key={label as string} className="card-hover relative overflow-hidden">
+            <span aria-hidden className={`absolute inset-x-0 top-0 h-1 ${dot as string}`} />
+            <p className="flex items-center gap-2 text-sm font-semibold text-ink-soft">
+              <span aria-hidden className={`h-2 w-2 rounded-full ${dot as string}`} />{label}
+            </p>
+            <p className="mt-1.5 font-display text-4xl font-extrabold">{value ?? "—"}</p>
           </Card>
         ))}
       </section>
 
       <section aria-labelledby="recent-orders" className="mt-8">
         <div className="mb-3 flex items-center justify-between">
-          <h2 id="recent-orders" className="text-lg font-semibold">Recent orders</h2>
-          <Link className="text-sm font-semibold text-accent underline" href="/dashboard/orders">View all</Link>
+          <h2 id="recent-orders" className="text-xl font-bold">Recent orders</h2>
+          <Link className="text-sm font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/dashboard/orders">View all</Link>
         </div>
         {counts !== null && recentOrders.length === 0 ? (
           <EmptyState title="No orders yet" body="When customers check out on your storefront, their orders will appear here." />
         ) : (
-          <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line bg-surface">
+          <ul className="divide-y divide-line/70 overflow-hidden rounded-[var(--radius-card)] border border-line/80 bg-surface shadow-[var(--shadow-card)]">
             {recentOrders.map((o) => (
               <li key={o.id} className="flex items-center justify-between gap-4 px-5 py-4">
                 <div className="min-w-0">
@@ -123,15 +127,15 @@ function Overview() {
 
       <section aria-labelledby="recent" className="mt-8">
         <div className="mb-3 flex items-center justify-between">
-          <h2 id="recent" className="text-lg font-semibold">Recent products</h2>
-          <Link className="text-sm font-semibold text-accent underline" href="/dashboard/products">View all</Link>
+          <h2 id="recent" className="text-xl font-bold">Recent products</h2>
+          <Link className="text-sm font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/dashboard/products">View all</Link>
         </div>
         {counts === null && !error ? <LoadingRows rows={3} label="Loading products" /> : null}
         {counts !== null && recent.length === 0 ? (
           <EmptyState title="No products yet" body="Add your first product, publish it, and it will appear on your storefront."
             action={<ButtonLink href="/dashboard/products/new">Add your first product</ButtonLink>} />
         ) : (
-          <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line bg-surface">
+          <ul className="divide-y divide-line/70 overflow-hidden rounded-[var(--radius-card)] border border-line/80 bg-surface shadow-[var(--shadow-card)]">
             {recent.map((p) => (
               <li key={p.id} className="flex items-center justify-between gap-4 px-5 py-4">
                 <div className="min-w-0">

@@ -44,7 +44,7 @@ function Onboarding() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-3xl font-bold tracking-tight">Create your store</h1>
+      <h1 className="text-4xl font-extrabold">Create your store</h1>
       <p className="mt-2 text-ink-soft">Name it, pick its address, and start adding products. You can change these later.</p>
       <Card className="mt-6">
         {staffBlocked ? (

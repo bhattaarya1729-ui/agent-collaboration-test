@@ -81,7 +81,7 @@ function Products() {
   return (
     <div>
       <div className="flex flex-wrap items-center justify-between gap-4">
-        <h1 className="text-3xl font-bold tracking-tight">Products</h1>
+        <h1 className="text-4xl font-extrabold">Products</h1>
         <div className="flex gap-2">
           <ButtonLink href="/dashboard/categories" variant="secondary">Categories</ButtonLink>
           <ButtonLink href="/dashboard/products/new">Add product</ButtonLink>
@@ -137,7 +137,7 @@ function Products() {
         ) : null}
         {items && items.length > 0 ? (
           <>
-            <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line bg-surface">
+            <div className="overflow-x-auto rounded-[var(--radius-card)] border border-line/80 bg-surface shadow-[var(--shadow-card)]">
               <table className="w-full min-w-[48rem] text-left text-sm">
                 <caption className="sr-only">Your products</caption>
                 <thead className="border-b border-line text-ink-soft">

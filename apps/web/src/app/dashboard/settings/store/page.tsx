@@ -52,7 +52,7 @@ function StoreSettings() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-3xl font-bold tracking-tight">Store settings</h1>
+      <h1 className="text-4xl font-extrabold">Store settings</h1>
       <p className="mt-2 text-ink-soft">Your storefront lives at <span className="font-semibold">/store/{store.slug}</span>. Changing the slug changes that address with no redirect.</p>
       <Card className="mt-6">
         <form onSubmit={submit} noValidate className="space-y-4">

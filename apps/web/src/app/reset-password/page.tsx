@@ -34,7 +34,7 @@ function ResetForm() {
         <Button type="submit" loading={busy} disabled={!token} className="w-full">Reset password</Button>
       </form>
       <p className="mt-5 text-center text-sm text-ink-soft">
-        <Link className="font-semibold text-accent underline" href="/forgot-password">Request a new link</Link>
+        <Link className="font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/forgot-password">Request a new link</Link>
       </p>
     </AuthCard>
   );

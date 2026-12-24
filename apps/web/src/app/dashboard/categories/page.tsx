@@ -51,7 +51,7 @@ function Categories() {
 
   return (
     <div>
-      <h1 className="text-3xl font-bold tracking-tight">Categories</h1>
+      <h1 className="text-4xl font-extrabold">Categories</h1>
       <p className="mt-1 max-w-2xl text-sm text-ink-soft">
         Organise products into nested categories (up to 5 levels). Published categories
         appear on your storefront for browsing and filtering.
@@ -72,7 +72,7 @@ function Categories() {
                 : "No categories have been created yet. Ask an owner or admin to add some."} />
           ) : null}
           {flat.length > 0 ? (
-            <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line bg-surface" aria-label="Category tree">
+            <ul className="divide-y divide-line/70 overflow-hidden rounded-[var(--radius-card)] border border-line/80 bg-surface shadow-[var(--shadow-card)]" aria-label="Category tree">
               {flat.map(({ category: c, depth }) => (
                 <li key={c.id} className="flex flex-wrap items-center justify-between gap-3 py-3 pr-4"
                   style={{ paddingLeft: `${1 + (depth - 1) * 1.5}rem` }}>

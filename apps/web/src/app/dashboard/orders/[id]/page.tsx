@@ -43,7 +43,7 @@ function OrderDetail({ id }: { id: string }) {
   if (notFound || !order) {
     return <EmptyState title="Order not found"
       body="This order does not exist in your store."
-      action={<Link className="font-semibold text-accent underline" href="/dashboard/orders">Back to orders</Link>} />;
+      action={<Link className="font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/dashboard/orders">Back to orders</Link>} />;
   }
   const transitions = allowedOrderTransitions(order.status, auth?.role);
   const canRefund = (auth?.role === "OWNER" || auth?.role === "ADMIN")
@@ -87,8 +87,8 @@ function OrderDetail({ id }: { id: string }) {
 
   return (
     <div>
-      <p><Link className="text-sm font-semibold text-accent underline" href="/dashboard/orders">← Orders</Link></p>
-      <h1 className="mt-2 flex flex-wrap items-center gap-3 text-3xl font-bold tracking-tight">
+      <p><Link className="text-sm font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/dashboard/orders">← Orders</Link></p>
+      <h1 className="mt-2 flex flex-wrap items-center gap-3 text-4xl font-extrabold">
         {order.orderNumber} <OrderStatusBadge status={order.status} />
       </h1>
       <p className="mt-1 text-sm text-ink-soft">
@@ -137,7 +137,7 @@ function OrderDetail({ id }: { id: string }) {
               {order.customer.gstin ? <div><dt className="inline text-ink-soft">GSTIN </dt><dd className="inline">{order.customer.gstin}</dd></div> : null}
               {order.customerId ? (
                 <p className="pt-1">
-                  <Link className="font-semibold text-accent underline" href={`/dashboard/customers/${order.customerId}`}>
+                  <Link className="font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href={`/dashboard/customers/${order.customerId}`}>
                     View customer record
                   </Link>
                 </p>

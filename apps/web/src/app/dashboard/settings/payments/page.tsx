@@ -37,7 +37,7 @@ function PaymentsSettings() {
   if (auth?.role !== "OWNER") {
     return (
       <div className="mx-auto max-w-2xl">
-        <h1 className="text-3xl font-bold tracking-tight">Payments</h1>
+        <h1 className="text-4xl font-extrabold">Payments</h1>
         <div className="mt-4">
           <Alert tone="warning">
             Only the store owner can view or change payment gateway settings.
@@ -82,7 +82,7 @@ function PaymentsSettings() {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <h1 className="text-3xl font-bold tracking-tight">Payments</h1>
+      <h1 className="text-4xl font-extrabold">Payments</h1>
       <p className="mt-2 text-ink-soft">
         Connect your own Razorpay account to accept online payments. Money goes to your
         Razorpay account — the platform never holds it. Orders are confirmed only when

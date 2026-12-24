@@ -57,7 +57,7 @@ function Team() {
 
   return (
     <div className="mx-auto max-w-3xl">
-      <h1 className="text-3xl font-bold tracking-tight">Team</h1>
+      <h1 className="text-4xl font-extrabold">Team</h1>
       <p className="mt-2 text-ink-soft">
         Admins can manage the store and delete products. Staff can create and edit products.
         Only the owner can invite or revoke team members.
@@ -92,7 +92,7 @@ function Team() {
           <EmptyState title="No pending invitations" body="Invitations you send will appear here until they are accepted, revoked or expire." />
         ) : null}
         {invitations && invitations.length > 0 ? (
-          <ul className="divide-y divide-line rounded-[var(--radius-card)] border border-line bg-surface">
+          <ul className="divide-y divide-line/70 overflow-hidden rounded-[var(--radius-card)] border border-line/80 bg-surface shadow-[var(--shadow-card)]">
             {invitations.map((inv) => (
               <li key={inv.id} className="flex flex-wrap items-center justify-between gap-3 px-5 py-4">
                 <div>

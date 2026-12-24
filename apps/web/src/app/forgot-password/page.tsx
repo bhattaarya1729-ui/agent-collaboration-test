@@ -33,7 +33,7 @@ export default function ForgotPasswordPage() {
         </form>
       )}
       <p className="mt-5 text-center text-sm text-ink-soft">
-        <Link className="font-semibold text-accent underline" href="/login">Back to login</Link>
+        <Link className="font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/login">Back to login</Link>
       </p>
     </AuthCard>
   );

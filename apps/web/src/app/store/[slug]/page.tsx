@@ -71,22 +71,28 @@ export default async function StorefrontPage({
   return (
     <div id="main" className="min-h-screen">
       <StorefrontHeader slug={slug} storeName={store.name} />
-      <main className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
-        <div className="rise">
-          <h1 className="text-4xl font-bold tracking-tight">{store.name}</h1>
-          {store.description ? <p className="mt-3 max-w-2xl text-lg text-ink-soft">{store.description}</p> : null}
+      <main className="mx-auto max-w-6xl px-4 pb-16 pt-6 sm:px-6">
+        <div className="bg-ink-mesh rise relative overflow-hidden rounded-[2rem] px-6 py-12 text-white shadow-[var(--shadow-lift)] sm:px-10">
+          <div aria-hidden className="bg-grid-dark absolute inset-0" />
+          <div className="relative">
+            <p className="inline-flex items-center gap-2 rounded-full bg-white/10 px-3.5 py-1.5 text-xs font-bold uppercase tracking-[0.14em] text-white/85 ring-1 ring-inset ring-white/15">
+              <span aria-hidden className="h-1.5 w-1.5 rounded-full bg-ember" /> Official storefront
+            </p>
+            <h1 className="mt-5 text-4xl font-extrabold sm:text-5xl">{store.name}</h1>
+            {store.description ? <p className="mt-3 max-w-2xl text-lg leading-8 text-white/75">{store.description}</p> : null}
+          </div>
         </div>
 
-        <form method="get" action={`/store/${slug}`} className="mt-8 flex max-w-xl gap-2" role="search">
+        <form method="get" action={`/store/${slug}`} className="mt-8 flex max-w-xl gap-2.5" role="search">
           {category ? <input type="hidden" name="category" value={category} /> : null}
           <div className="flex-1">
             <label htmlFor="storefront-search" className="sr-only">Search products</label>
             <input id="storefront-search" name="search" type="search" defaultValue={search} maxLength={200}
               placeholder="Search products by name or SKU"
-              className="min-h-11 w-full rounded-lg border border-line bg-surface px-3.5 py-2.5 text-base placeholder:text-ink-soft/60" />
+              className="min-h-12 w-full rounded-full border border-line bg-surface px-5 py-3 text-base shadow-[var(--shadow-card)] transition placeholder:text-ink-soft/60 hover:border-accent/40 focus:border-accent focus:outline-none focus:ring-4 focus:ring-accent/15" />
           </div>
           <button type="submit"
-            className="inline-flex min-h-11 items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-white shadow-sm transition hover:bg-accent-strong">
+            className="bg-brand inline-flex min-h-12 items-center justify-center rounded-full px-6 py-3 text-sm font-semibold text-white shadow-[0_10px_24px_-10px_oklch(0.43_0.2_290/0.7)] transition hover:-translate-y-px">
             Search
           </button>
           {hasFilters ? <ButtonLink variant="secondary" href={`/store/${slug}`}>Clear</ButtonLink> : null}
@@ -97,14 +103,14 @@ export default async function StorefrontPage({
             <ul className="flex flex-wrap gap-2">
               <li>
                 <Link href={categoryHref("")} aria-current={!category ? "page" : undefined}
-                  className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold ${!category ? "border-accent bg-accent text-white" : "border-line bg-surface text-ink-soft hover:bg-accent-soft"}`}>
+                  className={`inline-flex min-h-11 items-center rounded-full border px-4.5 py-2 text-sm font-semibold transition ${!category ? "bg-brand border-transparent text-white shadow-[0_10px_24px_-10px_oklch(0.43_0.2_290/0.7)]" : "border-line bg-surface text-ink-soft shadow-sm hover:border-accent/50 hover:bg-accent-soft hover:text-ink"}`}>
                   All products
                 </Link>
               </li>
               {flatCategories.map(({ category: c, depth }) => (
                 <li key={c.id}>
                   <Link href={categoryHref(c.slug)} aria-current={category === c.slug ? "page" : undefined}
-                    className={`inline-flex min-h-11 items-center rounded-full border px-4 py-2 text-sm font-semibold ${category === c.slug ? "border-accent bg-accent text-white" : "border-line bg-surface text-ink-soft hover:bg-accent-soft"}`}>
+                    className={`inline-flex min-h-11 items-center rounded-full border px-4.5 py-2 text-sm font-semibold transition ${category === c.slug ? "bg-brand border-transparent text-white shadow-[0_10px_24px_-10px_oklch(0.43_0.2_290/0.7)]" : "border-line bg-surface text-ink-soft shadow-sm hover:border-accent/50 hover:bg-accent-soft hover:text-ink"}`}>
                     {depth > 1 ? `${"› ".repeat(depth - 1)}` : ""}{c.name}
                   </Link>
                 </li>
@@ -128,20 +134,20 @@ export default async function StorefrontPage({
                 : "This store has not published any products. Check back soon."}
               action={hasFilters ? <ButtonLink variant="secondary" href={`/store/${slug}`}>View all products</ButtonLink> : undefined} />
           ) : (
-            <ul className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <ul className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
               {products.map((p) => (
-                <li key={p.id} className="rounded-[var(--radius-card)] border border-line bg-surface p-5 shadow-sm transition hover:shadow-md">
-                  <div className="mb-4"><ProductImageView product={p} className="h-36" /></div>
+                <li key={p.id} className="card-hover group flex flex-col rounded-[1.5rem] border border-line/80 bg-surface p-4 shadow-[var(--shadow-card)]">
+                  <div className="mb-4 overflow-hidden rounded-2xl"><ProductImageView product={p} className="h-44 w-full transition duration-300 group-hover:scale-[1.03]" /></div>
                   <div className="flex flex-wrap items-center gap-2">
                     {p.category ? (
                       <Link href={categoryHref(p.category.slug)}
-                        className="text-xs font-semibold uppercase tracking-wide text-accent underline">
+                        className="text-xs font-bold uppercase tracking-[0.12em] text-accent-strong hover:underline">
                         {p.category.name}
                       </Link>
                     ) : null}
                     <PurchaseTypeBadge product={p} />
                   </div>
-                  <Link href={`/store/${slug}/products/${p.id}`} className="mt-1 block text-lg font-semibold hover:underline">{p.name}</Link>
+                  <Link href={`/store/${slug}/products/${p.id}`} className="mt-1.5 block font-display text-lg font-bold leading-snug hover:text-accent-strong">{p.name}</Link>
                   {p.description ? <p className="mt-1 line-clamp-2 text-sm text-ink-soft">{p.description}</p> : null}
                   <PricingBlock product={p} />
                   {p.purchaseType === "ENQUIRY_ONLY" ? (

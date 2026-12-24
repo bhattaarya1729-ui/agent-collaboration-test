@@ -35,7 +35,7 @@ function CustomerDetail({ id }: { id: string }) {
   if (loading) return <LoadingRows label="Loading customer" />;
   if (notFound || !customer) {
     return <EmptyState title="Customer not found" body="This customer does not exist in your store."
-      action={<Link className="font-semibold text-accent underline" href="/dashboard/customers">Back to customers</Link>} />;
+      action={<Link className="font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/dashboard/customers">Back to customers</Link>} />;
   }
   const remove = async () => {
     setBusy(true); setError(null);
@@ -47,8 +47,8 @@ function CustomerDetail({ id }: { id: string }) {
 
   return (
     <div className="mx-auto max-w-2xl">
-      <p><Link className="text-sm font-semibold text-accent underline" href="/dashboard/customers">← Customers</Link></p>
-      <h1 className="mt-2 flex flex-wrap items-center gap-3 text-3xl font-bold tracking-tight">
+      <p><Link className="text-sm font-semibold text-accent-strong underline decoration-accent/40 underline-offset-4 hover:decoration-accent" href="/dashboard/customers">← Customers</Link></p>
+      <h1 className="mt-2 flex flex-wrap items-center gap-3 text-4xl font-extrabold">
         {customer.name}
         <Badge tone="neutral">{customerTypeLabel(customer.customerType)}</Badge>
         <Badge tone={customer.status === "ACTIVE" ? "success" : "danger"}>
