@@ -62,8 +62,38 @@ export function createSmtpMailer(): SmtpMailer {
   );
 }
 
+/** Resend HTTPS API transport. Preferred on hosts that block outbound
+ * SMTP ports (e.g. Render free tier): plain HTTPS, no SMTP connection. */
+export class ResendMailer implements Mailer {
+  constructor(private readonly apiKey: string) {}
+
+  async send(message: MailMessage): Promise<void> {
+    const res = await fetch('https://api.resend.com/emails', {
+      method: 'POST',
+      headers: {
+        Authorization: `Bearer ${this.apiKey}`,
+        'Content-Type': 'application/json',
+      },
+      body: JSON.stringify({
+        from: config.MAIL_FROM,
+        to: [message.to],
+        subject: message.subject,
+        text: message.text,
+      }),
+    });
+    if (!res.ok) {
+      const detail = await res.text().catch(() => '');
+      throw new Error(`Resend API ${res.status}: ${detail.slice(0, 300)}`);
+    }
+  }
+}
+
 export const mailer: Mailer =
-  config.MAIL_TRANSPORT === 'smtp' ? createSmtpMailer() : new ConsoleMailer();
+  config.MAIL_TRANSPORT === 'smtp'
+    ? createSmtpMailer()
+    : config.MAIL_TRANSPORT === 'resend'
+      ? new ResendMailer(config.RESEND_API_KEY ?? config.SMTP_PASS ?? '')
+      : new ConsoleMailer();
 
 /** Fire-and-forget send: mail failure must not fail the API request. */
 export async function sendMail(message: MailMessage): Promise<void> {
