@@ -6,8 +6,27 @@ import { AddToCart, StorefrontHeader } from "@/components/cart";
 import { api, ApiError } from "@/lib/api";
 import { pricingDisplay } from "@/lib/catalogue";
 import { formatPaise } from "@/lib/format";
+import { productJsonLd, productMetadata } from "@/lib/seo";
+import type { Metadata } from "next";
 
 export const dynamic = "force-dynamic";
+
+export async function generateMetadata({
+  params,
+}: {
+  params: Promise<{ slug: string; productId: string }>;
+}): Promise<Metadata> {
+  const { slug, productId } = await params;
+  try {
+    const [{ store }, { product }] = await Promise.all([
+      api.publicStore(slug),
+      api.publicProduct(slug, productId),
+    ]);
+    return productMetadata(store, product);
+  } catch {
+    return {}; // page itself 404s / surfaces the error
+  }
+}
 
 export default async function ProductDetailPage({
   params,
@@ -26,6 +45,12 @@ export default async function ProductDetailPage({
   const enquiry = product.purchaseType === "ENQUIRY_ONLY";
   return (
     <div id="main" className="min-h-screen">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{
+          __html: JSON.stringify(productJsonLd(store, product)).replace(/</g, "\\u003c"),
+        }}
+      />
       <StorefrontHeader slug={slug} storeName={store.name} />
       <main className="mx-auto grid max-w-6xl gap-10 px-4 py-10 sm:px-6 lg:grid-cols-2">
         <div>
